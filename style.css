@@ -2187,8 +2187,9 @@ aside.avm-root.avm-panel.is-open {
 
 
 /* ==========================================================================
-   STAPI UI Overhaul — Modern Controls, Header Status, Custom Dropdowns,
-   SmartTheme Anti-Bleed, and Zero ST Native Input/Checkbox Leakage
+   STAPI UI Overhaul — Inspired by BGStudio (Ins-Lux / Veil) & Sounds
+   Clean neutral surfaces, hairline frames, two-row non-colliding header,
+   custom dropdowns, balance badges, and zero ST native control leakage.
    ========================================================================== */
 
 /* Font Awesome 6 Free regular weight protection */
@@ -2197,43 +2198,99 @@ aside.avm-root.avm-panel.is-open {
     font-weight: 400 !important;
 }
 
-/* Prevent translucent SmartTheme chat-text bleed-through in 'auto' mode */
-:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {
-    --avm-bg: var(--SmartThemeBlurTintColor, rgba(22, 24, 31, 0.96));
+/* Refined Light Theme (crisp alabaster + pure white cards, zero muddy blue) */
+:root[data-avm-theme="light"] {
+    --avm-theme-scheme: light;
+    --avm-theme-bg: #f6f6f8;
+    --avm-theme-fg: #141418;
+    --avm-theme-muted: #71717c;
+    --avm-theme-faint: #ececf0;
+    --avm-theme-line: #e4e4e9;
+    --avm-theme-surface: #ffffff;
+    --avm-theme-input: #ffffff;
+    --avm-theme-accent: #18181c;
+    --avm-theme-accent-soft: #e9eaef;
+    --avm-theme-accent-ink: #ffffff;
+    --avm-theme-primary-hover: #2d2d35;
+    --avm-theme-ok: #15803d;
+    --avm-theme-warn: #b45309;
+    --avm-theme-danger: #dc2626;
+    --avm-theme-shadow: 0 20px 56px rgba(0, 0, 0, 0.14), 0 2px 10px rgba(0, 0, 0, 0.06);
 }
-@supports (background: rgb(from red r g b / 0.96)) {
+
+/* Refined Dark Theme (obsidian charcoal + quiet hairline cards) */
+:root[data-avm-theme="dark"] {
+    --avm-theme-scheme: dark;
+    --avm-theme-bg: #0f1014;
+    --avm-theme-fg: #f3f3f6;
+    --avm-theme-muted: #8b8c98;
+    --avm-theme-faint: rgba(255, 255, 255, 0.06);
+    --avm-theme-line: rgba(255, 255, 255, 0.09);
+    --avm-theme-surface: #16171d;
+    --avm-theme-input: #13141a;
+    --avm-theme-accent: #60a5fa;
+    --avm-theme-accent-soft: rgba(96, 165, 250, 0.14);
+    --avm-theme-accent-ink: #0b1120;
+    --avm-theme-primary-hover: #7cb6fb;
+    --avm-theme-ok: #4ade80;
+    --avm-theme-warn: #fbbf24;
+    --avm-theme-danger: #f87171;
+    --avm-theme-danger-ink: #1f0c0e;
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Auto (Follow ST SmartTheme with anti-bleed opaque backdrop) */
+:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {
+    --avm-bg: var(--SmartThemeBlurTintColor, rgba(18, 19, 24, 0.96));
+    --avm-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.11));
+    --avm-surface: rgba(128, 128, 128, 0.09);
+    --avm-faint: rgba(128, 128, 128, 0.14);
+    --avm-input-bg: rgba(128, 128, 128, 0.11);
+}
+@supports (background: rgb(from red r g b / 0.97)) {
     :root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {
-        --avm-bg: rgb(from var(--SmartThemeChatTintColor, #171921) r g b / 0.96);
+        --avm-bg: rgb(from var(--SmartThemeChatTintColor, #14151a) r g b / 0.97);
     }
 }
 
-/* Polished panel chrome & subtle elevation */
+.avm-root {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", var(--mainFontFamily, sans-serif) !important;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
 .avm-root.avm-panel {
     border-left: 1px solid var(--avm-line) !important;
     box-shadow: var(--avm-shadow) !important;
 }
 
-/* ---------- Modal Header: Abbreviated Channel Pill + Full Model Name ---------- */
+/* ---------- Two-Row Non-Colliding Modal Header ---------- */
 .avm-head {
-    align-items: flex-start !important;
-    gap: 10px !important;
-    padding: 13px 14px 12px 16px !important;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--avm-surface) 75%, transparent), transparent);
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 11px 14px 10px !important;
+    border-bottom: 1px solid var(--avm-line) !important;
+    background: var(--avm-bg);
 }
 
-.avm-head-status {
+.avm-head-top {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
     min-width: 0;
-    flex: 1;
 }
 
 .avm-head-channel-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-width: 0;
+    flex: 1 1 auto;
 }
 
 .avm-status-dot {
@@ -2242,43 +2299,254 @@ aside.avm-root.avm-panel.is-open {
     border-radius: 50%;
     flex: none;
     background: var(--avm-ok);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--avm-ok) 20%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--avm-ok) 22%, transparent);
 }
 
 .avm-channel-pill {
     display: inline-flex;
     align-items: center;
-    max-width: 160px;
-    padding: 2px 9px;
+    max-width: 100%;
+    padding: 3px 10px;
     border-radius: 999px;
-    background: var(--avm-accent-soft);
-    color: var(--avm-accent);
-    font-size: 0.74em;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    line-height: 1.4;
+    background: var(--avm-faint);
+    border: 1px solid var(--avm-line);
+    color: var(--avm-fg);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.avm-header-model {
-    font-size: 0.92em;
-    font-weight: 650;
-    line-height: 1.32;
-    color: var(--avm-fg);
-    white-space: normal !important;
-    word-break: break-all;
-    overflow-wrap: anywhere;
-    user-select: text;
-}
-
 .avm-head-actions {
-    flex: none;
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
-    gap: 3px;
-    padding-top: 1px;
+    gap: 4px;
+}
+
+.avm-head-actions .avm-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--avm-muted) !important;
+    font-size: 13px;
+}
+
+.avm-head-actions .avm-icon-btn:hover,
+.avm-head-actions .avm-icon-btn.is-on {
+    background: var(--avm-faint) !important;
+    border-color: var(--avm-line) !important;
+    color: var(--avm-fg) !important;
+}
+
+/* Row 2: Full-width dedicated model strip — zero collision, single crisp line */
+.avm-head-model-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--avm-surface);
+    border: 1px solid var(--avm-line);
+}
+
+.avm-model-tag {
+    flex: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--avm-accent-soft);
+    color: var(--avm-accent);
+    line-height: 1.2;
+}
+
+.avm-header-model {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--avm-fg);
+    white-space: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    user-select: text;
+}
+.avm-header-model::-webkit-scrollbar {
+    display: none;
+}
+
+/* ---------- Body, Toolbar & Compact Cards ---------- */
+.avm-body {
+    padding: 12px 14px 16px !important;
+    gap: 10px !important;
+}
+
+.avm-toolbar {
+    gap: 6px !important;
+}
+
+.avm-list {
+    gap: 9px !important;
+}
+
+.avm-root .avm-card {
+    padding: 11px 12px !important;
+    gap: 8px !important;
+    border-radius: 13px !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-surface) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease, transform 0.15s ease !important;
+}
+
+.avm-root .avm-card:hover {
+    border-color: color-mix(in srgb, var(--avm-fg) 22%, var(--avm-line)) !important;
+}
+
+.avm-root .avm-avatar {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+}
+
+.avm-root .avm-card-name {
+    font-size: 13.5px !important;
+    font-weight: 650 !important;
+    letter-spacing: -0.01em;
+}
+
+.avm-root .avm-card-host {
+    font-size: 11.5px !important;
+    color: var(--avm-muted) !important;
+}
+
+.avm-root .avm-card-fields {
+    gap: 5px !important;
+}
+
+.avm-root .avm-field {
+    height: 30px !important;
+    padding: 0 9px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    background: var(--avm-faint) !important;
+    font-size: 11.5px !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease !important;
+}
+
+.avm-root .avm-field:hover:not(:disabled) {
+    border-color: var(--avm-line) !important;
+    background: color-mix(in srgb, var(--avm-faint) 70%, var(--avm-bg)) !important;
+}
+
+.avm-root .avm-badge {
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border: 1px solid transparent;
+}
+
+.avm-root .avm-badge.is-balance {
+    background: color-mix(in srgb, var(--avm-ok) 14%, transparent) !important;
+    color: var(--avm-ok) !important;
+    border-color: color-mix(in srgb, var(--avm-ok) 26%, transparent) !important;
+}
+
+.avm-root .avm-badge.is-muted {
+    background: var(--avm-faint) !important;
+    color: var(--avm-muted) !important;
+    opacity: 0.78;
+}
+
+.avm-root .avm-card-actions {
+    gap: 6px !important;
+    padding-top: 2px;
+}
+
+.avm-root .avm-btn {
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    border-radius: 9px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-faint) !important;
+    color: var(--avm-fg) !important;
+}
+
+.avm-root .avm-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--avm-faint) 65%, var(--avm-fg) 10%) !important;
+}
+
+.avm-root .avm-btn.is-primary {
+    border-color: transparent !important;
+    background: var(--avm-accent) !important;
+    color: var(--avm-accent-ink) !important;
+}
+
+.avm-root .avm-btn.is-primary:hover:not(:disabled) {
+    background: var(--avm-primary-hover) !important;
+}
+
+.avm-root .avm-btn.is-confirm {
+    border-color: transparent !important;
+    background: var(--avm-danger) !important;
+    color: var(--avm-theme-danger-ink, #fff) !important;
+}
+
+.avm-root .avm-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+}
+
+/* Segmented Theme Picker (BGStudio .bgs-seg style) */
+.avm-root .avm-theme-settings {
+    padding: 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-surface) !important;
+}
+
+.avm-root .avm-theme-choices {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 4px !important;
+    padding: 3px !important;
+    border-radius: 10px !important;
+    background: var(--avm-faint) !important;
+}
+
+.avm-root .avm-theme-choice span {
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--avm-muted) !important;
+    justify-content: center;
+}
+
+.avm-root .avm-theme-choice input:checked + span {
+    background: var(--avm-surface) !important;
+    color: var(--avm-fg) !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;
 }
 
 /* ---------- Hard-Reset & Elevate ALL Inputs, Textareas, Selects ---------- */
@@ -2304,22 +2572,22 @@ aside.avm-root.avm-panel.is-open {
 .avm-root .avm-paste textarea,
 .avm-root .avm-dialog-input {
     width: 100% !important;
-    min-height: 38px !important;
+    min-height: 36px !important;
     margin: 0 !important;
-    padding: 9px 12px !important;
+    padding: 8px 11px !important;
     border: 1px solid var(--avm-line) !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     background: var(--avm-input-bg) !important;
     color: var(--avm-fg) !important;
-    font-size: 0.95em !important;
+    font-size: 13px !important;
     font-weight: 450 !important;
     line-height: 1.45 !important;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 .avm-root .avm-label textarea,
 .avm-root .avm-paste textarea {
-    min-height: 68px !important;
+    min-height: 64px !important;
     resize: vertical;
 }
 
@@ -2335,7 +2603,7 @@ aside.avm-root.avm-panel.is-open {
 .avm-root .avm-label input:hover:not(:focus),
 .avm-root .avm-label textarea:hover:not(:focus),
 .avm-root .avm-paste textarea:hover:not(:focus) {
-    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line)) !important;
+    border-color: color-mix(in srgb, var(--avm-fg) 24%, var(--avm-line)) !important;
 }
 
 .avm-root .avm-label input:focus,
@@ -2349,12 +2617,12 @@ aside.avm-root.avm-panel.is-open {
 
 /* Search bar (list + model picker + quick pop) */
 .avm-root .avm-search {
-    height: 38px !important;
-    padding: 0 12px !important;
+    height: 34px !important;
+    padding: 0 10px !important;
     border: 1px solid var(--avm-line) !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     background: var(--avm-input-bg) !important;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 .avm-root .avm-search:focus-within {
@@ -2369,13 +2637,13 @@ aside.avm-root.avm-panel.is-open {
     padding: 0 !important;
     margin: 0 !important;
     height: 100% !important;
+    font-size: 12.5px !important;
     color: var(--avm-fg) !important;
     outline: none !important;
 }
 
-/* Model combo input inside editor */
 .avm-root .avm-combo input {
-    padding-right: 64px !important;
+    padding-right: 62px !important;
 }
 
 /* ---------- Custom Sleek Dropdown (Replaces Native <select>) ---------- */
@@ -2390,43 +2658,43 @@ aside.avm-root.avm-panel.is-open {
 
 .avm-select-trigger {
     width: 100%;
-    min-height: 38px;
-    padding: 8px 12px;
+    min-height: 36px;
+    padding: 7px 11px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     border: 1px solid var(--avm-line) !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     background: var(--avm-input-bg) !important;
     color: var(--avm-fg) !important;
-    font-size: 0.95em;
+    font-size: 13px;
     font-weight: 450;
     text-align: left;
     cursor: pointer;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .avm-select-wrap.is-compact .avm-select-trigger {
     width: auto;
-    min-height: 29px;
-    height: 29px;
-    padding: 0 10px;
+    min-height: 27px;
+    height: 27px;
+    padding: 0 9px;
     border-radius: 999px !important;
-    border-color: transparent !important;
-    background: var(--avm-faint) !important;
+    border-color: var(--avm-line) !important;
+    background: var(--avm-surface) !important;
     color: var(--avm-muted) !important;
-    font-size: 0.8em;
-    font-weight: 500;
-    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 550;
+    gap: 5px;
 }
 
 .avm-select-wrap.is-compact .avm-select-trigger:hover:not(:disabled) {
-    background: var(--avm-accent-soft) !important;
+    background: var(--avm-faint) !important;
     color: var(--avm-fg) !important;
 }
 
 .avm-select-trigger:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line)) !important;
+    border-color: color-mix(in srgb, var(--avm-fg) 24%, var(--avm-line)) !important;
 }
 
 .avm-select-wrap.is-open .avm-select-trigger {
@@ -2444,14 +2712,14 @@ aside.avm-root.avm-panel.is-open {
 
 .avm-select-lead {
     font-size: 0.92em;
-    opacity: 0.85;
+    opacity: 0.8;
 }
 
 .avm-select-caret {
     flex: none;
-    font-size: 0.72em;
-    opacity: 0.65;
-    transition: transform 0.18s ease;
+    font-size: 0.7em;
+    opacity: 0.6;
+    transition: transform 0.16s ease;
 }
 
 .avm-select-wrap.is-open .avm-select-caret {
@@ -2463,20 +2731,20 @@ aside.avm-root.avm-panel.is-open {
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(100% + 6px);
+    top: calc(100% + 5px);
     z-index: 60;
-    max-height: 250px;
+    max-height: 240px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 5px;
+    padding: 4px;
     border: 1px solid var(--avm-line);
-    border-radius: 12px;
+    border-radius: 11px;
     background: var(--avm-bg);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14);
     display: flex;
     flex-direction: column;
     gap: 2px;
-    animation: avm-pop-in 0.13s ease-out;
+    animation: avm-pop-in 0.12s ease-out;
 }
 
 .avm-select-menu[hidden] {
@@ -2486,15 +2754,15 @@ aside.avm-root.avm-panel.is-open {
 .avm-select-wrap.is-compact .avm-select-menu {
     left: auto;
     right: 0;
-    min-width: 152px;
+    min-width: 146px;
 }
 
 .avm-select-group {
-    padding: 7px 10px 4px;
-    font-size: 0.74em;
+    padding: 6px 9px 3px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--avm-muted);
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
 }
 
 .avm-select-opt {
@@ -2503,12 +2771,12 @@ aside.avm-root.avm-panel.is-open {
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    padding: 8px 10px;
+    padding: 7px 9px;
     border: 0 !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
     background: transparent !important;
     color: var(--avm-fg) !important;
-    font-size: 0.88em;
+    font-size: 12.5px;
     font-weight: 450;
     text-align: left;
     cursor: pointer;
@@ -2526,28 +2794,35 @@ aside.avm-root.avm-panel.is-open {
 }
 
 .avm-select-opt i.fa-check {
-    font-size: 0.85em;
+    font-size: 11px;
     flex: none;
 }
 
-/* ---------- Custom Toggle Switch (Shielded from ST Global Checkbox ::before) ---------- */
+/* ---------- Custom Toggle Switch (BGStudio .bgs-switch style) ---------- */
+.avm-root .avm-switch-row {
+    padding: 11px 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-surface) !important;
+}
+
 .avm-root input.avm-switch {
     appearance: none !important;
     -webkit-appearance: none !important;
     position: relative !important;
     flex: none !important;
-    width: 42px !important;
-    height: 24px !important;
-    min-width: 42px !important;
-    min-height: 24px !important;
+    width: 40px !important;
+    height: 22px !important;
+    min-width: 40px !important;
+    min-height: 22px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
     border-radius: 999px !important;
-    background: var(--avm-line) !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+    background: rgba(128, 128, 128, 0.34) !important;
+    box-shadow: none !important;
     cursor: pointer !important;
-    transition: background-color 0.2s ease !important;
+    transition: background-color 0.16s ease !important;
 }
 
 .avm-root input.avm-switch::before,
@@ -2561,12 +2836,12 @@ aside.avm-root.avm-panel.is-open {
     position: absolute !important;
     top: 3px !important;
     left: 3px !important;
-    width: 18px !important;
-    height: 18px !important;
+    width: 16px !important;
+    height: 16px !important;
     border-radius: 50% !important;
     background: #fff !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28) !important;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32) !important;
+    transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.3, 1) !important;
 }
 
 .avm-root input.avm-switch:checked {
@@ -2574,28 +2849,28 @@ aside.avm-root.avm-panel.is-open {
 }
 
 .avm-root input.avm-switch:checked::after {
-    transform: translateX(18px) !important;
+    transform: translate3d(18px, 0, 0) !important;
 }
 
-/* ---------- Custom Checkboxes (Shielded from ST Native Checkbox) ---------- */
+/* ---------- Custom Checkboxes ---------- */
 .avm-root input[type="checkbox"]:not(.avm-switch) {
     appearance: none !important;
     -webkit-appearance: none !important;
     position: relative !important;
     display: inline-grid !important;
     place-content: center !important;
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    min-height: 18px !important;
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 1.5px solid var(--avm-line) !important;
-    border-radius: 6px !important;
+    border-radius: 5px !important;
     background: var(--avm-input-bg) !important;
     box-shadow: none !important;
     cursor: pointer !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease !important;
 }
 
 .avm-root input[type="checkbox"]:not(.avm-switch)::before,
@@ -2611,8 +2886,8 @@ aside.avm-root.avm-panel.is-open {
 
 .avm-root input[type="checkbox"]:not(.avm-switch):checked::after {
     content: '' !important;
-    width: 5px;
-    height: 9px;
+    width: 4.5px;
+    height: 8.5px;
     border: solid var(--avm-accent-ink, #fff);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg) translate(-0.5px, -0.5px);
@@ -2622,7 +2897,7 @@ aside.avm-root.avm-panel.is-open {
 .avm-root input[type="range"] {
     appearance: none !important;
     -webkit-appearance: none !important;
-    height: 6px !important;
+    height: 5px !important;
     border-radius: 999px !important;
     background: var(--avm-line) !important;
     border: 0 !important;
@@ -2633,8 +2908,8 @@ aside.avm-root.avm-panel.is-open {
 .avm-root input[type="range"]::-webkit-slider-thumb {
     appearance: none !important;
     -webkit-appearance: none !important;
-    width: 18px !important;
-    height: 18px !important;
+    width: 16px !important;
+    height: 16px !important;
     border-radius: 50% !important;
     background: var(--avm-accent) !important;
     border: 2px solid #fff !important;
@@ -2642,26 +2917,7 @@ aside.avm-root.avm-panel.is-open {
     cursor: pointer !important;
 }
 
-/* ---------- Polished Cards & Buttons ---------- */
-.avm-root .avm-card {
-    border-radius: 13px !important;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
-}
-
-.avm-root .avm-card:hover {
-    border-color: color-mix(in srgb, var(--avm-accent) 34%, var(--avm-line)) !important;
-}
-
-.avm-root .avm-btn {
-    border-radius: 10px !important;
-    font-weight: 550 !important;
-}
-
-.avm-root .avm-icon-btn {
-    border-radius: 9px !important;
-}
-
-/* ---------- Built-in Sleek Modal Dialog (Zero window.confirm / window.prompt) ---------- */
+/* ---------- Built-in Sleek Modal Dialog ---------- */
 .avm-dialog-overlay {
     position: fixed !important;
     inset: 0 !important;
@@ -2669,34 +2925,34 @@ aside.avm-root.avm-panel.is-open {
     display: grid !important;
     place-items: center !important;
     padding: 18px !important;
-    background: rgba(10, 14, 24, 0.52) !important;
+    background: rgba(0, 0, 0, 0.54) !important;
     backdrop-filter: blur(4px);
     animation: avm-fade-in 0.14s ease-out;
 }
 
 .avm-dialog-box {
     width: 100%;
-    max-width: 360px;
-    padding: 20px;
-    border-radius: 16px;
+    max-width: 350px;
+    padding: 18px;
+    border-radius: 14px;
     border: 1px solid var(--avm-line);
     background: var(--avm-bg);
     box-shadow: var(--avm-shadow);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    animation: avm-pop-in 0.15s ease-out;
+    gap: 10px;
+    animation: avm-pop-in 0.14s ease-out;
 }
 
 .avm-dialog-title {
-    font-size: 1.02em;
+    font-size: 14.5px;
     font-weight: 700;
     color: var(--avm-fg);
 }
 
 .avm-dialog-text {
-    font-size: 0.88em;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.5;
     color: var(--avm-muted);
     white-space: pre-line;
 }
@@ -2713,23 +2969,22 @@ aside.avm-root.avm-panel.is-open {
     to { opacity: 1; }
 }
 
-/* Subtle dot on wand menu entry when a remote update is available */
 #avm_menu_entry.is-updatable::after {
     content: '';
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--SmartThemeQuoteColor, #6ea8fe);
+    background: var(--SmartThemeQuoteColor, #60a5fa);
     margin-left: auto;
     flex: none;
 }
 
 @media (max-width: 768px) {
     .avm-select-wrap.is-compact .avm-select-trigger {
-        height: 32px;
-        font-size: 14px;
+        height: 30px;
+        font-size: 12.5px;
     }
-    .avm-channel-pill {
-        max-width: 130px;
+    .avm-head {
+        padding: 10px 12px 9px !important;
     }
 }

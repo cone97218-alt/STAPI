@@ -1,4 +1,4 @@
-// STAPI Bundle | build 9954e593f1 | v1.0.0 | 2026-12-13T22:48:39.939Z
+// STAPI Bundle | build 13a71ee4ec | v1.0.0 | 2026-12-13T22:54:06.128Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"9954e593f1","buildTime":"2026-12-13T22:48:39.939Z"};
+  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"13a71ee4ec","buildTime":"2026-12-13T22:54:06.128Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -2243,8 +2243,9 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 \r
 /* ==========================================================================\r
-   STAPI UI Overhaul — Modern Controls, Header Status, Custom Dropdowns,\r
-   SmartTheme Anti-Bleed, and Zero ST Native Input/Checkbox Leakage\r
+   STAPI UI Overhaul — Inspired by BGStudio (Ins-Lux / Veil) & Sounds\r
+   Clean neutral surfaces, hairline frames, two-row non-colliding header,\r
+   custom dropdowns, balance badges, and zero ST native control leakage.\r
    ========================================================================== */\r
 \r
 /* Font Awesome 6 Free regular weight protection */\r
@@ -2253,43 +2254,99 @@ aside.avm-root.avm-panel.is-open {\r
     font-weight: 400 !important;\r
 }\r
 \r
-/* Prevent translucent SmartTheme chat-text bleed-through in 'auto' mode */\r
-:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {\r
-    --avm-bg: var(--SmartThemeBlurTintColor, rgba(22, 24, 31, 0.96));\r
+/* Refined Light Theme (crisp alabaster + pure white cards, zero muddy blue) */\r
+:root[data-avm-theme="light"] {\r
+    --avm-theme-scheme: light;\r
+    --avm-theme-bg: #f6f6f8;\r
+    --avm-theme-fg: #141418;\r
+    --avm-theme-muted: #71717c;\r
+    --avm-theme-faint: #ececf0;\r
+    --avm-theme-line: #e4e4e9;\r
+    --avm-theme-surface: #ffffff;\r
+    --avm-theme-input: #ffffff;\r
+    --avm-theme-accent: #18181c;\r
+    --avm-theme-accent-soft: #e9eaef;\r
+    --avm-theme-accent-ink: #ffffff;\r
+    --avm-theme-primary-hover: #2d2d35;\r
+    --avm-theme-ok: #15803d;\r
+    --avm-theme-warn: #b45309;\r
+    --avm-theme-danger: #dc2626;\r
+    --avm-theme-shadow: 0 20px 56px rgba(0, 0, 0, 0.14), 0 2px 10px rgba(0, 0, 0, 0.06);\r
 }\r
-@supports (background: rgb(from red r g b / 0.96)) {\r
+\r
+/* Refined Dark Theme (obsidian charcoal + quiet hairline cards) */\r
+:root[data-avm-theme="dark"] {\r
+    --avm-theme-scheme: dark;\r
+    --avm-theme-bg: #0f1014;\r
+    --avm-theme-fg: #f3f3f6;\r
+    --avm-theme-muted: #8b8c98;\r
+    --avm-theme-faint: rgba(255, 255, 255, 0.06);\r
+    --avm-theme-line: rgba(255, 255, 255, 0.09);\r
+    --avm-theme-surface: #16171d;\r
+    --avm-theme-input: #13141a;\r
+    --avm-theme-accent: #60a5fa;\r
+    --avm-theme-accent-soft: rgba(96, 165, 250, 0.14);\r
+    --avm-theme-accent-ink: #0b1120;\r
+    --avm-theme-primary-hover: #7cb6fb;\r
+    --avm-theme-ok: #4ade80;\r
+    --avm-theme-warn: #fbbf24;\r
+    --avm-theme-danger: #f87171;\r
+    --avm-theme-danger-ink: #1f0c0e;\r
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.35);\r
+}\r
+\r
+/* Auto (Follow ST SmartTheme with anti-bleed opaque backdrop) */\r
+:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {\r
+    --avm-bg: var(--SmartThemeBlurTintColor, rgba(18, 19, 24, 0.96));\r
+    --avm-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.11));\r
+    --avm-surface: rgba(128, 128, 128, 0.09);\r
+    --avm-faint: rgba(128, 128, 128, 0.14);\r
+    --avm-input-bg: rgba(128, 128, 128, 0.11);\r
+}\r
+@supports (background: rgb(from red r g b / 0.97)) {\r
     :root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {\r
-        --avm-bg: rgb(from var(--SmartThemeChatTintColor, #171921) r g b / 0.96);\r
+        --avm-bg: rgb(from var(--SmartThemeChatTintColor, #14151a) r g b / 0.97);\r
     }\r
 }\r
 \r
-/* Polished panel chrome & subtle elevation */\r
+.avm-root {\r
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Noto Sans SC", var(--mainFontFamily, sans-serif) !important;\r
+    font-size: 13px;\r
+    font-variant-numeric: tabular-nums;\r
+    -webkit-font-smoothing: antialiased;\r
+}\r
+\r
 .avm-root.avm-panel {\r
     border-left: 1px solid var(--avm-line) !important;\r
     box-shadow: var(--avm-shadow) !important;\r
 }\r
 \r
-/* ---------- Modal Header: Abbreviated Channel Pill + Full Model Name ---------- */\r
+/* ---------- Two-Row Non-Colliding Modal Header ---------- */\r
 .avm-head {\r
-    align-items: flex-start !important;\r
-    gap: 10px !important;\r
-    padding: 13px 14px 12px 16px !important;\r
-    background: linear-gradient(180deg, color-mix(in srgb, var(--avm-surface) 75%, transparent), transparent);\r
+    display: flex !important;\r
+    flex-direction: column !important;\r
+    align-items: stretch !important;\r
+    gap: 8px !important;\r
+    padding: 11px 14px 10px !important;\r
+    border-bottom: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-bg);\r
 }\r
 \r
-.avm-head-status {\r
+.avm-head-top {\r
     display: flex;\r
-    flex-direction: column;\r
-    gap: 5px;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 8px;\r
+    width: 100%;\r
     min-width: 0;\r
-    flex: 1;\r
 }\r
 \r
 .avm-head-channel-row {\r
     display: flex;\r
     align-items: center;\r
-    gap: 6px;\r
+    gap: 7px;\r
     min-width: 0;\r
+    flex: 1 1 auto;\r
 }\r
 \r
 .avm-status-dot {\r
@@ -2298,43 +2355,254 @@ aside.avm-root.avm-panel.is-open {\r
     border-radius: 50%;\r
     flex: none;\r
     background: var(--avm-ok);\r
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--avm-ok) 20%, transparent);\r
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--avm-ok) 22%, transparent);\r
 }\r
 \r
 .avm-channel-pill {\r
     display: inline-flex;\r
     align-items: center;\r
-    max-width: 160px;\r
-    padding: 2px 9px;\r
+    max-width: 100%;\r
+    padding: 3px 10px;\r
     border-radius: 999px;\r
-    background: var(--avm-accent-soft);\r
-    color: var(--avm-accent);\r
-    font-size: 0.74em;\r
-    font-weight: 700;\r
-    letter-spacing: 0.02em;\r
-    line-height: 1.4;\r
+    background: var(--avm-faint);\r
+    border: 1px solid var(--avm-line);\r
+    color: var(--avm-fg);\r
+    font-size: 12px;\r
+    font-weight: 650;\r
+    letter-spacing: 0.01em;\r
+    line-height: 1.3;\r
     overflow: hidden;\r
     text-overflow: ellipsis;\r
     white-space: nowrap;\r
 }\r
 \r
-.avm-header-model {\r
-    font-size: 0.92em;\r
-    font-weight: 650;\r
-    line-height: 1.32;\r
-    color: var(--avm-fg);\r
-    white-space: normal !important;\r
-    word-break: break-all;\r
-    overflow-wrap: anywhere;\r
-    user-select: text;\r
-}\r
-\r
 .avm-head-actions {\r
-    flex: none;\r
+    flex: 0 0 auto;\r
     display: flex;\r
     align-items: center;\r
-    gap: 3px;\r
-    padding-top: 1px;\r
+    gap: 4px;\r
+}\r
+\r
+.avm-head-actions .avm-icon-btn {\r
+    width: 30px !important;\r
+    height: 30px !important;\r
+    border-radius: 8px !important;\r
+    border: 1px solid transparent !important;\r
+    background: transparent !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 13px;\r
+}\r
+\r
+.avm-head-actions .avm-icon-btn:hover,\r
+.avm-head-actions .avm-icon-btn.is-on {\r
+    background: var(--avm-faint) !important;\r
+    border-color: var(--avm-line) !important;\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+/* Row 2: Full-width dedicated model strip — zero collision, single crisp line */\r
+.avm-head-model-bar {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 8px;\r
+    width: 100%;\r
+    min-width: 0;\r
+    padding: 6px 10px;\r
+    border-radius: 9px;\r
+    background: var(--avm-surface);\r
+    border: 1px solid var(--avm-line);\r
+}\r
+\r
+.avm-model-tag {\r
+    flex: none;\r
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\r
+    font-size: 9.5px;\r
+    font-weight: 700;\r
+    letter-spacing: 0.08em;\r
+    padding: 2px 6px;\r
+    border-radius: 5px;\r
+    background: var(--avm-accent-soft);\r
+    color: var(--avm-accent);\r
+    line-height: 1.2;\r
+}\r
+\r
+.avm-header-model {\r
+    flex: 1 1 auto;\r
+    min-width: 0;\r
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\r
+    font-size: 12px;\r
+    font-weight: 600;\r
+    line-height: 1.35;\r
+    color: var(--avm-fg);\r
+    white-space: nowrap !important;\r
+    overflow-x: auto;\r
+    scrollbar-width: none;\r
+    user-select: text;\r
+}\r
+.avm-header-model::-webkit-scrollbar {\r
+    display: none;\r
+}\r
+\r
+/* ---------- Body, Toolbar & Compact Cards ---------- */\r
+.avm-body {\r
+    padding: 12px 14px 16px !important;\r
+    gap: 10px !important;\r
+}\r
+\r
+.avm-toolbar {\r
+    gap: 6px !important;\r
+}\r
+\r
+.avm-list {\r
+    gap: 9px !important;\r
+}\r
+\r
+.avm-root .avm-card {\r
+    padding: 11px 12px !important;\r
+    gap: 8px !important;\r
+    border-radius: 13px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-surface) !important;\r
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);\r
+    transition: border-color 0.15s ease, transform 0.15s ease !important;\r
+}\r
+\r
+.avm-root .avm-card:hover {\r
+    border-color: color-mix(in srgb, var(--avm-fg) 22%, var(--avm-line)) !important;\r
+}\r
+\r
+.avm-root .avm-avatar {\r
+    width: 30px !important;\r
+    height: 30px !important;\r
+    border-radius: 9px !important;\r
+    font-size: 11.5px !important;\r
+    font-weight: 700 !important;\r
+}\r
+\r
+.avm-root .avm-card-name {\r
+    font-size: 13.5px !important;\r
+    font-weight: 650 !important;\r
+    letter-spacing: -0.01em;\r
+}\r
+\r
+.avm-root .avm-card-host {\r
+    font-size: 11.5px !important;\r
+    color: var(--avm-muted) !important;\r
+}\r
+\r
+.avm-root .avm-card-fields {\r
+    gap: 5px !important;\r
+}\r
+\r
+.avm-root .avm-field {\r
+    height: 30px !important;\r
+    padding: 0 9px !important;\r
+    border-radius: 8px !important;\r
+    border: 1px solid transparent !important;\r
+    background: var(--avm-faint) !important;\r
+    font-size: 11.5px !important;\r
+    transition: border-color 0.14s ease, background-color 0.14s ease !important;\r
+}\r
+\r
+.avm-root .avm-field:hover:not(:disabled) {\r
+    border-color: var(--avm-line) !important;\r
+    background: color-mix(in srgb, var(--avm-faint) 70%, var(--avm-bg)) !important;\r
+}\r
+\r
+.avm-root .avm-badge {\r
+    padding: 2px 7px !important;\r
+    border-radius: 999px !important;\r
+    font-size: 11px !important;\r
+    font-weight: 600 !important;\r
+    border: 1px solid transparent;\r
+}\r
+\r
+.avm-root .avm-badge.is-balance {\r
+    background: color-mix(in srgb, var(--avm-ok) 14%, transparent) !important;\r
+    color: var(--avm-ok) !important;\r
+    border-color: color-mix(in srgb, var(--avm-ok) 26%, transparent) !important;\r
+}\r
+\r
+.avm-root .avm-badge.is-muted {\r
+    background: var(--avm-faint) !important;\r
+    color: var(--avm-muted) !important;\r
+    opacity: 0.78;\r
+}\r
+\r
+.avm-root .avm-card-actions {\r
+    gap: 6px !important;\r
+    padding-top: 2px;\r
+}\r
+\r
+.avm-root .avm-btn {\r
+    min-height: 32px !important;\r
+    padding: 0 11px !important;\r
+    border-radius: 9px !important;\r
+    font-size: 12.5px !important;\r
+    font-weight: 600 !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-faint) !important;\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+.avm-root .avm-btn:hover:not(:disabled) {\r
+    background: color-mix(in srgb, var(--avm-faint) 65%, var(--avm-fg) 10%) !important;\r
+}\r
+\r
+.avm-root .avm-btn.is-primary {\r
+    border-color: transparent !important;\r
+    background: var(--avm-accent) !important;\r
+    color: var(--avm-accent-ink) !important;\r
+}\r
+\r
+.avm-root .avm-btn.is-primary:hover:not(:disabled) {\r
+    background: var(--avm-primary-hover) !important;\r
+}\r
+\r
+.avm-root .avm-btn.is-confirm {\r
+    border-color: transparent !important;\r
+    background: var(--avm-danger) !important;\r
+    color: var(--avm-theme-danger-ink, #fff) !important;\r
+}\r
+\r
+.avm-root .avm-icon-btn {\r
+    width: 30px !important;\r
+    height: 30px !important;\r
+    border-radius: 8px !important;\r
+}\r
+\r
+/* Segmented Theme Picker (BGStudio .bgs-seg style) */\r
+.avm-root .avm-theme-settings {\r
+    padding: 12px !important;\r
+    border-radius: 12px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-surface) !important;\r
+}\r
+\r
+.avm-root .avm-theme-choices {\r
+    display: grid !important;\r
+    grid-template-columns: repeat(3, 1fr) !important;\r
+    gap: 4px !important;\r
+    padding: 3px !important;\r
+    border-radius: 10px !important;\r
+    background: var(--avm-faint) !important;\r
+}\r
+\r
+.avm-root .avm-theme-choice span {\r
+    border: 0 !important;\r
+    border-radius: 7px !important;\r
+    background: transparent !important;\r
+    padding: 6px 8px !important;\r
+    font-size: 12px !important;\r
+    font-weight: 600 !important;\r
+    color: var(--avm-muted) !important;\r
+    justify-content: center;\r
+}\r
+\r
+.avm-root .avm-theme-choice input:checked + span {\r
+    background: var(--avm-surface) !important;\r
+    color: var(--avm-fg) !important;\r
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;\r
 }\r
 \r
 /* ---------- Hard-Reset & Elevate ALL Inputs, Textareas, Selects ---------- */\r
@@ -2360,22 +2628,22 @@ aside.avm-root.avm-panel.is-open {\r
 .avm-root .avm-paste textarea,\r
 .avm-root .avm-dialog-input {\r
     width: 100% !important;\r
-    min-height: 38px !important;\r
+    min-height: 36px !important;\r
     margin: 0 !important;\r
-    padding: 9px 12px !important;\r
+    padding: 8px 11px !important;\r
     border: 1px solid var(--avm-line) !important;\r
-    border-radius: 10px !important;\r
+    border-radius: 9px !important;\r
     background: var(--avm-input-bg) !important;\r
     color: var(--avm-fg) !important;\r
-    font-size: 0.95em !important;\r
+    font-size: 13px !important;\r
     font-weight: 450 !important;\r
     line-height: 1.45 !important;\r
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;\r
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;\r
 }\r
 \r
 .avm-root .avm-label textarea,\r
 .avm-root .avm-paste textarea {\r
-    min-height: 68px !important;\r
+    min-height: 64px !important;\r
     resize: vertical;\r
 }\r
 \r
@@ -2391,7 +2659,7 @@ aside.avm-root.avm-panel.is-open {\r
 .avm-root .avm-label input:hover:not(:focus),\r
 .avm-root .avm-label textarea:hover:not(:focus),\r
 .avm-root .avm-paste textarea:hover:not(:focus) {\r
-    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line)) !important;\r
+    border-color: color-mix(in srgb, var(--avm-fg) 24%, var(--avm-line)) !important;\r
 }\r
 \r
 .avm-root .avm-label input:focus,\r
@@ -2405,12 +2673,12 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 /* Search bar (list + model picker + quick pop) */\r
 .avm-root .avm-search {\r
-    height: 38px !important;\r
-    padding: 0 12px !important;\r
+    height: 34px !important;\r
+    padding: 0 10px !important;\r
     border: 1px solid var(--avm-line) !important;\r
-    border-radius: 10px !important;\r
+    border-radius: 9px !important;\r
     background: var(--avm-input-bg) !important;\r
-    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;\r
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;\r
 }\r
 \r
 .avm-root .avm-search:focus-within {\r
@@ -2425,13 +2693,13 @@ aside.avm-root.avm-panel.is-open {\r
     padding: 0 !important;\r
     margin: 0 !important;\r
     height: 100% !important;\r
+    font-size: 12.5px !important;\r
     color: var(--avm-fg) !important;\r
     outline: none !important;\r
 }\r
 \r
-/* Model combo input inside editor */\r
 .avm-root .avm-combo input {\r
-    padding-right: 64px !important;\r
+    padding-right: 62px !important;\r
 }\r
 \r
 /* ---------- Custom Sleek Dropdown (Replaces Native <select>) ---------- */\r
@@ -2446,43 +2714,43 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 .avm-select-trigger {\r
     width: 100%;\r
-    min-height: 38px;\r
-    padding: 8px 12px;\r
+    min-height: 36px;\r
+    padding: 7px 11px;\r
     display: inline-flex;\r
     align-items: center;\r
     gap: 8px;\r
     border: 1px solid var(--avm-line) !important;\r
-    border-radius: 10px !important;\r
+    border-radius: 9px !important;\r
     background: var(--avm-input-bg) !important;\r
     color: var(--avm-fg) !important;\r
-    font-size: 0.95em;\r
+    font-size: 13px;\r
     font-weight: 450;\r
     text-align: left;\r
     cursor: pointer;\r
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;\r
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;\r
 }\r
 \r
 .avm-select-wrap.is-compact .avm-select-trigger {\r
     width: auto;\r
-    min-height: 29px;\r
-    height: 29px;\r
-    padding: 0 10px;\r
+    min-height: 27px;\r
+    height: 27px;\r
+    padding: 0 9px;\r
     border-radius: 999px !important;\r
-    border-color: transparent !important;\r
-    background: var(--avm-faint) !important;\r
+    border-color: var(--avm-line) !important;\r
+    background: var(--avm-surface) !important;\r
     color: var(--avm-muted) !important;\r
-    font-size: 0.8em;\r
-    font-weight: 500;\r
-    gap: 6px;\r
+    font-size: 11.5px;\r
+    font-weight: 550;\r
+    gap: 5px;\r
 }\r
 \r
 .avm-select-wrap.is-compact .avm-select-trigger:hover:not(:disabled) {\r
-    background: var(--avm-accent-soft) !important;\r
+    background: var(--avm-faint) !important;\r
     color: var(--avm-fg) !important;\r
 }\r
 \r
 .avm-select-trigger:hover:not(:disabled) {\r
-    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line)) !important;\r
+    border-color: color-mix(in srgb, var(--avm-fg) 24%, var(--avm-line)) !important;\r
 }\r
 \r
 .avm-select-wrap.is-open .avm-select-trigger {\r
@@ -2500,14 +2768,14 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 .avm-select-lead {\r
     font-size: 0.92em;\r
-    opacity: 0.85;\r
+    opacity: 0.8;\r
 }\r
 \r
 .avm-select-caret {\r
     flex: none;\r
-    font-size: 0.72em;\r
-    opacity: 0.65;\r
-    transition: transform 0.18s ease;\r
+    font-size: 0.7em;\r
+    opacity: 0.6;\r
+    transition: transform 0.16s ease;\r
 }\r
 \r
 .avm-select-wrap.is-open .avm-select-caret {\r
@@ -2519,20 +2787,20 @@ aside.avm-root.avm-panel.is-open {\r
     position: absolute;\r
     left: 0;\r
     right: 0;\r
-    top: calc(100% + 6px);\r
+    top: calc(100% + 5px);\r
     z-index: 60;\r
-    max-height: 250px;\r
+    max-height: 240px;\r
     overflow-y: auto;\r
     overscroll-behavior: contain;\r
-    padding: 5px;\r
+    padding: 4px;\r
     border: 1px solid var(--avm-line);\r
-    border-radius: 12px;\r
+    border-radius: 11px;\r
     background: var(--avm-bg);\r
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.14);\r
     display: flex;\r
     flex-direction: column;\r
     gap: 2px;\r
-    animation: avm-pop-in 0.13s ease-out;\r
+    animation: avm-pop-in 0.12s ease-out;\r
 }\r
 \r
 .avm-select-menu[hidden] {\r
@@ -2542,15 +2810,15 @@ aside.avm-root.avm-panel.is-open {\r
 .avm-select-wrap.is-compact .avm-select-menu {\r
     left: auto;\r
     right: 0;\r
-    min-width: 152px;\r
+    min-width: 146px;\r
 }\r
 \r
 .avm-select-group {\r
-    padding: 7px 10px 4px;\r
-    font-size: 0.74em;\r
+    padding: 6px 9px 3px;\r
+    font-size: 10.5px;\r
     font-weight: 700;\r
     color: var(--avm-muted);\r
-    letter-spacing: 0.03em;\r
+    letter-spacing: 0.04em;\r
 }\r
 \r
 .avm-select-opt {\r
@@ -2559,12 +2827,12 @@ aside.avm-root.avm-panel.is-open {\r
     justify-content: space-between;\r
     gap: 8px;\r
     width: 100%;\r
-    padding: 8px 10px;\r
+    padding: 7px 9px;\r
     border: 0 !important;\r
-    border-radius: 8px !important;\r
+    border-radius: 7px !important;\r
     background: transparent !important;\r
     color: var(--avm-fg) !important;\r
-    font-size: 0.88em;\r
+    font-size: 12.5px;\r
     font-weight: 450;\r
     text-align: left;\r
     cursor: pointer;\r
@@ -2582,28 +2850,35 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 .avm-select-opt i.fa-check {\r
-    font-size: 0.85em;\r
+    font-size: 11px;\r
     flex: none;\r
 }\r
 \r
-/* ---------- Custom Toggle Switch (Shielded from ST Global Checkbox ::before) ---------- */\r
+/* ---------- Custom Toggle Switch (BGStudio .bgs-switch style) ---------- */\r
+.avm-root .avm-switch-row {\r
+    padding: 11px 12px !important;\r
+    border-radius: 12px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-surface) !important;\r
+}\r
+\r
 .avm-root input.avm-switch {\r
     appearance: none !important;\r
     -webkit-appearance: none !important;\r
     position: relative !important;\r
     flex: none !important;\r
-    width: 42px !important;\r
-    height: 24px !important;\r
-    min-width: 42px !important;\r
-    min-height: 24px !important;\r
+    width: 40px !important;\r
+    height: 22px !important;\r
+    min-width: 40px !important;\r
+    min-height: 22px !important;\r
     margin: 0 !important;\r
     padding: 0 !important;\r
     border: 0 !important;\r
     border-radius: 999px !important;\r
-    background: var(--avm-line) !important;\r
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14) !important;\r
+    background: rgba(128, 128, 128, 0.34) !important;\r
+    box-shadow: none !important;\r
     cursor: pointer !important;\r
-    transition: background-color 0.2s ease !important;\r
+    transition: background-color 0.16s ease !important;\r
 }\r
 \r
 .avm-root input.avm-switch::before,\r
@@ -2617,12 +2892,12 @@ aside.avm-root.avm-panel.is-open {\r
     position: absolute !important;\r
     top: 3px !important;\r
     left: 3px !important;\r
-    width: 18px !important;\r
-    height: 18px !important;\r
+    width: 16px !important;\r
+    height: 16px !important;\r
     border-radius: 50% !important;\r
     background: #fff !important;\r
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28) !important;\r
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;\r
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.32) !important;\r
+    transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.3, 1) !important;\r
 }\r
 \r
 .avm-root input.avm-switch:checked {\r
@@ -2630,28 +2905,28 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 .avm-root input.avm-switch:checked::after {\r
-    transform: translateX(18px) !important;\r
+    transform: translate3d(18px, 0, 0) !important;\r
 }\r
 \r
-/* ---------- Custom Checkboxes (Shielded from ST Native Checkbox) ---------- */\r
+/* ---------- Custom Checkboxes ---------- */\r
 .avm-root input[type="checkbox"]:not(.avm-switch) {\r
     appearance: none !important;\r
     -webkit-appearance: none !important;\r
     position: relative !important;\r
     display: inline-grid !important;\r
     place-content: center !important;\r
-    width: 18px !important;\r
-    height: 18px !important;\r
-    min-width: 18px !important;\r
-    min-height: 18px !important;\r
+    width: 17px !important;\r
+    height: 17px !important;\r
+    min-width: 17px !important;\r
+    min-height: 17px !important;\r
     margin: 0 !important;\r
     padding: 0 !important;\r
     border: 1.5px solid var(--avm-line) !important;\r
-    border-radius: 6px !important;\r
+    border-radius: 5px !important;\r
     background: var(--avm-input-bg) !important;\r
     box-shadow: none !important;\r
     cursor: pointer !important;\r
-    transition: background-color 0.15s ease, border-color 0.15s ease !important;\r
+    transition: background-color 0.14s ease, border-color 0.14s ease !important;\r
 }\r
 \r
 .avm-root input[type="checkbox"]:not(.avm-switch)::before,\r
@@ -2667,8 +2942,8 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 .avm-root input[type="checkbox"]:not(.avm-switch):checked::after {\r
     content: '' !important;\r
-    width: 5px;\r
-    height: 9px;\r
+    width: 4.5px;\r
+    height: 8.5px;\r
     border: solid var(--avm-accent-ink, #fff);\r
     border-width: 0 2px 2px 0;\r
     transform: rotate(45deg) translate(-0.5px, -0.5px);\r
@@ -2678,7 +2953,7 @@ aside.avm-root.avm-panel.is-open {\r
 .avm-root input[type="range"] {\r
     appearance: none !important;\r
     -webkit-appearance: none !important;\r
-    height: 6px !important;\r
+    height: 5px !important;\r
     border-radius: 999px !important;\r
     background: var(--avm-line) !important;\r
     border: 0 !important;\r
@@ -2689,8 +2964,8 @@ aside.avm-root.avm-panel.is-open {\r
 .avm-root input[type="range"]::-webkit-slider-thumb {\r
     appearance: none !important;\r
     -webkit-appearance: none !important;\r
-    width: 18px !important;\r
-    height: 18px !important;\r
+    width: 16px !important;\r
+    height: 16px !important;\r
     border-radius: 50% !important;\r
     background: var(--avm-accent) !important;\r
     border: 2px solid #fff !important;\r
@@ -2698,26 +2973,7 @@ aside.avm-root.avm-panel.is-open {\r
     cursor: pointer !important;\r
 }\r
 \r
-/* ---------- Polished Cards & Buttons ---------- */\r
-.avm-root .avm-card {\r
-    border-radius: 13px !important;\r
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;\r
-}\r
-\r
-.avm-root .avm-card:hover {\r
-    border-color: color-mix(in srgb, var(--avm-accent) 34%, var(--avm-line)) !important;\r
-}\r
-\r
-.avm-root .avm-btn {\r
-    border-radius: 10px !important;\r
-    font-weight: 550 !important;\r
-}\r
-\r
-.avm-root .avm-icon-btn {\r
-    border-radius: 9px !important;\r
-}\r
-\r
-/* ---------- Built-in Sleek Modal Dialog (Zero window.confirm / window.prompt) ---------- */\r
+/* ---------- Built-in Sleek Modal Dialog ---------- */\r
 .avm-dialog-overlay {\r
     position: fixed !important;\r
     inset: 0 !important;\r
@@ -2725,34 +2981,34 @@ aside.avm-root.avm-panel.is-open {\r
     display: grid !important;\r
     place-items: center !important;\r
     padding: 18px !important;\r
-    background: rgba(10, 14, 24, 0.52) !important;\r
+    background: rgba(0, 0, 0, 0.54) !important;\r
     backdrop-filter: blur(4px);\r
     animation: avm-fade-in 0.14s ease-out;\r
 }\r
 \r
 .avm-dialog-box {\r
     width: 100%;\r
-    max-width: 360px;\r
-    padding: 20px;\r
-    border-radius: 16px;\r
+    max-width: 350px;\r
+    padding: 18px;\r
+    border-radius: 14px;\r
     border: 1px solid var(--avm-line);\r
     background: var(--avm-bg);\r
     box-shadow: var(--avm-shadow);\r
     display: flex;\r
     flex-direction: column;\r
-    gap: 12px;\r
-    animation: avm-pop-in 0.15s ease-out;\r
+    gap: 10px;\r
+    animation: avm-pop-in 0.14s ease-out;\r
 }\r
 \r
 .avm-dialog-title {\r
-    font-size: 1.02em;\r
+    font-size: 14.5px;\r
     font-weight: 700;\r
     color: var(--avm-fg);\r
 }\r
 \r
 .avm-dialog-text {\r
-    font-size: 0.88em;\r
-    line-height: 1.55;\r
+    font-size: 12.5px;\r
+    line-height: 1.5;\r
     color: var(--avm-muted);\r
     white-space: pre-line;\r
 }\r
@@ -2769,24 +3025,23 @@ aside.avm-root.avm-panel.is-open {\r
     to { opacity: 1; }\r
 }\r
 \r
-/* Subtle dot on wand menu entry when a remote update is available */\r
 #avm_menu_entry.is-updatable::after {\r
     content: '';\r
     width: 7px;\r
     height: 7px;\r
     border-radius: 50%;\r
-    background: var(--SmartThemeQuoteColor, #6ea8fe);\r
+    background: var(--SmartThemeQuoteColor, #60a5fa);\r
     margin-left: auto;\r
     flex: none;\r
 }\r
 \r
 @media (max-width: 768px) {\r
     .avm-select-wrap.is-compact .avm-select-trigger {\r
-        height: 32px;\r
-        font-size: 14px;\r
+        height: 30px;\r
+        font-size: 12.5px;\r
     }\r
-    .avm-channel-pill {\r
-        max-width: 130px;\r
+    .avm-head {\r
+        padding: 10px 12px 9px !important;\r
     }\r
 }\r
 `;
@@ -2975,6 +3230,14 @@ aside.avm-root.avm-panel.is-open {\r
       favModels: Array.isArray(p.favModels) ? [...new Set(p.favModels.filter((m) => typeof m === "string" && m))].slice(0, 200) : [],
       modelsAt: num(p.modelsAt, 0),
       health: normHealth(p.health),
+      balance: p.balance && typeof p.balance === "object" ? {
+        ok: !!p.balance.ok,
+        supported: p.balance.supported !== false,
+        text: str(p.balance.text).slice(0, 40),
+        detail: str(p.balance.detail).slice(0, 160),
+        reason: str(p.balance.reason).slice(0, 120),
+        at: num(p.balance.at, 0)
+      } : null,
       createdAt: num(p.createdAt, now),
       updatedAt: num(p.updatedAt, now),
       usedAt: num(p.usedAt, 0),
@@ -5623,6 +5886,241 @@ ${urlIdentity(c.url)}`;
     return cleanup;
   }
 
+  // src/balance.js
+  var NO_API_BALANCE_HOSTS = /* @__PURE__ */ new Set([
+    "api.openai.com",
+    "api.anthropic.com",
+    "generativelanguage.googleapis.com",
+    "api.x.ai",
+    "api.groq.com",
+    "api.mistral.ai",
+    "api.cohere.com",
+    "api.cohere.ai",
+    "api.perplexity.ai"
+  ]);
+  function fetchJson(url, headers = {}, timeoutMs = 7e3) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const timer2 = host.setTimeout(() => {
+        if (done) return;
+        done = true;
+        reject(new Error("请求超时"));
+      }, timeoutMs);
+      host.fetch(url, { method: "GET", headers, cache: "no-store" }).then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        return text ? JSON.parse(text) : {};
+      }).then((data) => {
+        if (done) return;
+        done = true;
+        host.clearTimeout(timer2);
+        resolve(data);
+      }).catch((err) => {
+        if (done) return;
+        done = true;
+        host.clearTimeout(timer2);
+        reject(err);
+      });
+    });
+  }
+  function fmtMoney(amount, currency = "USD") {
+    const n = Number(amount);
+    if (!Number.isFinite(n)) return "";
+    if (n >= 1e7) return "无限额";
+    const cur = String(currency || "USD").toUpperCase();
+    const sym = cur === "CNY" || cur === "RMB" ? "¥" : cur === "EUR" ? "€" : "$";
+    const fixed = Math.abs(n) >= 100 ? n.toFixed(2) : Math.abs(n) >= 1 ? n.toFixed(2) : n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    return `${sym}${fixed}`;
+  }
+  function originOf(url) {
+    try {
+      const u = new URL(normalizeUrl(url));
+      return u.origin;
+    } catch {
+      return "";
+    }
+  }
+  function baseWithoutV1(url) {
+    const clean3 = normalizeUrl(url).replace(/\/+$/, "");
+    return clean3.replace(/\/v1$/i, "");
+  }
+  async function queryDeepSeek(key) {
+    const data = await fetchJson("https://api.deepseek.com/user/balance", {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json"
+    });
+    const infos = Array.isArray(data?.balance_infos) ? data.balance_infos : [];
+    if (!infos.length) throw new Error("未返回余额信息");
+    const parts = infos.map((i) => fmtMoney(i.total_balance, i.currency)).filter(Boolean);
+    return {
+      ok: true,
+      supported: true,
+      text: parts.join(" / ") || "0",
+      detail: infos.map((i) => `${i.currency}: 总额 ${i.total_balance} (赠送 ${i.granted_balance ?? 0}, 充值 ${i.topped_up_balance ?? 0})`).join("；")
+    };
+  }
+  async function queryOpenRouter(key) {
+    const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
+    try {
+      const data = await fetchJson("https://openrouter.ai/api/v1/credits", headers);
+      const d2 = data?.data || data;
+      if (d2 && Number.isFinite(Number(d2.total_credits))) {
+        const rem = Number(d2.total_credits) - Number(d2.total_usage || 0);
+        return {
+          ok: true,
+          supported: true,
+          text: fmtMoney(rem, "USD"),
+          detail: `总额 ${fmtMoney(d2.total_credits, "USD")} · 已用 ${fmtMoney(d2.total_usage || 0, "USD")}`
+        };
+      }
+    } catch {
+    }
+    const auth = await fetchJson("https://openrouter.ai/api/v1/auth/key", headers);
+    const d = auth?.data || auth;
+    if (d && d.limit_remaining != null) {
+      return {
+        ok: true,
+        supported: true,
+        text: fmtMoney(d.limit_remaining, "USD"),
+        detail: `已用 ${fmtMoney(d.usage || 0, "USD")}`
+      };
+    }
+    throw new Error("未返回余额");
+  }
+  async function querySiliconFlow(key, hostName2) {
+    const base = hostName2.includes(".com") ? "https://api.siliconflow.com" : "https://api.siliconflow.cn";
+    const data = await fetchJson(`${base}/v1/user/info`, {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json"
+    });
+    const d = data?.data || data;
+    if (d && d.totalBalance != null) {
+      return {
+        ok: true,
+        supported: true,
+        text: fmtMoney(d.totalBalance, "CNY"),
+        detail: `赠金 ${fmtMoney(d.balance ?? 0, "CNY")} · 充值 ${fmtMoney(d.chargeBalance ?? 0, "CNY")}`
+      };
+    }
+    throw new Error("未返回余额");
+  }
+  async function queryMoonshot(key, hostName2) {
+    const base = hostName2.includes(".ai") ? "https://api.moonshot.ai" : "https://api.moonshot.cn";
+    const data = await fetchJson(`${base}/v1/users/me/balance`, {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json"
+    });
+    const d = data?.data || data;
+    if (d && d.available_balance != null) {
+      return {
+        ok: true,
+        supported: true,
+        text: fmtMoney(d.available_balance, "CNY"),
+        detail: `现金 ${fmtMoney(d.cash_balance ?? 0, "CNY")} · 代金券 ${fmtMoney(d.voucher_balance ?? 0, "CNY")}`
+      };
+    }
+    throw new Error("未返回余额");
+  }
+  async function queryRelay(url, key) {
+    const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
+    const bases = [...new Set([baseWithoutV1(url), originOf(url)].filter(Boolean))];
+    let lastErr = null;
+    for (const base of bases) {
+      try {
+        const sub = await fetchJson(`${base}/v1/dashboard/billing/subscription`, headers);
+        const limit = Number(sub?.hard_limit_usd ?? sub?.system_hard_limit_usd);
+        if (Number.isFinite(limit)) {
+          if (limit >= 1e7) {
+            return { ok: true, supported: true, text: "无限额", detail: "该令牌未设额度上限" };
+          }
+          const now = /* @__PURE__ */ new Date();
+          const start = new Date(now.getTime() - 99 * 864e5);
+          const fmtDate = (d) => d.toISOString().slice(0, 10);
+          let usedUsd = 0;
+          try {
+            const usage = await fetchJson(
+              `${base}/v1/dashboard/billing/usage?start_date=${fmtDate(start)}&end_date=${fmtDate(now)}`,
+              headers
+            );
+            if (Number.isFinite(Number(usage?.total_usage))) {
+              usedUsd = Number(usage.total_usage) / 100;
+            }
+          } catch {
+          }
+          const rem = Math.max(0, limit - usedUsd);
+          return {
+            ok: true,
+            supported: true,
+            text: fmtMoney(rem, "USD"),
+            detail: `总额 ${fmtMoney(limit, "USD")} · 已用 ${fmtMoney(usedUsd, "USD")}`
+          };
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+      try {
+        const grants = await fetchJson(`${base}/v1/dashboard/billing/credit_grants`, headers);
+        const avail = Number(grants?.total_available);
+        if (Number.isFinite(avail)) {
+          return {
+            ok: true,
+            supported: true,
+            text: fmtMoney(avail, "USD"),
+            detail: `总额 ${fmtMoney(grants?.total_granted ?? avail, "USD")} · 已用 ${fmtMoney(grants?.total_used ?? 0, "USD")}`
+          };
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    const msg = String(lastErr?.message || "");
+    const isCorsOrNet = /failed to fetch|networkerror|load failed|cors/i.test(msg);
+    return {
+      ok: false,
+      supported: false,
+      reason: isCorsOrNet ? "跨域受限，无法从浏览器直接查额" : "该站点未开放令牌查额接口"
+    };
+  }
+  async function checkBalance(profile) {
+    const key = await resolveKey(profile);
+    if (!key) {
+      return { ok: false, supported: false, reason: "缺少明文密钥，无法查询余额", at: Date.now() };
+    }
+    const url = profile.url || "";
+    const h = hostOf(url).toLowerCase();
+    const slot = profile.stRef?.key || profile.syncTarget || "";
+    try {
+      if (h === "api.deepseek.com" || !h && slot === "api_key_deepseek") {
+        return { ...await queryDeepSeek(key), at: Date.now() };
+      }
+      if (h === "openrouter.ai" || !h && slot === "api_key_openrouter") {
+        return { ...await queryOpenRouter(key), at: Date.now() };
+      }
+      if (h === "api.siliconflow.cn" || h === "api.siliconflow.com" || !h && slot === "api_key_siliconflow") {
+        return { ...await querySiliconFlow(key, h), at: Date.now() };
+      }
+      if (h === "api.moonshot.cn" || h === "api.moonshot.ai" || !h && slot === "api_key_moonshot") {
+        return { ...await queryMoonshot(key, h), at: Date.now() };
+      }
+      if (NO_API_BALANCE_HOSTS.has(h) || !h && ["api_key_openai", "api_key_claude", "api_key_makersuite", "api_key_xai", "api_key_groq", "api_key_mistralai"].includes(slot)) {
+        return { ok: false, supported: false, reason: "官方 API 不支持通过 Key 查询余额", at: Date.now() };
+      }
+      if (!url) {
+        return { ok: false, supported: false, reason: "未填写 API 地址", at: Date.now() };
+      }
+      return { ...await queryRelay(url, key), at: Date.now() };
+    } catch (err) {
+      const msg = err?.message || String(err);
+      const isCors = /failed to fetch|networkerror|load failed|cors/i.test(msg);
+      return {
+        ok: false,
+        supported: false,
+        reason: isCors ? "跨域受限，无法从浏览器直接查额" : msg,
+        at: Date.now()
+      };
+    }
+  }
+
   // src/sheet.js
   var isCompact = () => matchMedia("(max-width: 768px)").matches;
   var isTouch = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -7007,6 +7505,7 @@ ${urlIdentity(c.url)}`;
   var fabSizeEditing = false;
   var fabRenderPending = false;
   var testing = /* @__PURE__ */ new Set();
+  var checkingBalance = /* @__PURE__ */ new Set();
   var armedDelete = null;
   var armTimer = 0;
   var selecting = false;
@@ -7102,6 +7601,15 @@ ${urlIdentity(c.url)}`;
     }
     return `<span class="avm-badge is-bad" title="${esc(`${when}：${h.error}`)}"><i class="fa-solid fa-circle-xmark"></i>连接失败</span>`;
   }
+  function balanceBadge(p) {
+    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
+    const b = p.balance;
+    if (!b) return "";
+    if (b.ok && b.text) {
+      return `<span class="avm-badge is-balance" title="${esc(b.detail || "剩余余额")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</span>`;
+    }
+    return `<span class="avm-badge is-muted" title="${esc(b.reason || "该渠道不支持自动查额")}"><i class="fa-solid fa-wallet"></i>不支持查额</span>`;
+  }
   function activeTitle(p) {
     if (p.proxyRef && !p.proxyMissing && !(p.stRef && !p.stMissing)) return `酒馆当前选中的代理预设是「${p.proxyRef.name}」`;
     return `酒馆「${st.providerName(p.stRef?.key)}」当前正在用这个密钥`;
@@ -7140,18 +7648,13 @@ ${urlIdentity(c.url)}`;
         <span>${page2 + 1} / ${last + 1}</span>
         <button type="button" class="avm-btn" data-act="next-page" ${page2 < last ? "" : "disabled"}>下一页</button></nav>`;
   }
-  function fillTip() {
-    return `<div class="avm-target is-idle">
-        <i class="fa-solid fa-key"></i>
-        <span>要填进插件：点插件里的地址或密钥框，框边会出现钥匙按钮，点它选配置就行</span>
-    </div>`;
-  }
   function card(p, bindings) {
     const out = store.isOutOfSync(p);
     const synced = p.stRef && !out;
     const keyText = maskKey(p.key) || (p.keyHint ? `${p.keyHint}` : "");
     const active = isActiveInST(p);
     const badges = [
+      balanceBadge(p),
       healthBadge(p),
       active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : "",
       p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : "",
@@ -7195,6 +7698,9 @@ ${urlIdentity(c.url)}`;
             </button>
             <button type="button" class="avm-icon-btn" data-act="test" ${testing.has(p.id) ? "disabled" : ""} title="测试连接并获取模型列表" aria-label="测试 ${esc(p.name)} 的连接">
                 <i class="fa-solid fa-stethoscope"></i>
+            </button>
+            <button type="button" class="avm-icon-btn" data-act="balance" ${checkingBalance.has(p.id) ? "disabled" : ""} title="查询该渠道剩余余额" aria-label="查询 ${esc(p.name)} 的余额">
+                <i class="fa-solid fa-wallet"></i>
             </button>
             <span class="avm-card-used">${relTime(p.usedAt)}</span>
         </div>
@@ -7266,7 +7772,6 @@ ${urlIdentity(c.url)}`;
             </div>
         </div>`;
     return `
-        ${store.profiles.length ? fillTip() : ""}
         <div class="avm-toolbar">
             <label class="avm-search">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -7948,6 +8453,26 @@ ${urlIdentity(c.url)}`;
     }
     refreshTest();
   }
+  async function runBalanceCheck(p) {
+    checkingBalance.add(p.id);
+    render2();
+    try {
+      const res = await checkBalance(p);
+      const cur = store.get(p.id);
+      if (cur) {
+        cur.balance = res;
+        store.save();
+      }
+      if (res.ok) {
+        toastr.success(`「${esc(p.name)}」剩余余额：${esc(res.text)}${res.detail ? `（${esc(res.detail)}）` : ""}`, TITLE2, { timeOut: 2800 });
+      } else {
+        toastr.info(`「${esc(p.name)}」${esc(res.reason || "暂不支持自动查额")}`, TITLE2, { timeOut: 2600 });
+      }
+    } finally {
+      checkingBalance.delete(p.id);
+      render2();
+    }
+  }
   async function runCardTest(p) {
     testing.add(p.id);
     render2();
@@ -8210,6 +8735,8 @@ ${urlIdentity(c.url)}`;
         return form && runEditorProbe(form);
       case "test":
         return p && !testing.has(p.id) && runCardTest(p);
+      case "balance":
+        return p && !checkingBalance.has(p.id) && runBalanceCheck(p);
       case "unbind": {
         for (const fp of rowFps(el)) store.unbind(fp);
         return refreshBindings();
@@ -8638,22 +9165,23 @@ ${urlIdentity(c.url)}`;
     root.innerHTML = `
         <header class="avm-head">
             <div class="avm-grabber" aria-hidden="true"></div>
-            <div class="avm-brand">
-                <div class="avm-head-status">
-                    <div class="avm-head-channel-row">
-                        <span class="avm-status-dot" aria-hidden="true"></span>
-                        <span class="avm-channel-pill" data-role="head-channel">未连接</span>
-                    </div>
-                    <div class="avm-header-model" data-role="head-model">未选择模型</div>
+            <div class="avm-head-top">
+                <div class="avm-head-channel-row">
+                    <span class="avm-status-dot" aria-hidden="true"></span>
+                    <span class="avm-channel-pill" data-role="head-channel">未连接</span>
                 </div>
+                <nav class="avm-head-actions">
+                    <button type="button" class="avm-icon-btn" data-act="hot-refresh" title="刷新并检查热更新" aria-label="刷新并检查热更新"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="test-all" title="一键测试列表里显示的全部配置（只拉模型列表，不消耗额度）" aria-label="一键测试全部配置"><i class="fa-solid fa-stethoscope"></i></button>
+                    <button type="button" class="avm-icon-btn" data-view-btn="import" title="从酒馆导入" aria-label="从酒馆导入"><i class="fa-solid fa-file-import"></i></button>
+                    <button type="button" class="avm-icon-btn" data-view-btn="settings" title="设置" aria-label="设置"><i class="fa-solid fa-sliders"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="close" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+                </nav>
             </div>
-            <nav class="avm-head-actions">
-                <button type="button" class="avm-icon-btn" data-act="hot-refresh" title="刷新并检查热更新" aria-label="刷新并检查热更新"><i class="fa-solid fa-arrows-rotate"></i></button>
-                <button type="button" class="avm-icon-btn" data-act="test-all" title="一键测试列表里显示的全部配置（只拉模型列表，不消耗额度）" aria-label="一键测试全部配置"><i class="fa-solid fa-stethoscope"></i></button>
-                <button type="button" class="avm-icon-btn" data-view-btn="import" title="从酒馆导入" aria-label="从酒馆导入"><i class="fa-solid fa-file-import"></i></button>
-                <button type="button" class="avm-icon-btn" data-view-btn="settings" title="设置" aria-label="设置"><i class="fa-solid fa-sliders"></i></button>
-                <button type="button" class="avm-icon-btn" data-act="close" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
-            </nav>
+            <div class="avm-head-model-bar">
+                <span class="avm-model-tag">MODEL</span>
+                <span class="avm-header-model" data-role="head-model">未选择模型</span>
+            </div>
         </header>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;

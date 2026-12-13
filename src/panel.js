@@ -6,6 +6,7 @@ import { st } from './st.js';
 import { presetProtection } from './preset.js';
 import { collectCandidates, importItems, syncToST, resolveKey, pushProfile, reconcile, isActiveInST, linkExtensionsFor } from './sync.js';
 import { probe } from './probe.js';
+import { checkBalance } from './balance.js';
 import { KIND_LABEL, syncBinding, syncProfileFields } from './fill.js';
 import { isCompact, isTouch, swipeToClose, trackViewport, syncViewport, createFab, normalizeFabSize } from './sheet.js';
 import { hostSignal, onCleanup } from './host.js';
@@ -49,6 +50,7 @@ let queryComposing = false;
 let fabSizeEditing = false;
 let fabRenderPending = false;
 const testing = new Set(); // profile ids with a card-level test running
+const checkingBalance = new Set(); // profile ids with a balance query running
 let armedDelete = null; // profile id whose delete button is waiting for the confirming second tap
 let armTimer = 0;
 // Batch mode in the list: cards get a checkbox, a bar at the bottom deletes the checked ones.
@@ -147,6 +149,16 @@ function healthBadge(p) {
     return `<span class="avm-badge is-bad" title="${esc(`${when}：${h.error}`)}"><i class="fa-solid fa-circle-xmark"></i>连接失败</span>`;
 }
 
+function balanceBadge(p) {
+    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
+    const b = p.balance;
+    if (!b) return '';
+    if (b.ok && b.text) {
+        return `<span class="avm-badge is-balance" title="${esc(b.detail || '剩余余额')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</span>`;
+    }
+    return `<span class="avm-badge is-muted" title="${esc(b.reason || '该渠道不支持自动查额')}"><i class="fa-solid fa-wallet"></i>不支持查额</span>`;
+}
+
 function activeTitle(p) {
     if (p.proxyRef && !p.proxyMissing && !(p.stRef && !p.stMissing)) return `酒馆当前选中的代理预设是「${p.proxyRef.name}」`;
     return `酒馆「${st.providerName(p.stRef?.key)}」当前正在用这个密钥`;
@@ -195,21 +207,13 @@ function pageControls(page, n) {
 
 // ---------- rendering ----------
 
-// Filling happens at the field itself (the key button next to it), because a plugin's popup
-// usually covers this panel. The panel only explains how.
-function fillTip() {
-    return `<div class="avm-target is-idle">
-        <i class="fa-solid fa-key"></i>
-        <span>要填进插件：点插件里的地址或密钥框，框边会出现钥匙按钮，点它选配置就行</span>
-    </div>`;
-}
-
 function card(p, bindings) {
     const out = store.isOutOfSync(p);
     const synced = p.stRef && !out;
     const keyText = maskKey(p.key) || (p.keyHint ? `${p.keyHint}` : '');
     const active = isActiveInST(p);
     const badges = [
+        balanceBadge(p),
         healthBadge(p),
         active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : '',
         p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : '',
@@ -256,6 +260,9 @@ function card(p, bindings) {
             </button>
             <button type="button" class="avm-icon-btn" data-act="test" ${testing.has(p.id) ? 'disabled' : ''} title="测试连接并获取模型列表" aria-label="测试 ${esc(p.name)} 的连接">
                 <i class="fa-solid fa-stethoscope"></i>
+            </button>
+            <button type="button" class="avm-icon-btn" data-act="balance" ${checkingBalance.has(p.id) ? 'disabled' : ''} title="查询该渠道剩余余额" aria-label="查询 ${esc(p.name)} 的余额">
+                <i class="fa-solid fa-wallet"></i>
             </button>
             <span class="avm-card-used">${relTime(p.usedAt)}</span>
         </div>
@@ -344,7 +351,6 @@ function listView() {
         </div>`;
 
     return `
-        ${store.profiles.length ? fillTip() : ''}
         <div class="avm-toolbar">
             <label class="avm-search">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -1112,6 +1118,27 @@ async function runEditorProbe(form) {
 }
 
 
+async function runBalanceCheck(p) {
+    checkingBalance.add(p.id);
+    render();
+    try {
+        const res = await checkBalance(p);
+        const cur = store.get(p.id);
+        if (cur) {
+            cur.balance = res;
+            store.save();
+        }
+        if (res.ok) {
+            toastr.success(`「${esc(p.name)}」剩余余额：${esc(res.text)}${res.detail ? `（${esc(res.detail)}）` : ''}`, TITLE, { timeOut: 2800 });
+        } else {
+            toastr.info(`「${esc(p.name)}」${esc(res.reason || '暂不支持自动查额')}`, TITLE, { timeOut: 2600 });
+        }
+    } finally {
+        checkingBalance.delete(p.id);
+        render();
+    }
+}
+
 async function runCardTest(p) {
     testing.add(p.id);
     render();
@@ -1378,6 +1405,7 @@ async function onClick(e) {
         }
         case 'probe': return form && runEditorProbe(form);
         case 'test': return p && !testing.has(p.id) && runCardTest(p);
+        case 'balance': return p && !checkingBalance.has(p.id) && runBalanceCheck(p);
         case 'unbind': {
             for (const fp of rowFps(el)) store.unbind(fp);
             return refreshBindings();
@@ -1836,22 +1864,23 @@ export function initPanel(context) {
     root.innerHTML = `
         <header class="avm-head">
             <div class="avm-grabber" aria-hidden="true"></div>
-            <div class="avm-brand">
-                <div class="avm-head-status">
-                    <div class="avm-head-channel-row">
-                        <span class="avm-status-dot" aria-hidden="true"></span>
-                        <span class="avm-channel-pill" data-role="head-channel">未连接</span>
-                    </div>
-                    <div class="avm-header-model" data-role="head-model">未选择模型</div>
+            <div class="avm-head-top">
+                <div class="avm-head-channel-row">
+                    <span class="avm-status-dot" aria-hidden="true"></span>
+                    <span class="avm-channel-pill" data-role="head-channel">未连接</span>
                 </div>
+                <nav class="avm-head-actions">
+                    <button type="button" class="avm-icon-btn" data-act="hot-refresh" title="刷新并检查热更新" aria-label="刷新并检查热更新"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="test-all" title="一键测试列表里显示的全部配置（只拉模型列表，不消耗额度）" aria-label="一键测试全部配置"><i class="fa-solid fa-stethoscope"></i></button>
+                    <button type="button" class="avm-icon-btn" data-view-btn="import" title="从酒馆导入" aria-label="从酒馆导入"><i class="fa-solid fa-file-import"></i></button>
+                    <button type="button" class="avm-icon-btn" data-view-btn="settings" title="设置" aria-label="设置"><i class="fa-solid fa-sliders"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="close" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
+                </nav>
             </div>
-            <nav class="avm-head-actions">
-                <button type="button" class="avm-icon-btn" data-act="hot-refresh" title="刷新并检查热更新" aria-label="刷新并检查热更新"><i class="fa-solid fa-arrows-rotate"></i></button>
-                <button type="button" class="avm-icon-btn" data-act="test-all" title="一键测试列表里显示的全部配置（只拉模型列表，不消耗额度）" aria-label="一键测试全部配置"><i class="fa-solid fa-stethoscope"></i></button>
-                <button type="button" class="avm-icon-btn" data-view-btn="import" title="从酒馆导入" aria-label="从酒馆导入"><i class="fa-solid fa-file-import"></i></button>
-                <button type="button" class="avm-icon-btn" data-view-btn="settings" title="设置" aria-label="设置"><i class="fa-solid fa-sliders"></i></button>
-                <button type="button" class="avm-icon-btn" data-act="close" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
-            </nav>
+            <div class="avm-head-model-bar">
+                <span class="avm-model-tag">MODEL</span>
+                <span class="avm-header-model" data-role="head-model">未选择模型</span>
+            </div>
         </header>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;
