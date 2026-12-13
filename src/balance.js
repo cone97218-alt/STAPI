@@ -170,11 +170,40 @@ async function queryNovita(key) {
     return { ok: true, supported: true, text: fmtMoney(usd, 'USD'), detail: `Novita 余额 ${fmtMoney(usd, 'USD')}` };
 }
 
-async function queryRelay(url, key, newApiUser = '') {
-    const headers = { Authorization: `Bearer ${key}`, Accept: 'application/json' };
-    if (newApiUser) headers['New-Api-User'] = newApiUser;
+async function queryRelay(url, key, newApiUser = '', systemToken = '') {
     const bases = [...new Set([baseWithoutV1(url), originOf(url)].filter(Boolean))];
     let lastErr = null;
+
+    // 0. New-API / OneAPI account-level wallet (/api/user/self) when systemToken + New-Api-User are configured.
+    // This reads the real account wallet balance even when an individual API token is set to "unlimited".
+    if (systemToken && newApiUser) {
+        const selfHeaders = {
+            Authorization: `Bearer ${systemToken}`,
+            'New-Api-User': newApiUser,
+            Accept: 'application/json',
+        };
+        for (const base of bases) {
+            try {
+                const selfRes = await fetchJson(`${base}/api/user/self`, selfHeaders);
+                const d = selfRes?.data || selfRes;
+                if (d && Number.isFinite(Number(d.quota))) {
+                    const usd = Number(d.quota) / 500000;
+                    const usedUsd = Number.isFinite(Number(d.used_quota)) ? Number(d.used_quota) / 500000 : null;
+                    return {
+                        ok: true,
+                        supported: true,
+                        text: fmtMoney(usd, 'USD'),
+                        detail: usedUsd != null ? `账号钱包余额 ${fmtMoney(usd, 'USD')} · 累计已用 ${fmtMoney(usedUsd, 'USD')}` : `账号钱包余额 ${fmtMoney(usd, 'USD')}`,
+                    };
+                }
+            } catch (err) {
+                lastErr = err;
+            }
+        }
+    }
+
+    const headers = { Authorization: `Bearer ${key}`, Accept: 'application/json' };
+    if (newApiUser) headers['New-Api-User'] = newApiUser;
 
     // 1. OneAPI / NewAPI / OpenAI-compatible subscription + usage
     for (const base of bases) {
@@ -183,7 +212,7 @@ async function queryRelay(url, key, newApiUser = '') {
             const limit = Number(sub?.hard_limit_usd ?? sub?.system_hard_limit_usd);
             if (Number.isFinite(limit)) {
                 if (limit >= 1e7) {
-                    return { ok: true, supported: true, text: '无限额', detail: '该令牌未设额度上限' };
+                    return { ok: true, supported: true, unlimited: true, text: '令牌无限额', detail: '该令牌未设上限；如需查账号真实余额，可在钱包里填入系统访问令牌 + New-Api-User 或设置手工余额' };
                 }
                 const now = new Date();
                 const start = new Date(now.getTime() - 99 * 86400000);
@@ -274,7 +303,7 @@ export async function checkBalance(profile) {
         if (!url) {
             return { ok: false, supported: false, reason: '未填写 API 地址', at: Date.now() };
         }
-        return { ...(await queryRelay(url, key, profile.manualBalance?.newApiUser || '')), at: Date.now() };
+        return { ...(await queryRelay(url, key, profile.manualBalance?.newApiUser || '', profile.manualBalance?.systemToken || '')), at: Date.now() };
     } catch (err) {
         const msg = err?.message || String(err);
         const isCors = /failed to fetch|networkerror|load failed|cors/i.test(msg);

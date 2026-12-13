@@ -1,4 +1,4 @@
-// STAPI Bundle | build 5dc305105d | v1.1.0 | 2026-12-13T23:10:18.709Z
+// STAPI Bundle | build 9de8a15ccf | v1.2.0 | 2026-12-13T23:16:50.085Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.1.0","buildHash":"5dc305105d","buildTime":"2026-12-13T23:10:18.709Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"9de8a15ccf","buildTime":"2026-12-13T23:16:50.085Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -3713,6 +3713,84 @@ aside.avm-root.avm-panel.is-open {\r
         justify-content: flex-end;\r
     }\r
 }\r
+\r
+\r
+/* ==========================================================================\r
+   STAPI v1.2 — Icon-Only Controls, Metric Picker Chips, Per-Model Stats & 3-Unit Wallet\r
+   ========================================================================== */\r
+\r
+.avm-root .avm-btn.avm-tool-icon {\r
+    width: 34px !important;\r
+    min-width: 34px !important;\r
+    height: 34px !important;\r
+    min-height: 34px !important;\r
+    padding: 0 !important;\r
+    flex: none !important;\r
+}\r
+\r
+.avm-root .avm-chip-control.is-icon-only {\r
+    width: 28px !important;\r
+    min-width: 28px !important;\r
+    padding: 0 !important;\r
+    justify-content: center !important;\r
+}\r
+\r
+.avm-wallet-cur.is-3 {\r
+    grid-template-columns: repeat(3, 1fr);\r
+}\r
+\r
+/* Inline Selectable KPI Metric Picker */\r
+.avm-metric-picker {\r
+    display: flex;\r
+    flex-wrap: wrap;\r
+    gap: 5px;\r
+    padding: 9px 10px;\r
+    border-radius: 11px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-surface);\r
+    animation: avm-pop-in 0.13s ease-out;\r
+}\r
+\r
+.avm-metric-chip {\r
+    height: 26px;\r
+    padding: 0 9px;\r
+    border-radius: 999px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-bg) !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 11.5px;\r
+    font-weight: 550;\r
+    cursor: pointer;\r
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;\r
+}\r
+\r
+.avm-metric-chip:hover {\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+.avm-metric-chip.is-on {\r
+    border-color: var(--avm-accent) !important;\r
+    background: var(--avm-accent-soft) !important;\r
+    color: var(--avm-accent) !important;\r
+    font-weight: 650;\r
+}\r
+\r
+/* Per-Model Breakdown Rows */\r
+.avm-model-stat-row {\r
+    padding: 9px 11px;\r
+}\r
+\r
+.avm-model-stat-row + .avm-model-stat-row {\r
+    border-top: 1px solid var(--avm-line);\r
+}\r
+\r
+@media (max-width: 768px) {\r
+    .avm-root .avm-chip-control.is-icon-only {\r
+        width: 29px !important;\r
+        min-width: 29px !important;\r
+        padding: 0 !important;\r
+    }\r
+}\r
 `;
 
   // src/host.js
@@ -3823,7 +3901,9 @@ aside.avm-root.avm-panel.is-open {\r
         sort: "recent",
         order: [],
         // Card display mode: 'full' (default) | 'compact' (minimal channel name only)
-        cardMode: "full"
+        cardMode: "full",
+        // Selectable KPI cards on the Usage tab
+        usageMetrics: ["cost", "tokens", "cache", "speed"]
       }
     };
   }
@@ -3909,12 +3989,14 @@ aside.avm-root.avm-panel.is-open {\r
         reason: str(p.balance.reason).slice(0, 120),
         at: num(p.balance.at, 0)
       } : null,
-      manualBalance: p.manualBalance && typeof p.manualBalance === "object" && Number.isFinite(Number(p.manualBalance.amount)) ? {
-        amount: Number(p.manualBalance.amount),
-        currency: p.manualBalance.currency === "USD" ? "USD" : "CNY",
+      manualBalance: p.manualBalance && typeof p.manualBalance === "object" && (Number.isFinite(Number(p.manualBalance.amount)) || p.manualBalance.newApiUser || p.manualBalance.systemToken || p.manualBalance.modelPrices) ? {
+        amount: Number.isFinite(Number(p.manualBalance.amount)) ? Number(p.manualBalance.amount) : null,
+        currency: ["USD", "CNY", "CALLS"].includes(p.manualBalance.currency) ? p.manualBalance.currency : "CNY",
         inputPrice: Number.isFinite(Number(p.manualBalance.inputPrice)) ? Number(p.manualBalance.inputPrice) : null,
         outputPrice: Number.isFinite(Number(p.manualBalance.outputPrice)) ? Number(p.manualBalance.outputPrice) : null,
+        modelPrices: str(p.manualBalance.modelPrices).slice(0, 400),
         newApiUser: str(p.manualBalance.newApiUser).slice(0, 40),
+        systemToken: str(p.manualBalance.systemToken).slice(0, 120),
         updatedAt: num(p.manualBalance.updatedAt, now)
       } : null,
       createdAt: num(p.createdAt, now),
@@ -6741,18 +6823,43 @@ ${urlIdentity(c.url)}`;
     const usd = Number(bal) / 1e4;
     return { ok: true, supported: true, text: fmtMoney(usd, "USD"), detail: `Novita 余额 ${fmtMoney(usd, "USD")}` };
   }
-  async function queryRelay(url, key, newApiUser = "") {
-    const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
-    if (newApiUser) headers["New-Api-User"] = newApiUser;
+  async function queryRelay(url, key, newApiUser = "", systemToken = "") {
     const bases = [...new Set([baseWithoutV1(url), originOf(url)].filter(Boolean))];
     let lastErr = null;
+    if (systemToken && newApiUser) {
+      const selfHeaders = {
+        Authorization: `Bearer ${systemToken}`,
+        "New-Api-User": newApiUser,
+        Accept: "application/json"
+      };
+      for (const base of bases) {
+        try {
+          const selfRes = await fetchJson(`${base}/api/user/self`, selfHeaders);
+          const d = selfRes?.data || selfRes;
+          if (d && Number.isFinite(Number(d.quota))) {
+            const usd = Number(d.quota) / 5e5;
+            const usedUsd = Number.isFinite(Number(d.used_quota)) ? Number(d.used_quota) / 5e5 : null;
+            return {
+              ok: true,
+              supported: true,
+              text: fmtMoney(usd, "USD"),
+              detail: usedUsd != null ? `账号钱包余额 ${fmtMoney(usd, "USD")} · 累计已用 ${fmtMoney(usedUsd, "USD")}` : `账号钱包余额 ${fmtMoney(usd, "USD")}`
+            };
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+    }
+    const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
+    if (newApiUser) headers["New-Api-User"] = newApiUser;
     for (const base of bases) {
       try {
         const sub = await fetchJson(`${base}/v1/dashboard/billing/subscription`, headers);
         const limit = Number(sub?.hard_limit_usd ?? sub?.system_hard_limit_usd);
         if (Number.isFinite(limit)) {
           if (limit >= 1e7) {
-            return { ok: true, supported: true, text: "无限额", detail: "该令牌未设额度上限" };
+            return { ok: true, supported: true, unlimited: true, text: "令牌无限额", detail: "该令牌未设上限；如需查账号真实余额，可在钱包里填入系统访问令牌 + New-Api-User 或设置手工余额" };
           }
           const now = /* @__PURE__ */ new Date();
           const start = new Date(now.getTime() - 99 * 864e5);
@@ -6835,7 +6942,7 @@ ${urlIdentity(c.url)}`;
       if (!url) {
         return { ok: false, supported: false, reason: "未填写 API 地址", at: Date.now() };
       }
-      return { ...await queryRelay(url, key, profile.manualBalance?.newApiUser || ""), at: Date.now() };
+      return { ...await queryRelay(url, key, profile.manualBalance?.newApiUser || "", profile.manualBalance?.systemToken || ""), at: Date.now() };
     } catch (err) {
       const msg = err?.message || String(err);
       const isCors = /failed to fetch|networkerror|load failed|cors/i.test(msg);
@@ -6852,17 +6959,31 @@ ${urlIdentity(c.url)}`;
   var IDB_NAME = "stapi_db";
   var IDB_STORE = "kv";
   var KEY_RECORDS = "usage_records_v1";
-  var MAX_RECORDS = 300;
+  var MAX_RECORDS = 400;
   var USD_TO_CNY = 7.2;
+  var USAGE_METRIC_DEFS = [
+    { id: "cost", label: "总消耗" },
+    { id: "tokens", label: "总 Token" },
+    { id: "cache", label: "缓存命中" },
+    { id: "speed", label: "平均速率" },
+    { id: "duration", label: "平均耗时" },
+    { id: "ttft", label: "首字速度" },
+    { id: "reasoning", label: "思维链 Token" },
+    { id: "reasoningHit", label: "思维链统计" },
+    { id: "inputCost", label: "输入费用" },
+    { id: "outputCost", label: "输出费用" }
+  ];
+  var DEFAULT_USAGE_METRICS = ["cost", "tokens", "cache", "speed"];
   var REF_PRICING = [
-    [/deepseek-reasoner|deepseek-r1/i, { in: 4, cache: 1, out: 16, currency: "CNY" }],
-    [/deepseek/i, { in: 2, cache: 0.5, out: 8, currency: "CNY" }],
+    // DeepSeek official standard (off-peak 00:30-08:30 Beijing time discount applied dynamically)
+    [/deepseek-reasoner|deepseek-r1/i, { in: 4, cache: 1, out: 16, currency: "CNY", dsDiscount: 0.25 }],
+    [/deepseek-chat|deepseek-v3|deepseek/i, { in: 2, cache: 0.5, out: 8, currency: "CNY", dsDiscount: 0.5 }],
     [/claude-.*opus/i, { in: 15, cache: 1.5, out: 75, currency: "USD" }],
     [/claude-.*sonnet/i, { in: 3, cache: 0.3, out: 15, currency: "USD" }],
     [/claude-.*haiku/i, { in: 0.8, cache: 0.08, out: 4, currency: "USD" }],
-    [/gemini-2\.5-pro|gemini-pro/i, { in: 1.25, cache: 0.31, out: 10, currency: "USD" }],
+    [/gemini-2\.5-pro|gemini-.*pro/i, { in: 1.25, cache: 0.31, out: 10, currency: "USD" }],
     [/gemini-.*flash/i, { in: 0.15, cache: 0.04, out: 0.6, currency: "USD" }],
-    [/gpt-4o-mini|gpt-4\.1-mini|gpt-4\.1-nano/i, { in: 0.15, cache: 0.075, out: 0.6, currency: "USD" }],
+    [/gpt-4o-mini|gpt-4\.1-mini|gpt-4\.1-nano|gpt-5-mini/i, { in: 0.15, cache: 0.075, out: 0.6, currency: "USD" }],
     [/gpt-4o|gpt-4\.1|gpt-5/i, { in: 2.5, cache: 1.25, out: 10, currency: "USD" }],
     [/\bo1\b|\bo3\b|\bo4\b/i, { in: 10, cache: 2.5, out: 40, currency: "USD" }],
     [/grok-3-mini/i, { in: 0.3, cache: 0.08, out: 0.5, currency: "USD" }],
@@ -6929,22 +7050,60 @@ ${urlIdentity(c.url)}`;
     } catch {
     }
   }
-  function estimatePrice(model, profile) {
+  function isDeepSeekOffPeak(ts = Date.now()) {
+    const utcMin = (Math.floor(ts / 6e4) + 8 * 60) % 1440;
+    return utcMin >= 30 && utcMin < 510;
+  }
+  function matchCustomModelPrice(model, rulesText, defaultCurrency) {
+    if (!rulesText || !model) return null;
+    const m = String(model).toLowerCase();
+    const parts = String(rulesText).split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+    for (const part of parts) {
+      const hit = part.match(/^([^:：]+)[:：]\s*([0-9.]+)\s*\/\s*([0-9.]+)(?:\s*\/\s*([0-9.]+))?$/);
+      if (!hit) continue;
+      const key = hit[1].trim().toLowerCase();
+      if (!key || !m.includes(key)) continue;
+      const inp = parseFloat(hit[2]);
+      const out = parseFloat(hit[3]);
+      const cache = hit[4] != null ? parseFloat(hit[4]) : inp * 0.25;
+      if (Number.isFinite(inp) && Number.isFinite(out)) {
+        return { in: inp, cache: Number.isFinite(cache) ? cache : inp * 0.25, out, currency: defaultCurrency };
+      }
+    }
+    return null;
+  }
+  function estimatePrice(model, profile, ts = Date.now()) {
     const mb = profile?.manualBalance;
+    const baseCur = mb?.currency === "USD" ? "USD" : "CNY";
+    const customModel = matchCustomModelPrice(model, mb?.modelPrices, baseCur);
+    if (customModel) return customModel;
     if (mb && (mb.inputPrice != null || mb.outputPrice != null)) {
       const inp = mb.inputPrice ?? 2;
       const out = mb.outputPrice ?? inp * 3;
-      return { in: inp, cache: inp * 0.25, out, currency: mb.currency || "CNY" };
+      return { in: inp, cache: inp * 0.25, out, currency: baseCur };
     }
     const m = String(model || "");
+    const isOfficialDs = /api\.deepseek\.com/i.test(profile?.url || "");
     for (const [re, price] of REF_PRICING) {
-      if (re.test(m)) return price;
+      if (re.test(m)) {
+        if (isOfficialDs && price.dsDiscount && isDeepSeekOffPeak(ts)) {
+          return {
+            in: price.in * price.dsDiscount,
+            cache: price.cache * price.dsDiscount,
+            out: price.out * price.dsDiscount,
+            currency: price.currency
+          };
+        }
+        return { in: price.in, cache: price.cache, out: price.out, currency: price.currency };
+      }
     }
-    return { in: 2, cache: 0.5, out: 8, currency: mb?.currency || "CNY" };
+    return { in: 2, cache: 0.5, out: 8, currency: baseCur };
   }
-  function calcCost(inputTokens, cachedTokens, outputTokens, price) {
+  function calcCostSplit(inputTokens, cachedTokens, outputTokens, price) {
     const uncached = Math.max(0, inputTokens - cachedTokens);
-    return (uncached * price.in + cachedTokens * price.cache + outputTokens * price.out) / 1e6;
+    const inputCost = (uncached * price.in + cachedTokens * price.cache) / 1e6;
+    const outputCost = outputTokens * price.out / 1e6;
+    return { inputCost, outputCost, totalCost: inputCost + outputCost };
   }
   function extractUsageFromObject(obj) {
     if (!obj || typeof obj !== "object") return null;
@@ -6955,63 +7114,149 @@ ${urlIdentity(c.url)}`;
     const cached = Number(
       u.prompt_cache_hit_tokens ?? u.prompt_tokens_details?.cached_tokens ?? u.cache_read_input_tokens ?? u.cachedContentTokenCount ?? 0
     );
+    const reasoning = Number(
+      u.completion_tokens_details?.reasoning_tokens ?? u.output_tokens_details?.reasoning_tokens ?? u.reasoning_tokens ?? u.thoughtsTokenCount ?? 0
+    );
     if (!(input > 0 || output > 0)) return null;
     return {
       input: Math.max(0, Math.round(input)),
       cached: Math.max(0, Math.min(Math.round(cached), Math.round(input))),
       output: Math.max(0, Math.round(output)),
+      reasoning: Math.max(0, Math.round(reasoning)),
       model: String(obj.model || obj.message?.model || "").trim()
     };
   }
-  function parseUsageFromText(text) {
-    if (!text) return null;
-    const trimmed = text.trim();
-    if (trimmed.startsWith("{")) {
-      try {
-        const parsed = JSON.parse(trimmed);
-        const hit = extractUsageFromObject(parsed);
-        if (hit) return hit;
-      } catch {
-      }
-    }
-    const lines = text.split(/\r?\n/);
-    let foundModel = "";
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const line = lines[i].trim();
-      if (!line.startsWith("data:")) continue;
-      const payload = line.slice(5).trim();
-      if (!payload || payload === "[DONE]") continue;
-      try {
-        const obj = JSON.parse(payload);
-        if (!foundModel && obj.model) foundModel = String(obj.model);
-        const hit = extractUsageFromObject(obj);
-        if (hit) {
-          if (!hit.model && foundModel) hit.model = foundModel;
-          return hit;
-        }
-      } catch {
-      }
-    }
-    return null;
+  function detectReasoningInChunk(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    const delta = obj.choices?.[0]?.delta;
+    const msg = obj.choices?.[0]?.message;
+    if (delta?.reasoning_content || delta?.reasoning || msg?.reasoning_content || msg?.reasoning) return true;
+    const text = delta?.content || msg?.content || obj.delta?.thinking || "";
+    if (typeof text === "string" && /<think>|<thinking>/i.test(text)) return true;
+    if (obj.delta?.type === "thinking_delta" || obj.content_block?.type === "thinking") return true;
+    return false;
   }
-  function recordUsage({ input, cached, output, model, durationMs }) {
+  function hasVisibleTokenInChunk(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    const delta = obj.choices?.[0]?.delta;
+    if (delta && (delta.content || delta.reasoning_content || delta.reasoning)) return true;
+    if (obj.delta?.text || obj.delta?.thinking) return true;
+    if (obj.choices?.[0]?.message?.content) return true;
+    return false;
+  }
+  async function inspectResponseStream(res, startedAt) {
+    let ttftMs = 0;
+    let sawReasoning = false;
+    let foundModel = "";
+    let finalUsage = null;
+    let reasoningChars = 0;
+    const processJson = (obj) => {
+      if (!obj || typeof obj !== "object") return;
+      if (!foundModel && (obj.model || obj.message?.model)) {
+        foundModel = String(obj.model || obj.message?.model).trim();
+      }
+      if (!ttftMs && hasVisibleTokenInChunk(obj)) {
+        ttftMs = Math.max(1, Date.now() - startedAt);
+      }
+      if (detectReasoningInChunk(obj)) {
+        sawReasoning = true;
+        const rText = obj.choices?.[0]?.delta?.reasoning_content || obj.choices?.[0]?.delta?.reasoning || obj.choices?.[0]?.message?.reasoning_content || obj.delta?.thinking || "";
+        if (typeof rText === "string") reasoningChars += rText.length;
+      }
+      const u = extractUsageFromObject(obj);
+      if (u) finalUsage = u;
+    };
+    const contentType = String(res.headers?.get?.("content-type") || "").toLowerCase();
+    if (res.body && typeof res.body.getReader === "function" && contentType.includes("event-stream")) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || "";
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            processJson(JSON.parse(payload));
+          } catch {
+          }
+        }
+      }
+      if (buf.trim().startsWith("data:")) {
+        const payload = buf.trim().slice(5).trim();
+        if (payload && payload !== "[DONE]") {
+          try {
+            processJson(JSON.parse(payload));
+          } catch {
+          }
+        }
+      }
+    } else {
+      const text = await res.text();
+      const trimmed = text.trim();
+      if (trimmed.startsWith("{")) {
+        try {
+          processJson(JSON.parse(trimmed));
+        } catch {
+        }
+      } else {
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            processJson(JSON.parse(payload));
+          } catch {
+          }
+        }
+      }
+    }
+    if (!finalUsage) return null;
+    const durationMs = Math.max(1, Date.now() - startedAt);
+    const reasoningTokens = finalUsage.reasoning || (sawReasoning && reasoningChars > 0 ? Math.max(1, Math.round(reasoningChars / 2.2)) : 0);
+    return {
+      input: finalUsage.input,
+      cached: finalUsage.cached,
+      output: finalUsage.output,
+      reasoning: reasoningTokens,
+      hasReasoning: sawReasoning || reasoningTokens > 0,
+      model: finalUsage.model || foundModel,
+      durationMs,
+      ttftMs: ttftMs || durationMs
+    };
+  }
+  function recordUsage({ input, cached, output, reasoning, hasReasoning, model, durationMs, ttftMs }) {
+    const now = Date.now();
     const activeProfile = store.profiles.find((p) => isActiveInST(p)) || null;
     const info = st.currentChannelInfo(activeProfile?.name || "");
     const finalModel = model || info.model || "unknown";
-    const price = estimatePrice(finalModel, activeProfile);
-    const cost = calcCost(input, cached, output, price);
-    const tokPerSec = durationMs > 120 && output > 0 ? +(output / (durationMs / 1e3)).toFixed(1) : 0;
+    const price = estimatePrice(finalModel, activeProfile, now);
+    const { inputCost, outputCost, totalCost } = calcCostSplit(input, cached, output, price);
+    const genSec = Math.max(0.1, (durationMs - Math.min(ttftMs || 0, durationMs * 0.85)) / 1e3);
+    const tokPerSec = output > 0 ? +(output / genSec).toFixed(1) : 0;
     const entry = {
-      at: Date.now(),
+      at: now,
       profileId: activeProfile?.id || "",
       channel: info.channel || "未连接",
       model: finalModel,
       input,
       cached,
       output,
+      reasoning: reasoning || 0,
+      hasReasoning: !!hasReasoning,
       durationMs: Math.round(durationMs),
+      ttftMs: Math.round(ttftMs || 0),
       tokPerSec,
-      cost: +cost.toFixed(6),
+      inputCost: +inputCost.toFixed(6),
+      outputCost: +outputCost.toFixed(6),
+      cost: +totalCost.toFixed(6),
       currency: price.currency
     };
     records.push(entry);
@@ -7019,11 +7264,15 @@ ${urlIdentity(c.url)}`;
     saveRecords();
     if (activeProfile?.manualBalance && Number.isFinite(activeProfile.manualBalance.amount)) {
       const walletCur = activeProfile.manualBalance.currency || "CNY";
-      let delta = cost;
-      if (price.currency === "USD" && walletCur === "CNY") delta = cost * USD_TO_CNY;
-      else if (price.currency === "CNY" && walletCur === "USD") delta = cost / USD_TO_CNY;
-      activeProfile.manualBalance.amount = Math.max(0, +(activeProfile.manualBalance.amount - delta).toFixed(4));
-      activeProfile.manualBalance.updatedAt = Date.now();
+      if (walletCur === "CALLS") {
+        activeProfile.manualBalance.amount = Math.max(0, Math.round(activeProfile.manualBalance.amount - 1));
+      } else {
+        let delta = totalCost;
+        if (price.currency === "USD" && walletCur === "CNY") delta = totalCost * USD_TO_CNY;
+        else if (price.currency === "CNY" && walletCur === "USD") delta = totalCost / USD_TO_CNY;
+        activeProfile.manualBalance.amount = Math.max(0, +(activeProfile.manualBalance.amount - delta).toFixed(4));
+      }
+      activeProfile.manualBalance.updatedAt = now;
       store.save();
     }
     emit();
@@ -7046,12 +7295,8 @@ ${urlIdentity(c.url)}`;
       const promise = origFetch.apply(this, arguments);
       promise.then((res) => {
         if (!res || !res.ok || typeof res.clone !== "function") return;
-        const cloned = res.clone();
-        cloned.text().then((text) => {
-          const parsed = parseUsageFromText(text);
-          if (parsed) {
-            recordUsage({ ...parsed, durationMs: Date.now() - startedAt });
-          }
+        inspectResponseStream(res.clone(), startedAt).then((parsed) => {
+          if (parsed) recordUsage(parsed);
         }).catch(() => {
         });
       }).catch(() => {
@@ -7080,10 +7325,16 @@ ${urlIdentity(c.url)}`;
   }
   function formatCost(amount, currency = "CNY") {
     const v = Number(amount) || 0;
+    if (currency === "CALLS") return `${Math.round(v)} 次`;
     const sym = currency === "USD" ? "$" : "¥";
     if (v === 0) return `${sym}0.00`;
     if (v < 0.01) return `${sym}${v.toFixed(4)}`;
     return `${sym}${v.toFixed(2)}`;
+  }
+  function formatMixedCost(cny, usd) {
+    if (cny > 0 && usd > 0) return `${formatCost(cny, "CNY")} + ${formatCost(usd, "USD")}`;
+    if (usd > 0) return formatCost(usd, "USD");
+    return formatCost(cny, "CNY");
   }
   function summarizeUsage(range = "today") {
     const now = /* @__PURE__ */ new Date();
@@ -7099,24 +7350,56 @@ ${urlIdentity(c.url)}`;
     let inputTokens = 0;
     let cachedTokens = 0;
     let outputTokens = 0;
+    let reasoningTokens = 0;
+    let reasoningHits = 0;
+    let reasoningMisses = 0;
     let speedSum = 0;
     let speedCount = 0;
+    let durSum = 0;
+    let durCount = 0;
+    let ttftSum = 0;
+    let ttftCount = 0;
     let costCny = 0;
     let costUsd = 0;
+    let inputCostCny = 0;
+    let inputCostUsd = 0;
+    let outputCostCny = 0;
+    let outputCostUsd = 0;
     const byChannelMap = /* @__PURE__ */ new Map();
+    const byModelMap = /* @__PURE__ */ new Map();
     for (const r of filtered) {
       inputTokens += r.input || 0;
       cachedTokens += r.cached || 0;
       outputTokens += r.output || 0;
+      reasoningTokens += r.reasoning || 0;
+      if (r.hasReasoning || (r.reasoning || 0) > 0) reasoningHits++;
+      else reasoningMisses++;
       if (r.tokPerSec > 0) {
         speedSum += r.tokPerSec;
         speedCount++;
       }
-      if (r.currency === "USD") costUsd += r.cost || 0;
-      else costCny += r.cost || 0;
-      const key = r.profileId || r.channel || "未命名";
-      const cur = byChannelMap.get(key) || {
-        key,
+      if (r.durationMs > 0) {
+        durSum += r.durationMs;
+        durCount++;
+      }
+      if (r.ttftMs > 0) {
+        ttftSum += r.ttftMs;
+        ttftCount++;
+      }
+      const inC = r.inputCost != null ? r.inputCost : (r.cost || 0) * 0.4;
+      const outC = r.outputCost != null ? r.outputCost : (r.cost || 0) * 0.6;
+      if (r.currency === "USD") {
+        costUsd += r.cost || 0;
+        inputCostUsd += inC;
+        outputCostUsd += outC;
+      } else {
+        costCny += r.cost || 0;
+        inputCostCny += inC;
+        outputCostCny += outC;
+      }
+      const chKey = r.profileId || r.channel || "未命名";
+      const curCh = byChannelMap.get(chKey) || {
+        key: chKey,
         profileId: r.profileId || "",
         channel: r.channel || "未命名",
         count: 0,
@@ -7124,27 +7407,79 @@ ${urlIdentity(c.url)}`;
         costCny: 0,
         costUsd: 0
       };
-      cur.count++;
-      cur.tokens += (r.input || 0) + (r.output || 0);
-      if (r.currency === "USD") cur.costUsd += r.cost || 0;
-      else cur.costCny += r.cost || 0;
-      byChannelMap.set(key, cur);
+      curCh.count++;
+      curCh.tokens += (r.input || 0) + (r.output || 0);
+      if (r.currency === "USD") curCh.costUsd += r.cost || 0;
+      else curCh.costCny += r.cost || 0;
+      byChannelMap.set(chKey, curCh);
+      const mKey = r.model || "unknown";
+      const curM = byModelMap.get(mKey) || {
+        model: mKey,
+        count: 0,
+        inputTokens: 0,
+        cachedTokens: 0,
+        outputTokens: 0,
+        reasoningTokens: 0,
+        reasoningHits: 0,
+        speedSum: 0,
+        speedCount: 0,
+        durSum: 0,
+        durCount: 0,
+        costCny: 0,
+        costUsd: 0
+      };
+      curM.count++;
+      curM.inputTokens += r.input || 0;
+      curM.cachedTokens += r.cached || 0;
+      curM.outputTokens += r.output || 0;
+      curM.reasoningTokens += r.reasoning || 0;
+      if (r.hasReasoning || (r.reasoning || 0) > 0) curM.reasoningHits++;
+      if (r.tokPerSec > 0) {
+        curM.speedSum += r.tokPerSec;
+        curM.speedCount++;
+      }
+      if (r.durationMs > 0) {
+        curM.durSum += r.durationMs;
+        curM.durCount++;
+      }
+      if (r.currency === "USD") curM.costUsd += r.cost || 0;
+      else curM.costCny += r.cost || 0;
+      byModelMap.set(mKey, curM);
     }
     const totalTokens = inputTokens + outputTokens;
     const cacheRate = inputTokens > 0 ? Math.round(cachedTokens / inputTokens * 100) : 0;
     const avgTokPerSec = speedCount > 0 ? +(speedSum / speedCount).toFixed(1) : 0;
+    const avgDurationSec = durCount > 0 ? +(durSum / durCount / 1e3).toFixed(1) : 0;
+    const avgTtftSec = ttftCount > 0 ? +(ttftSum / ttftCount / 1e3).toFixed(2) : 0;
     const byChannel = [...byChannelMap.values()].sort((a, b) => b.costCny + b.costUsd * USD_TO_CNY - (a.costCny + a.costUsd * USD_TO_CNY));
+    const byModel = [...byModelMap.values()].map((m) => ({
+      ...m,
+      totalTokens: m.inputTokens + m.outputTokens,
+      cacheRate: m.inputTokens > 0 ? Math.round(m.cachedTokens / m.inputTokens * 100) : 0,
+      avgTokPerSec: m.speedCount > 0 ? +(m.speedSum / m.speedCount).toFixed(1) : 0,
+      avgDurationSec: m.durCount > 0 ? +(m.durSum / m.durCount / 1e3).toFixed(1) : 0
+    })).sort((a, b) => b.costCny + b.costUsd * USD_TO_CNY - (a.costCny + a.costUsd * USD_TO_CNY) || b.count - a.count);
     return {
       count: filtered.length,
       inputTokens,
       cachedTokens,
       outputTokens,
+      reasoningTokens,
+      reasoningHits,
+      reasoningMisses,
       totalTokens,
       cacheRate,
       avgTokPerSec,
+      avgDurationSec,
+      avgTtftSec,
       costCny,
       costUsd,
+      inputCostCny,
+      inputCostUsd,
+      outputCostCny,
+      outputCostUsd,
       byChannel,
+      byModel,
       recent: [...filtered].reverse().slice(0, 30)
     };
   }
@@ -8523,6 +8858,7 @@ ${urlIdentity(c.url)}`;
   var root = null;
   var view = "list";
   var usageRange = "today";
+  var usageMetricsOpen = false;
   var expandedCards = /* @__PURE__ */ new Set();
   var editId = null;
   var query = "";
@@ -8636,16 +8972,25 @@ ${urlIdentity(c.url)}`;
     }
     return `<span class="avm-badge is-bad" title="${esc(`${when}：${h.error}`)}"><i class="fa-solid fa-circle-xmark"></i>连接失败</span>`;
   }
+  function formatManualBal(mb) {
+    if (!mb || !Number.isFinite(mb.amount)) return "";
+    if (mb.currency === "CALLS") return `~${Math.round(mb.amount)} 次`;
+    const sym = mb.currency === "USD" ? "$" : "¥";
+    return `~${sym}${mb.amount.toFixed(2)}`;
+  }
   function balanceBadge(p) {
-    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
+    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i></span>';
     const b = p.balance;
-    if (b?.ok && b.text) {
-      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || "剩余余额（点击管理钱包/手工余额）")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
-    }
     const mb = p.manualBalance;
+    const isUnlimited = b?.ok && /无限额/.test(b.text || "");
+    if (b?.ok && b.text && !isUnlimited) {
+      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || "剩余余额（点击管理钱包）")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
+    }
     if (mb && Number.isFinite(mb.amount)) {
-      const sym = mb.currency === "USD" ? "$" : "¥";
-      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>~${sym}${mb.amount.toFixed(2)}</button>`;
+      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>${esc(formatManualBal(mb))}</button>`;
+    }
+    if (b?.ok && b.text) {
+      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || "令牌无限额（点击可填系统令牌查账号钱包或设手工余额）")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
     }
     if (b && !b.ok) {
       return `<button type="button" class="avm-badge is-muted is-clickable" data-act="wallet-edit" title="${esc(b.reason || "不支持自动查额，点击设置手工余额")}"><i class="fa-solid fa-wallet"></i>设余额</button>`;
@@ -8655,7 +9000,7 @@ ${urlIdentity(c.url)}`;
   function openWalletDialog(p) {
     return new Promise((resolve) => {
       const mb = p.manualBalance || {};
-      const cur = mb.currency === "USD" ? "USD" : "CNY";
+      const cur = ["USD", "CNY", "CALLS"].includes(mb.currency) ? mb.currency : "CNY";
       const overlay = document.createElement("div");
       overlay.className = "avm-root avm-dialog-overlay";
       const stopProp = (e) => e.stopPropagation();
@@ -8663,33 +9008,41 @@ ${urlIdentity(c.url)}`;
       overlay.innerHTML = `
             <div class="avm-dialog-box avm-wallet-box" role="dialog" aria-modal="true">
                 <div class="avm-dialog-title">渠道钱包 · ${esc(p.name)}</div>
-                <div class="avm-dialog-text">支持自动查额的渠道可直接刷新；官方 API 或受限中转可填手工余额，聊天时自动估算扣减。</div>
                 <div class="avm-wallet-form">
                     <div class="avm-wallet-row">
-                        <label class="avm-label" style="flex:1">手工余额
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ""}" placeholder="例如 50.00">
+                        <label class="avm-label" style="flex:1">手工余额 / 剩余次数
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ""}" placeholder="如 50 或 200">
                         </label>
-                        <label class="avm-label" style="width:92px">币种
-                            <div class="avm-wallet-cur">
-                                <button type="button" class="avm-cur-btn${cur === "CNY" ? " is-on" : ""}" data-cur="CNY">¥ CNY</button>
-                                <button type="button" class="avm-cur-btn${cur === "USD" ? " is-on" : ""}" data-cur="USD">$ USD</button>
+                        <label class="avm-label" style="width:128px">计费单位
+                            <div class="avm-wallet-cur is-3">
+                                <button type="button" class="avm-cur-btn${cur === "CNY" ? " is-on" : ""}" data-cur="CNY">¥</button>
+                                <button type="button" class="avm-cur-btn${cur === "USD" ? " is-on" : ""}" data-cur="USD">$</button>
+                                <button type="button" class="avm-cur-btn${cur === "CALLS" ? " is-on" : ""}" data-cur="CALLS">次</button>
                             </div>
                         </label>
                     </div>
                     <div class="avm-wallet-row">
-                        <label class="avm-label" style="flex:1">输入单价 (/1M)
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ""}" placeholder="留空自动估算">
+                        <label class="avm-label" style="flex:1">默认输入价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ""}" placeholder="留空按内置价">
                         </label>
-                        <label class="avm-label" style="flex:1">输出单价 (/1M)
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ""}" placeholder="留空自动估算">
+                        <label class="avm-label" style="flex:1">默认输出价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ""}" placeholder="留空按内置价">
                         </label>
                     </div>
-                    <label class="avm-label">New-Api-User ID（可选，部分 New-API 查额需要）
-                        <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || "")}" placeholder="例如 1024">
+                    <label class="avm-label">按模型分价（可选，格式：模型关键字:输入/输出）
+                        <input type="text" class="avm-dialog-input" data-w="modelPrices" value="${esc(mb.modelPrices || "")}" placeholder="如 sonnet:3/15, flash:0.15/0.6, r1:4/16">
                     </label>
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="width:104px">New-Api-User
+                            <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || "")}" placeholder="用户 ID">
+                        </label>
+                        <label class="avm-label" style="flex:1">系统访问令牌（查账号真余额）
+                            <input type="text" class="avm-dialog-input" data-w="systemToken" value="${esc(mb.systemToken || "")}" placeholder="个人设置里的 Access Token">
+                        </label>
+                    </div>
                 </div>
                 <div class="avm-dialog-actions">
-                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除手工</button>' : ""}
+                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除</button>' : ""}
                     <button type="button" class="avm-btn" data-dlg="cancel">取消</button>
                     <button type="button" class="avm-btn is-primary" data-dlg="ok">保存</button>
                 </div>
@@ -8720,7 +9073,9 @@ ${urlIdentity(c.url)}`;
           const rawAmt = overlay.querySelector('[data-w="amount"]').value.trim();
           const rawIn = overlay.querySelector('[data-w="inPrice"]').value.trim();
           const rawOut = overlay.querySelector('[data-w="outPrice"]').value.trim();
+          const modelPrices = overlay.querySelector('[data-w="modelPrices"]').value.trim();
           const newApiUser = overlay.querySelector('[data-w="newApiUser"]').value.trim();
+          const systemToken = overlay.querySelector('[data-w="systemToken"]').value.trim();
           const amt = rawAmt === "" ? null : parseFloat(rawAmt);
           const inP = rawIn === "" ? null : parseFloat(rawIn);
           const outP = rawOut === "" ? null : parseFloat(rawOut);
@@ -8729,7 +9084,9 @@ ${urlIdentity(c.url)}`;
             currency: selectedCur,
             inputPrice: Number.isFinite(inP) ? inP : null,
             outputPrice: Number.isFinite(outP) ? outP : null,
-            newApiUser
+            modelPrices,
+            newApiUser,
+            systemToken
           });
         }
       });
@@ -8863,12 +9220,11 @@ ${urlIdentity(c.url)}`;
     else if (h) status = `<div class="avm-test-status ${h.ok ? "is-ok" : "is-bad"}"><span class="avm-dot"></span>${esc(h.ok ? `有效 · ${h.ms}ms · ${h.count} 个模型（${relTime(h.at).replace("用过", "测试")}）` : `无效 · ${h.error}`)}</div>`;
     return `<div class="avm-test">
         <div class="avm-test-head">
-            <button type="button" class="avm-btn" data-act="probe" ${s?.busy ? "disabled" : ""} title="和酒馆的「连接」一样，只请求模型列表，不发消息、不消耗额度">
+            <button type="button" class="avm-btn" data-act="probe" ${s?.busy ? "disabled" : ""} title="测试连接并拉取模型列表">
                 <i class="fa-solid fa-plug-circle-check"></i>连接
             </button>
             ${status}
         </div>
-        <span class="avm-hint">只请求一次模型列表来验证地址和密钥，不会生成内容，不消耗额度。连上后模型可以在下面的「模型」框里直接选。</span>
     </div>`;
   }
   function customSelectHtml({ id, name, role, value, options, compact = false, disabled = false, icon = "" }) {
@@ -8924,36 +9280,32 @@ ${urlIdentity(c.url)}`;
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" data-role="query" value="${esc(query)}" placeholder="搜索名称、地址、模型、标签" autocomplete="off" spellcheck="false" aria-label="搜索配置">
             </label>
-            <button type="button" class="avm-btn" data-act="import" title="扫描酒馆和其他插件里已保存的 API，自己选要导入哪些"><i class="fa-solid fa-magnifying-glass-plus"></i><span class="avm-hide-sm">扫描</span></button>
-            <button type="button" class="avm-btn is-primary" data-act="new" title="新建配置"><i class="fa-solid fa-plus"></i><span class="avm-hide-sm">新建</span></button>
+            <button type="button" class="avm-btn avm-tool-icon" data-act="import" title="扫描导入"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button type="button" class="avm-btn is-primary avm-tool-icon" data-act="new" title="新建配置"><i class="fa-solid fa-plus"></i></button>
         </div>
         ${store.profiles.length ? `<div class="avm-listbar">
-            <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
+            <span class="avm-list-count">${list.length === store.profiles.length ? `${list.length} 个` : `${list.length} / ${store.profiles.length}`}</span>
             <div class="avm-listbar-tools">
-                <button type="button" class="avm-chip-control${store.options.cardMode === "compact" ? " is-active-pill" : ""}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === "compact"}" title="${store.options.cardMode === "compact" ? "切换到默认完整显示" : "切换到极简显示（仅显示渠道名）"}">
-                    <i class="fa-solid fa-${store.options.cardMode === "compact" ? "bars-staggered" : "bars"}" aria-hidden="true"></i><span>${store.options.cardMode === "compact" ? "极简" : "完整"}</span>
-                </button>
                 ${customSelectHtml({
       id: "sort",
       role: "sort",
       value: normalizeSort(store.options.sort),
       options: SORTS.map(([v, label]) => ({ value: v, label })),
       compact: true,
-      disabled: reviewCopies,
-      icon: "arrow-down-wide-short"
+      disabled: reviewCopies
     })}
-                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control${reviewCopies ? " is-active-pill" : ""}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? "退出疑似重复预览" : "查看疑似重复配置"}">
-                    <i class="fa-solid fa-${reviewCopies ? "xmark" : "clone"}" aria-hidden="true"></i><span>${reviewCopies ? "退出查重" : "查重"}</span>
+                <button type="button" class="avm-chip-control is-icon-only${store.options.cardMode === "compact" ? " is-active-pill" : ""}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === "compact"}" title="${store.options.cardMode === "compact" ? "当前：极简模式（点击切回完整）" : "当前：完整模式（点击切为极简）"}" aria-label="切换显示模式">
+                    <i class="fa-solid fa-${store.options.cardMode === "compact" ? "bars-staggered" : "bars"}" aria-hidden="true"></i>
+                </button>
+                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control is-icon-only${reviewCopies ? " is-active-pill" : ""}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? "退出查重" : "查看疑似重复配置"}" aria-label="查重">
+                    <i class="fa-solid fa-${reviewCopies ? "xmark" : "clone"}" aria-hidden="true"></i>
                 </button>` : ""}
-                <button type="button" class="avm-chip-control${selecting ? " is-on" : ""}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
-                    <i class="fa-solid fa-${selecting ? "xmark" : "list-check"}" aria-hidden="true"></i><span>${selecting ? "完成" : "批量删除"}</span>
+                <button type="button" class="avm-chip-control is-icon-only${selecting ? " is-on" : ""}" data-act="select-mode" aria-pressed="${selecting}" title="${selecting ? "退出批量删除" : "批量删除"}" aria-label="批量删除">
+                    <i class="fa-solid fa-${selecting ? "xmark" : "list-check"}" aria-hidden="true"></i>
                 </button>
             </div>
-        </div>
-        ${!reviewCopies && normalizeSort(store.options.sort) === "custom" && !selecting ? '<span class="avm-hint avm-listbar-hint">用卡片右上的 ↑ ↓ 调整顺序，钥匙按钮弹出的列表也按这个顺序</span>' : ""}
-        ${selecting ? '<span class="avm-hint avm-listbar-hint">点卡片勾选要删除的配置，底部确认删除</span>' : ""}` : ""}
+        </div>` : ""}
         ${store.options.tagBar ? tagBarHtml(allTags(), activeTag(), store.profiles.length) : ""}
-        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起，可逐项核对模型、绑定和密钥记录后移除。</p>' : ""}
         <div class="avm-list">${page2.length ? page2.map((p) => card(p, pageBindings.get(p.id))).join("") : empty}</div>
         ${pageControls(listPage, list.length)}
         ${selecting && store.profiles.length ? batchFoot(list) : store.profiles.length && !reviewCopies ? `<div class="avm-list-foot">
@@ -9028,7 +9380,6 @@ ${urlIdentity(c.url)}`;
         { group: "高级：写进下面的 API 密钥栏", items: slots.map((k) => ({ value: k, label: `${st.providerName(k)} 密钥` })) }
       ]
     })}
-                <span class="avm-hint">默认存成酒馆「反向代理 → 代理预设」里的一项，点「用于酒馆」就是在下拉框里选中它。酒馆当前的聊天补全来源是「自定义（兼容 OpenAI）」时，会直接填进它的端点和密钥，来源保持不变。只有直接用官方 API、不走反代时，才需要选下面的密钥栏。</span>
             </div>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
@@ -9188,34 +9539,94 @@ ${urlIdentity(c.url)}`;
       modelEl.title = `当前模型：${info.model}`;
     }
   }
+  function selectedUsageMetrics() {
+    const raw = store.options.usageMetrics;
+    const valid = new Set(USAGE_METRIC_DEFS.map((m) => m.id));
+    if (Array.isArray(raw) && raw.length) {
+      const list = raw.filter((id) => valid.has(id));
+      if (list.length) return list;
+    }
+    return DEFAULT_USAGE_METRICS;
+  }
   function usageView() {
     const s = summarizeUsage(usageRange);
+    const activeMetrics = selectedUsageMetrics();
     const ranges = [
       ["today", "今日"],
       ["7d", "近 7 天"],
       ["month", "本月"],
       ["all", "全部"]
     ];
-    const costText = s.costCny > 0 && s.costUsd > 0 ? `${formatCost(s.costCny, "CNY")} + ${formatCost(s.costUsd, "USD")}` : s.costUsd > 0 ? formatCost(s.costUsd, "USD") : formatCost(s.costCny, "CNY");
+    const costText = formatMixedCost(s.costCny, s.costUsd);
+    const inCostText = formatMixedCost(s.inputCostCny, s.inputCostUsd);
+    const outCostText = formatMixedCost(s.outputCostCny, s.outputCostUsd);
+    const kpiData = {
+      cost: { label: "总消耗", val: costText, sub: `${s.count} 次调用` },
+      tokens: { label: "总 Token", val: formatTokens(s.totalTokens), sub: `↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}` },
+      cache: { label: "缓存命中", val: `${s.cacheRate}%`, sub: `命中 ${formatTokens(s.cachedTokens)}` },
+      speed: { label: "平均速率", val: s.avgTokPerSec ? `${s.avgTokPerSec}` : "—", sub: "tokens / s" },
+      duration: { label: "平均耗时", val: s.avgDurationSec ? `${s.avgDurationSec}s` : "—", sub: "单轮总耗时" },
+      ttft: { label: "首字速度", val: s.avgTtftSec ? `${s.avgTtftSec}s` : "—", sub: "TTFT 均值" },
+      reasoning: { label: "思维链", val: formatTokens(s.reasoningTokens), sub: "思考过程 Token" },
+      reasoningHit: { label: "思维链统计", val: `${s.reasoningHits} / ${s.reasoningMisses}`, sub: "命中 / 未命中" },
+      inputCost: { label: "输入费用", val: inCostText, sub: `含缓存 ${formatTokens(s.cachedTokens)}` },
+      outputCost: { label: "输出费用", val: outCostText, sub: `输出 ${formatTokens(s.outputTokens)}` }
+    };
+    const kpiCardsHtml = activeMetrics.map((id) => {
+      const d = kpiData[id];
+      if (!d) return "";
+      return `<div class="avm-kpi-card">
+            <span class="avm-kpi-label">${esc(d.label)}</span>
+            <strong class="avm-kpi-val">${esc(d.val)}</strong>
+            <span class="avm-kpi-sub">${esc(d.sub)}</span>
+        </div>`;
+    }).join("");
+    const metricPickerHtml = usageMetricsOpen ? `<div class="avm-metric-picker">
+        ${USAGE_METRIC_DEFS.map((m) => {
+      const on = activeMetrics.includes(m.id);
+      return `<button type="button" class="avm-metric-chip${on ? " is-on" : ""}" data-act="usage-metric-toggle" data-metric="${m.id}" aria-pressed="${on}">${esc(m.label)}</button>`;
+    }).join("")}
+    </div>` : "";
     const uncached = Math.max(0, s.inputTokens - s.cachedTokens);
     const sumTok = Math.max(1, uncached + s.cachedTokens + s.outputTokens);
     const pIn = Math.round(uncached / sumTok * 100);
     const pCache = Math.round(s.cachedTokens / sumTok * 100);
     const pOut = Math.max(0, 100 - pIn - pCache);
+    const modelRows = s.byModel.map((m) => {
+      const spent = formatMixedCost(m.costCny, m.costUsd);
+      return `<div class="avm-model-stat-row">
+            <div class="avm-feed-top">
+                <span class="avm-feed-model" title="${esc(m.model)}">${esc(m.model)}</span>
+                <span class="avm-feed-cost">${esc(spent)}</span>
+            </div>
+            <div class="avm-feed-sub">
+                <span>${m.count} 次</span>
+                <span>${formatTokens(m.totalTokens)} tok</span>
+                ${m.cacheRate > 0 ? `<span class="is-cache">⚡${m.cacheRate}%</span>` : ""}
+                ${m.reasoningTokens > 0 ? `<span>思 ${formatTokens(m.reasoningTokens)}</span>` : ""}
+                ${m.avgTokPerSec ? `<span>${m.avgTokPerSec} t/s</span>` : ""}
+                ${m.avgDurationSec ? `<span>${m.avgDurationSec}s</span>` : ""}
+            </div>
+        </div>`;
+    }).join("");
     const ledgerRows = s.byChannel.map((ch) => {
       const prof = ch.profileId ? store.get(ch.profileId) : null;
-      const spent = ch.costCny > 0 && ch.costUsd > 0 ? `${formatCost(ch.costCny, "CNY")} + ${formatCost(ch.costUsd, "USD")}` : ch.costUsd > 0 ? formatCost(ch.costUsd, "USD") : formatCost(ch.costCny, "CNY");
+      const spent = formatMixedCost(ch.costCny, ch.costUsd);
       let balStr = "";
       let turnsStr = "";
-      if (prof?.balance?.ok && prof.balance.text) {
+      const isUnlimited = prof?.balance?.ok && /无限额/.test(prof.balance.text || "");
+      if (prof?.balance?.ok && prof.balance.text && !isUnlimited) {
         balStr = prof.balance.text;
       } else if (prof?.manualBalance && Number.isFinite(prof.manualBalance.amount)) {
-        const sym = prof.manualBalance.currency === "USD" ? "$" : "¥";
-        balStr = `~${sym}${prof.manualBalance.amount.toFixed(2)}`;
-        const avgCost = ch.count > 0 ? (prof.manualBalance.currency === "USD" ? ch.costUsd + ch.costCny / 7.2 : ch.costCny + ch.costUsd * 7.2) / ch.count : 0;
-        if (avgCost > 1e-4 && prof.manualBalance.amount > 0) {
-          const turns = Math.floor(prof.manualBalance.amount / avgCost);
-          turnsStr = `约可聊 ${turns > 9999 ? "9999+" : turns} 轮`;
+        balStr = formatManualBal(prof.manualBalance);
+        if (prof.manualBalance.currency === "CALLS") {
+          turnsStr = `约可聊 ${Math.round(prof.manualBalance.amount)} 轮`;
+        } else {
+          const avgCost = ch.count > 0 ? (prof.manualBalance.currency === "USD" ? ch.costUsd + ch.costCny / 7.2 : ch.costCny + ch.costUsd * 7.2) / ch.count : 0;
+          if (avgCost > 1e-4 && prof.manualBalance.amount > 0) {
+            const turns = Math.floor(prof.manualBalance.amount / avgCost);
+            turnsStr = `约可聊 ${turns > 9999 ? "9999+" : turns} 轮`;
+          }
         }
       }
       return `<div class="avm-ledger-row">
@@ -9232,6 +9643,7 @@ ${urlIdentity(c.url)}`;
     const recentRows = s.recent.map((r) => {
       const cRate = r.input > 0 ? Math.round(r.cached / r.input * 100) : 0;
       const sec = r.durationMs > 0 ? `${(r.durationMs / 1e3).toFixed(1)}s` : "";
+      const ttft = r.ttftMs > 0 ? `首 ${(r.ttftMs / 1e3).toFixed(1)}s` : "";
       const when = relTime(r.at).replace("用过", "");
       return `<div class="avm-feed-row">
             <div class="avm-feed-top">
@@ -9242,6 +9654,8 @@ ${urlIdentity(c.url)}`;
                 <span>↑${formatTokens(r.input)}</span>
                 ${cRate > 0 ? `<span class="is-cache">⚡${cRate}%</span>` : ""}
                 <span>↓${formatTokens(r.output)}</span>
+                ${r.reasoning > 0 ? `<span>思 ${formatTokens(r.reasoning)}</span>` : ""}
+                ${ttft ? `<span>${ttft}</span>` : ""}
                 ${sec ? `<span>${sec}</span>` : ""}
                 ${r.tokPerSec ? `<span>${r.tokPerSec} t/s</span>` : ""}
                 <span class="avm-feed-time">${esc(when)}</span>
@@ -9253,30 +9667,11 @@ ${urlIdentity(c.url)}`;
             <div class="avm-range-seg">
                 ${ranges.map(([k, lbl]) => `<button type="button" class="avm-range-btn${usageRange === k ? " is-on" : ""}" data-act="usage-range" data-range="${k}">${lbl}</button>`).join("")}
             </div>
+            <button type="button" class="avm-icon-btn${usageMetricsOpen ? " is-on" : ""}" data-act="usage-metrics-toggle" title="自定义展示指标" aria-label="自定义展示指标"><i class="fa-solid fa-sliders"></i></button>
             ${s.count ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ""}
         </div>
-        <div class="avm-kpi-grid">
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">预估消费</span>
-                <strong class="avm-kpi-val">${esc(costText)}</strong>
-                <span class="avm-kpi-sub">${s.count} 次调用</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">总 Token</span>
-                <strong class="avm-kpi-val">${formatTokens(s.totalTokens)}</strong>
-                <span class="avm-kpi-sub">↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">缓存命中</span>
-                <strong class="avm-kpi-val">${s.cacheRate}%</strong>
-                <span class="avm-kpi-sub">命中 ${formatTokens(s.cachedTokens)}</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">平均速率</span>
-                <strong class="avm-kpi-val">${s.avgTokPerSec ? `${s.avgTokPerSec}` : "—"}</strong>
-                <span class="avm-kpi-sub">tokens / s</span>
-            </div>
-        </div>
+        ${metricPickerHtml}
+        <div class="avm-kpi-grid">${kpiCardsHtml}</div>
         ${s.totalTokens > 0 ? `<div class="avm-tok-bar-card">
             <div class="avm-tok-bar" aria-hidden="true">
                 <span class="is-in" style="width:${pIn}%"></span>
@@ -9290,12 +9685,12 @@ ${urlIdentity(c.url)}`;
             </div>
         </div>` : ""}
         ${s.count ? `
+            ${modelRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">按模型统计</div><div class="avm-feed-list">${modelRows}</div></div>` : ""}
             ${ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ""}
             <div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>
         ` : `<div class="avm-empty">
             <i class="fa-solid fa-chart-simple"></i>
             <p>暂无调用记录</p>
-            <p class="avm-hint">正常聊天发消息后会自动记录 Token、缓存命中率、速率与估算费用；点击配置卡片上的钱包可设置手工余额自动扣减。</p>
         </div>`}`;
   }
   function render2({ force = false } = {}) {
@@ -10026,12 +10421,14 @@ ${urlIdentity(c.url)}`;
           toastr.info(`已清除「${esc(cur.name)}」的手工余额`, TITLE2, { timeOut: 1600 });
           return render2();
         }
-        cur.manualBalance = res.amount != null || res.newApiUser ? {
-          amount: res.amount ?? (cur.manualBalance?.amount ?? 0),
+        cur.manualBalance = res.amount != null || res.newApiUser || res.systemToken || res.modelPrices ? {
+          amount: res.amount,
           currency: res.currency || "CNY",
           inputPrice: res.inputPrice,
           outputPrice: res.outputPrice,
+          modelPrices: res.modelPrices || "",
           newApiUser: res.newApiUser || "",
+          systemToken: res.systemToken || "",
           updatedAt: Date.now()
         } : null;
         store.save();
@@ -10052,6 +10449,25 @@ ${urlIdentity(c.url)}`;
       }
       case "usage-range": {
         usageRange = el.dataset.range || "today";
+        return render2();
+      }
+      case "usage-metrics-toggle": {
+        usageMetricsOpen = !usageMetricsOpen;
+        return render2();
+      }
+      case "usage-metric-toggle": {
+        const metric = el.dataset.metric;
+        if (!metric) return;
+        const cur = [...selectedUsageMetrics()];
+        const idx = cur.indexOf(metric);
+        if (idx >= 0) {
+          if (cur.length <= 1) return;
+          cur.splice(idx, 1);
+        } else {
+          cur.push(metric);
+        }
+        const ordered = USAGE_METRIC_DEFS.map((d) => d.id).filter((id2) => cur.includes(id2));
+        store.setOption("usageMetrics", ordered);
         return render2();
       }
       case "usage-clear": {
@@ -10507,8 +10923,8 @@ ${urlIdentity(c.url)}`;
             </div>
         </header>
         <div class="avm-main-tabs" role="tablist">
-            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab"><i class="fa-solid fa-layer-group"></i>配置</button>
-            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab"><i class="fa-solid fa-chart-simple"></i>用量</button>
+            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab">配置</button>
+            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab">用量</button>
         </div>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;

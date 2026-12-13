@@ -36,6 +36,8 @@ export function defaultSettings() {
             order: [],
             // Card display mode: 'full' (default) | 'compact' (minimal channel name only)
             cardMode: 'full',
+            // Selectable KPI cards on the Usage tab
+            usageMetrics: ['cost', 'tokens', 'cache', 'speed'],
         },
     };
 }
@@ -137,12 +139,14 @@ export function createProfile(p = {}) {
             reason: str(p.balance.reason).slice(0, 120),
             at: num(p.balance.at, 0),
         } : null,
-        manualBalance: p.manualBalance && typeof p.manualBalance === 'object' && Number.isFinite(Number(p.manualBalance.amount)) ? {
-            amount: Number(p.manualBalance.amount),
-            currency: p.manualBalance.currency === 'USD' ? 'USD' : 'CNY',
+        manualBalance: p.manualBalance && typeof p.manualBalance === 'object' && (Number.isFinite(Number(p.manualBalance.amount)) || p.manualBalance.newApiUser || p.manualBalance.systemToken || p.manualBalance.modelPrices) ? {
+            amount: Number.isFinite(Number(p.manualBalance.amount)) ? Number(p.manualBalance.amount) : null,
+            currency: ['USD', 'CNY', 'CALLS'].includes(p.manualBalance.currency) ? p.manualBalance.currency : 'CNY',
             inputPrice: Number.isFinite(Number(p.manualBalance.inputPrice)) ? Number(p.manualBalance.inputPrice) : null,
             outputPrice: Number.isFinite(Number(p.manualBalance.outputPrice)) ? Number(p.manualBalance.outputPrice) : null,
+            modelPrices: str(p.manualBalance.modelPrices).slice(0, 400),
             newApiUser: str(p.manualBalance.newApiUser).slice(0, 40),
+            systemToken: str(p.manualBalance.systemToken).slice(0, 120),
             updatedAt: num(p.manualBalance.updatedAt, now),
         } : null,
         createdAt: num(p.createdAt, now),

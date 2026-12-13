@@ -7,7 +7,7 @@ import { presetProtection } from './preset.js';
 import { collectCandidates, importItems, syncToST, resolveKey, pushProfile, reconcile, isActiveInST, linkExtensionsFor } from './sync.js';
 import { probe } from './probe.js';
 import { checkBalance } from './balance.js';
-import { summarizeUsage, formatTokens, formatCost, clearUsageRecords, onUsageChange } from './usage.js';
+import { summarizeUsage, formatTokens, formatCost, formatMixedCost, clearUsageRecords, onUsageChange, USAGE_METRIC_DEFS, DEFAULT_USAGE_METRICS } from './usage.js';
 import { KIND_LABEL, syncBinding, syncProfileFields } from './fill.js';
 import { isCompact, isTouch, swipeToClose, trackViewport, syncViewport, createFab, normalizeFabSize } from './sheet.js';
 import { hostSignal, onCleanup } from './host.js';
@@ -40,6 +40,7 @@ let ctx = null;
 let root = null;
 let view = 'list'; // list | usage | edit | import | settings
 let usageRange = 'today'; // today | 7d | month | all
+let usageMetricsOpen = false;
 const expandedCards = new Set(); // profile ids expanded while in compact card mode
 let editId = null;
 let query = '';
@@ -157,16 +158,27 @@ function healthBadge(p) {
     return `<span class="avm-badge is-bad" title="${esc(`${when}：${h.error}`)}"><i class="fa-solid fa-circle-xmark"></i>连接失败</span>`;
 }
 
+function formatManualBal(mb) {
+    if (!mb || !Number.isFinite(mb.amount)) return '';
+    if (mb.currency === 'CALLS') return `~${Math.round(mb.amount)} 次`;
+    const sym = mb.currency === 'USD' ? '$' : '¥';
+    return `~${sym}${mb.amount.toFixed(2)}`;
+}
+
 function balanceBadge(p) {
-    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
+    if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i></span>';
     const b = p.balance;
-    if (b?.ok && b.text) {
-        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || '剩余余额（点击管理钱包/手工余额）')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
-    }
     const mb = p.manualBalance;
+    const isUnlimited = b?.ok && /无限额/.test(b.text || '');
+    // Prefer real numeric balance; if token is unlimited and user set a manual wallet, show manual wallet.
+    if (b?.ok && b.text && !isUnlimited) {
+        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || '剩余余额（点击管理钱包）')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
+    }
     if (mb && Number.isFinite(mb.amount)) {
-        const sym = mb.currency === 'USD' ? '$' : '¥';
-        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>~${sym}${mb.amount.toFixed(2)}</button>`;
+        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>${esc(formatManualBal(mb))}</button>`;
+    }
+    if (b?.ok && b.text) {
+        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || '令牌无限额（点击可填系统令牌查账号钱包或设手工余额）')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
     }
     if (b && !b.ok) {
         return `<button type="button" class="avm-badge is-muted is-clickable" data-act="wallet-edit" title="${esc(b.reason || '不支持自动查额，点击设置手工余额')}"><i class="fa-solid fa-wallet"></i>设余额</button>`;
@@ -177,7 +189,7 @@ function balanceBadge(p) {
 function openWalletDialog(p) {
     return new Promise(resolve => {
         const mb = p.manualBalance || {};
-        const cur = mb.currency === 'USD' ? 'USD' : 'CNY';
+        const cur = ['USD', 'CNY', 'CALLS'].includes(mb.currency) ? mb.currency : 'CNY';
         const overlay = document.createElement('div');
         overlay.className = 'avm-root avm-dialog-overlay';
         const stopProp = e => e.stopPropagation();
@@ -185,33 +197,41 @@ function openWalletDialog(p) {
         overlay.innerHTML = `
             <div class="avm-dialog-box avm-wallet-box" role="dialog" aria-modal="true">
                 <div class="avm-dialog-title">渠道钱包 · ${esc(p.name)}</div>
-                <div class="avm-dialog-text">支持自动查额的渠道可直接刷新；官方 API 或受限中转可填手工余额，聊天时自动估算扣减。</div>
                 <div class="avm-wallet-form">
                     <div class="avm-wallet-row">
-                        <label class="avm-label" style="flex:1">手工余额
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ''}" placeholder="例如 50.00">
+                        <label class="avm-label" style="flex:1">手工余额 / 剩余次数
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ''}" placeholder="如 50 或 200">
                         </label>
-                        <label class="avm-label" style="width:92px">币种
-                            <div class="avm-wallet-cur">
-                                <button type="button" class="avm-cur-btn${cur === 'CNY' ? ' is-on' : ''}" data-cur="CNY">¥ CNY</button>
-                                <button type="button" class="avm-cur-btn${cur === 'USD' ? ' is-on' : ''}" data-cur="USD">$ USD</button>
+                        <label class="avm-label" style="width:128px">计费单位
+                            <div class="avm-wallet-cur is-3">
+                                <button type="button" class="avm-cur-btn${cur === 'CNY' ? ' is-on' : ''}" data-cur="CNY">¥</button>
+                                <button type="button" class="avm-cur-btn${cur === 'USD' ? ' is-on' : ''}" data-cur="USD">$</button>
+                                <button type="button" class="avm-cur-btn${cur === 'CALLS' ? ' is-on' : ''}" data-cur="CALLS">次</button>
                             </div>
                         </label>
                     </div>
                     <div class="avm-wallet-row">
-                        <label class="avm-label" style="flex:1">输入单价 (/1M)
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ''}" placeholder="留空自动估算">
+                        <label class="avm-label" style="flex:1">默认输入价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ''}" placeholder="留空按内置价">
                         </label>
-                        <label class="avm-label" style="flex:1">输出单价 (/1M)
-                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ''}" placeholder="留空自动估算">
+                        <label class="avm-label" style="flex:1">默认输出价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ''}" placeholder="留空按内置价">
                         </label>
                     </div>
-                    <label class="avm-label">New-Api-User ID（可选，部分 New-API 查额需要）
-                        <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || '')}" placeholder="例如 1024">
+                    <label class="avm-label">按模型分价（可选，格式：模型关键字:输入/输出）
+                        <input type="text" class="avm-dialog-input" data-w="modelPrices" value="${esc(mb.modelPrices || '')}" placeholder="如 sonnet:3/15, flash:0.15/0.6, r1:4/16">
                     </label>
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="width:104px">New-Api-User
+                            <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || '')}" placeholder="用户 ID">
+                        </label>
+                        <label class="avm-label" style="flex:1">系统访问令牌（查账号真余额）
+                            <input type="text" class="avm-dialog-input" data-w="systemToken" value="${esc(mb.systemToken || '')}" placeholder="个人设置里的 Access Token">
+                        </label>
+                    </div>
                 </div>
                 <div class="avm-dialog-actions">
-                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除手工</button>' : ''}
+                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除</button>' : ''}
                     <button type="button" class="avm-btn" data-dlg="cancel">取消</button>
                     <button type="button" class="avm-btn is-primary" data-dlg="ok">保存</button>
                 </div>
@@ -238,7 +258,9 @@ function openWalletDialog(p) {
                 const rawAmt = overlay.querySelector('[data-w="amount"]').value.trim();
                 const rawIn = overlay.querySelector('[data-w="inPrice"]').value.trim();
                 const rawOut = overlay.querySelector('[data-w="outPrice"]').value.trim();
+                const modelPrices = overlay.querySelector('[data-w="modelPrices"]').value.trim();
                 const newApiUser = overlay.querySelector('[data-w="newApiUser"]').value.trim();
+                const systemToken = overlay.querySelector('[data-w="systemToken"]').value.trim();
                 const amt = rawAmt === '' ? null : parseFloat(rawAmt);
                 const inP = rawIn === '' ? null : parseFloat(rawIn);
                 const outP = rawOut === '' ? null : parseFloat(rawOut);
@@ -247,7 +269,9 @@ function openWalletDialog(p) {
                     currency: selectedCur,
                     inputPrice: Number.isFinite(inP) ? inP : null,
                     outputPrice: Number.isFinite(outP) ? outP : null,
+                    modelPrices,
                     newApiUser,
+                    systemToken,
                 });
             }
         });
@@ -406,12 +430,11 @@ function testSection(p) {
 
     return `<div class="avm-test">
         <div class="avm-test-head">
-            <button type="button" class="avm-btn" data-act="probe" ${s?.busy ? 'disabled' : ''} title="和酒馆的「连接」一样，只请求模型列表，不发消息、不消耗额度">
+            <button type="button" class="avm-btn" data-act="probe" ${s?.busy ? 'disabled' : ''} title="测试连接并拉取模型列表">
                 <i class="fa-solid fa-plug-circle-check"></i>连接
             </button>
             ${status}
         </div>
-        <span class="avm-hint">只请求一次模型列表来验证地址和密钥，不会生成内容，不消耗额度。连上后模型可以在下面的「模型」框里直接选。</span>
     </div>`;
 }
 
@@ -476,15 +499,12 @@ function listView() {
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input type="text" data-role="query" value="${esc(query)}" placeholder="搜索名称、地址、模型、标签" autocomplete="off" spellcheck="false" aria-label="搜索配置">
             </label>
-            <button type="button" class="avm-btn" data-act="import" title="扫描酒馆和其他插件里已保存的 API，自己选要导入哪些"><i class="fa-solid fa-magnifying-glass-plus"></i><span class="avm-hide-sm">扫描</span></button>
-            <button type="button" class="avm-btn is-primary" data-act="new" title="新建配置"><i class="fa-solid fa-plus"></i><span class="avm-hide-sm">新建</span></button>
+            <button type="button" class="avm-btn avm-tool-icon" data-act="import" title="扫描导入"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+            <button type="button" class="avm-btn is-primary avm-tool-icon" data-act="new" title="新建配置"><i class="fa-solid fa-plus"></i></button>
         </div>
         ${store.profiles.length ? `<div class="avm-listbar">
-            <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
+            <span class="avm-list-count">${list.length === store.profiles.length ? `${list.length} 个` : `${list.length} / ${store.profiles.length}`}</span>
             <div class="avm-listbar-tools">
-                <button type="button" class="avm-chip-control${store.options.cardMode === 'compact' ? ' is-active-pill' : ''}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === 'compact'}" title="${store.options.cardMode === 'compact' ? '切换到默认完整显示' : '切换到极简显示（仅显示渠道名）'}">
-                    <i class="fa-solid fa-${store.options.cardMode === 'compact' ? 'bars-staggered' : 'bars'}" aria-hidden="true"></i><span>${store.options.cardMode === 'compact' ? '极简' : '完整'}</span>
-                </button>
                 ${customSelectHtml({
                     id: 'sort',
                     role: 'sort',
@@ -492,20 +512,19 @@ function listView() {
                     options: SORTS.map(([v, label]) => ({ value: v, label })),
                     compact: true,
                     disabled: reviewCopies,
-                    icon: 'arrow-down-wide-short',
                 })}
-                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control${reviewCopies ? ' is-active-pill' : ''}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? '退出疑似重复预览' : '查看疑似重复配置'}">
-                    <i class="fa-solid fa-${reviewCopies ? 'xmark' : 'clone'}" aria-hidden="true"></i><span>${reviewCopies ? '退出查重' : '查重'}</span>
+                <button type="button" class="avm-chip-control is-icon-only${store.options.cardMode === 'compact' ? ' is-active-pill' : ''}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === 'compact'}" title="${store.options.cardMode === 'compact' ? '当前：极简模式（点击切回完整）' : '当前：完整模式（点击切为极简）'}" aria-label="切换显示模式">
+                    <i class="fa-solid fa-${store.options.cardMode === 'compact' ? 'bars-staggered' : 'bars'}" aria-hidden="true"></i>
+                </button>
+                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control is-icon-only${reviewCopies ? ' is-active-pill' : ''}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? '退出查重' : '查看疑似重复配置'}" aria-label="查重">
+                    <i class="fa-solid fa-${reviewCopies ? 'xmark' : 'clone'}" aria-hidden="true"></i>
                 </button>` : ''}
-                <button type="button" class="avm-chip-control${selecting ? ' is-on' : ''}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
-                    <i class="fa-solid fa-${selecting ? 'xmark' : 'list-check'}" aria-hidden="true"></i><span>${selecting ? '完成' : '批量删除'}</span>
+                <button type="button" class="avm-chip-control is-icon-only${selecting ? ' is-on' : ''}" data-act="select-mode" aria-pressed="${selecting}" title="${selecting ? '退出批量删除' : '批量删除'}" aria-label="批量删除">
+                    <i class="fa-solid fa-${selecting ? 'xmark' : 'list-check'}" aria-hidden="true"></i>
                 </button>
             </div>
-        </div>
-        ${!reviewCopies && normalizeSort(store.options.sort) === 'custom' && !selecting ? '<span class="avm-hint avm-listbar-hint">用卡片右上的 ↑ ↓ 调整顺序，钥匙按钮弹出的列表也按这个顺序</span>' : ''}
-        ${selecting ? '<span class="avm-hint avm-listbar-hint">点卡片勾选要删除的配置，底部确认删除</span>' : ''}` : ''}
+        </div>` : ''}
         ${store.options.tagBar ? tagBarHtml(allTags(), activeTag(), store.profiles.length) : ''}
-        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起，可逐项核对模型、绑定和密钥记录后移除。</p>' : ''}
         <div class="avm-list">${page.length ? page.map(p => card(p, pageBindings.get(p.id))).join('') : empty}</div>
         ${pageControls(listPage, list.length)}
         ${selecting && store.profiles.length ? batchFoot(list) : store.profiles.length && !reviewCopies ? `<div class="avm-list-foot">
@@ -584,7 +603,6 @@ function editView() {
                         { group: '高级：写进下面的 API 密钥栏', items: slots.map(k => ({ value: k, label: `${st.providerName(k)} 密钥` })) },
                     ],
                 })}
-                <span class="avm-hint">默认存成酒馆「反向代理 → 代理预设」里的一项，点「用于酒馆」就是在下拉框里选中它。酒馆当前的聊天补全来源是「自定义（兼容 OpenAI）」时，会直接填进它的端点和密钥，来源保持不变。只有直接用官方 API、不走反代时，才需要选下面的密钥栏。</span>
             </div>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
@@ -761,17 +779,58 @@ function updateHeaderStatus() {
     }
 }
 
+function selectedUsageMetrics() {
+    const raw = store.options.usageMetrics;
+    const valid = new Set(USAGE_METRIC_DEFS.map(m => m.id));
+    if (Array.isArray(raw) && raw.length) {
+        const list = raw.filter(id => valid.has(id));
+        if (list.length) return list;
+    }
+    return DEFAULT_USAGE_METRICS;
+}
+
 function usageView() {
     const s = summarizeUsage(usageRange);
+    const activeMetrics = selectedUsageMetrics();
     const ranges = [
         ['today', '今日'],
         ['7d', '近 7 天'],
         ['month', '本月'],
         ['all', '全部'],
     ];
-    const costText = (s.costCny > 0 && s.costUsd > 0)
-        ? `${formatCost(s.costCny, 'CNY')} + ${formatCost(s.costUsd, 'USD')}`
-        : s.costUsd > 0 ? formatCost(s.costUsd, 'USD') : formatCost(s.costCny, 'CNY');
+    const costText = formatMixedCost(s.costCny, s.costUsd);
+    const inCostText = formatMixedCost(s.inputCostCny, s.inputCostUsd);
+    const outCostText = formatMixedCost(s.outputCostCny, s.outputCostUsd);
+
+    const kpiData = {
+        cost: { label: '总消耗', val: costText, sub: `${s.count} 次调用` },
+        tokens: { label: '总 Token', val: formatTokens(s.totalTokens), sub: `↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}` },
+        cache: { label: '缓存命中', val: `${s.cacheRate}%`, sub: `命中 ${formatTokens(s.cachedTokens)}` },
+        speed: { label: '平均速率', val: s.avgTokPerSec ? `${s.avgTokPerSec}` : '—', sub: 'tokens / s' },
+        duration: { label: '平均耗时', val: s.avgDurationSec ? `${s.avgDurationSec}s` : '—', sub: '单轮总耗时' },
+        ttft: { label: '首字速度', val: s.avgTtftSec ? `${s.avgTtftSec}s` : '—', sub: 'TTFT 均值' },
+        reasoning: { label: '思维链', val: formatTokens(s.reasoningTokens), sub: '思考过程 Token' },
+        reasoningHit: { label: '思维链统计', val: `${s.reasoningHits} / ${s.reasoningMisses}`, sub: '命中 / 未命中' },
+        inputCost: { label: '输入费用', val: inCostText, sub: `含缓存 ${formatTokens(s.cachedTokens)}` },
+        outputCost: { label: '输出费用', val: outCostText, sub: `输出 ${formatTokens(s.outputTokens)}` },
+    };
+
+    const kpiCardsHtml = activeMetrics.map(id => {
+        const d = kpiData[id];
+        if (!d) return '';
+        return `<div class="avm-kpi-card">
+            <span class="avm-kpi-label">${esc(d.label)}</span>
+            <strong class="avm-kpi-val">${esc(d.val)}</strong>
+            <span class="avm-kpi-sub">${esc(d.sub)}</span>
+        </div>`;
+    }).join('');
+
+    const metricPickerHtml = usageMetricsOpen ? `<div class="avm-metric-picker">
+        ${USAGE_METRIC_DEFS.map(m => {
+            const on = activeMetrics.includes(m.id);
+            return `<button type="button" class="avm-metric-chip${on ? ' is-on' : ''}" data-act="usage-metric-toggle" data-metric="${m.id}" aria-pressed="${on}">${esc(m.label)}</button>`;
+        }).join('')}
+    </div>` : '';
 
     const uncached = Math.max(0, s.inputTokens - s.cachedTokens);
     const sumTok = Math.max(1, uncached + s.cachedTokens + s.outputTokens);
@@ -779,24 +838,44 @@ function usageView() {
     const pCache = Math.round((s.cachedTokens / sumTok) * 100);
     const pOut = Math.max(0, 100 - pIn - pCache);
 
+    const modelRows = s.byModel.map(m => {
+        const spent = formatMixedCost(m.costCny, m.costUsd);
+        return `<div class="avm-model-stat-row">
+            <div class="avm-feed-top">
+                <span class="avm-feed-model" title="${esc(m.model)}">${esc(m.model)}</span>
+                <span class="avm-feed-cost">${esc(spent)}</span>
+            </div>
+            <div class="avm-feed-sub">
+                <span>${m.count} 次</span>
+                <span>${formatTokens(m.totalTokens)} tok</span>
+                ${m.cacheRate > 0 ? `<span class="is-cache">⚡${m.cacheRate}%</span>` : ''}
+                ${m.reasoningTokens > 0 ? `<span>思 ${formatTokens(m.reasoningTokens)}</span>` : ''}
+                ${m.avgTokPerSec ? `<span>${m.avgTokPerSec} t/s</span>` : ''}
+                ${m.avgDurationSec ? `<span>${m.avgDurationSec}s</span>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+
     const ledgerRows = s.byChannel.map(ch => {
         const prof = ch.profileId ? store.get(ch.profileId) : null;
-        const spent = (ch.costCny > 0 && ch.costUsd > 0)
-            ? `${formatCost(ch.costCny, 'CNY')} + ${formatCost(ch.costUsd, 'USD')}`
-            : ch.costUsd > 0 ? formatCost(ch.costUsd, 'USD') : formatCost(ch.costCny, 'CNY');
+        const spent = formatMixedCost(ch.costCny, ch.costUsd);
         let balStr = '';
         let turnsStr = '';
-        if (prof?.balance?.ok && prof.balance.text) {
+        const isUnlimited = prof?.balance?.ok && /无限额/.test(prof.balance.text || '');
+        if (prof?.balance?.ok && prof.balance.text && !isUnlimited) {
             balStr = prof.balance.text;
         } else if (prof?.manualBalance && Number.isFinite(prof.manualBalance.amount)) {
-            const sym = prof.manualBalance.currency === 'USD' ? '$' : '¥';
-            balStr = `~${sym}${prof.manualBalance.amount.toFixed(2)}`;
-            const avgCost = ch.count > 0
-                ? (prof.manualBalance.currency === 'USD' ? (ch.costUsd + ch.costCny / 7.2) : (ch.costCny + ch.costUsd * 7.2)) / ch.count
-                : 0;
-            if (avgCost > 0.0001 && prof.manualBalance.amount > 0) {
-                const turns = Math.floor(prof.manualBalance.amount / avgCost);
-                turnsStr = `约可聊 ${turns > 9999 ? '9999+' : turns} 轮`;
+            balStr = formatManualBal(prof.manualBalance);
+            if (prof.manualBalance.currency === 'CALLS') {
+                turnsStr = `约可聊 ${Math.round(prof.manualBalance.amount)} 轮`;
+            } else {
+                const avgCost = ch.count > 0
+                    ? (prof.manualBalance.currency === 'USD' ? (ch.costUsd + ch.costCny / 7.2) : (ch.costCny + ch.costUsd * 7.2)) / ch.count
+                    : 0;
+                if (avgCost > 0.0001 && prof.manualBalance.amount > 0) {
+                    const turns = Math.floor(prof.manualBalance.amount / avgCost);
+                    turnsStr = `约可聊 ${turns > 9999 ? '9999+' : turns} 轮`;
+                }
             }
         }
         return `<div class="avm-ledger-row">
@@ -814,6 +893,7 @@ function usageView() {
     const recentRows = s.recent.map(r => {
         const cRate = r.input > 0 ? Math.round((r.cached / r.input) * 100) : 0;
         const sec = r.durationMs > 0 ? `${(r.durationMs / 1000).toFixed(1)}s` : '';
+        const ttft = r.ttftMs > 0 ? `首 ${(r.ttftMs / 1000).toFixed(1)}s` : '';
         const when = relTime(r.at).replace('用过', '');
         return `<div class="avm-feed-row">
             <div class="avm-feed-top">
@@ -824,6 +904,8 @@ function usageView() {
                 <span>↑${formatTokens(r.input)}</span>
                 ${cRate > 0 ? `<span class="is-cache">⚡${cRate}%</span>` : ''}
                 <span>↓${formatTokens(r.output)}</span>
+                ${r.reasoning > 0 ? `<span>思 ${formatTokens(r.reasoning)}</span>` : ''}
+                ${ttft ? `<span>${ttft}</span>` : ''}
                 ${sec ? `<span>${sec}</span>` : ''}
                 ${r.tokPerSec ? `<span>${r.tokPerSec} t/s</span>` : ''}
                 <span class="avm-feed-time">${esc(when)}</span>
@@ -836,30 +918,11 @@ function usageView() {
             <div class="avm-range-seg">
                 ${ranges.map(([k, lbl]) => `<button type="button" class="avm-range-btn${usageRange === k ? ' is-on' : ''}" data-act="usage-range" data-range="${k}">${lbl}</button>`).join('')}
             </div>
+            <button type="button" class="avm-icon-btn${usageMetricsOpen ? ' is-on' : ''}" data-act="usage-metrics-toggle" title="自定义展示指标" aria-label="自定义展示指标"><i class="fa-solid fa-sliders"></i></button>
             ${s.count ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ''}
         </div>
-        <div class="avm-kpi-grid">
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">预估消费</span>
-                <strong class="avm-kpi-val">${esc(costText)}</strong>
-                <span class="avm-kpi-sub">${s.count} 次调用</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">总 Token</span>
-                <strong class="avm-kpi-val">${formatTokens(s.totalTokens)}</strong>
-                <span class="avm-kpi-sub">↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">缓存命中</span>
-                <strong class="avm-kpi-val">${s.cacheRate}%</strong>
-                <span class="avm-kpi-sub">命中 ${formatTokens(s.cachedTokens)}</span>
-            </div>
-            <div class="avm-kpi-card">
-                <span class="avm-kpi-label">平均速率</span>
-                <strong class="avm-kpi-val">${s.avgTokPerSec ? `${s.avgTokPerSec}` : '—'}</strong>
-                <span class="avm-kpi-sub">tokens / s</span>
-            </div>
-        </div>
+        ${metricPickerHtml}
+        <div class="avm-kpi-grid">${kpiCardsHtml}</div>
         ${s.totalTokens > 0 ? `<div class="avm-tok-bar-card">
             <div class="avm-tok-bar" aria-hidden="true">
                 <span class="is-in" style="width:${pIn}%"></span>
@@ -873,12 +936,12 @@ function usageView() {
             </div>
         </div>` : ''}
         ${s.count ? `
+            ${modelRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">按模型统计</div><div class="avm-feed-list">${modelRows}</div></div>` : ''}
             ${ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ''}
             <div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>
         ` : `<div class="avm-empty">
             <i class="fa-solid fa-chart-simple"></i>
             <p>暂无调用记录</p>
-            <p class="avm-hint">正常聊天发消息后会自动记录 Token、缓存命中率、速率与估算费用；点击配置卡片上的钱包可设置手工余额自动扣减。</p>
         </div>`}`;
 }
 
@@ -1679,13 +1742,15 @@ async function onClick(e) {
                 toastr.info(`已清除「${esc(cur.name)}」的手工余额`, TITLE, { timeOut: 1600 });
                 return render();
             }
-            cur.manualBalance = res.amount != null || res.newApiUser
+            cur.manualBalance = res.amount != null || res.newApiUser || res.systemToken || res.modelPrices
                 ? {
-                    amount: res.amount ?? (cur.manualBalance?.amount ?? 0),
+                    amount: res.amount,
                     currency: res.currency || 'CNY',
                     inputPrice: res.inputPrice,
                     outputPrice: res.outputPrice,
+                    modelPrices: res.modelPrices || '',
                     newApiUser: res.newApiUser || '',
+                    systemToken: res.systemToken || '',
                     updatedAt: Date.now(),
                 }
                 : null;
@@ -1707,6 +1772,26 @@ async function onClick(e) {
         }
         case 'usage-range': {
             usageRange = el.dataset.range || 'today';
+            return render();
+        }
+        case 'usage-metrics-toggle': {
+            usageMetricsOpen = !usageMetricsOpen;
+            return render();
+        }
+        case 'usage-metric-toggle': {
+            const metric = el.dataset.metric;
+            if (!metric) return;
+            const cur = [...selectedUsageMetrics()];
+            const idx = cur.indexOf(metric);
+            if (idx >= 0) {
+                if (cur.length <= 1) return; // keep at least 1 card
+                cur.splice(idx, 1);
+            } else {
+                cur.push(metric);
+            }
+            // Keep canonical display order
+            const ordered = USAGE_METRIC_DEFS.map(d => d.id).filter(id => cur.includes(id));
+            store.setOption('usageMetrics', ordered);
             return render();
         }
         case 'usage-clear': {
@@ -2192,8 +2277,8 @@ export function initPanel(context) {
             </div>
         </header>
         <div class="avm-main-tabs" role="tablist">
-            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab"><i class="fa-solid fa-layer-group"></i>配置</button>
-            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab"><i class="fa-solid fa-chart-simple"></i>用量</button>
+            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab">配置</button>
+            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab">用量</button>
         </div>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;
