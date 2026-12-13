@@ -1,4 +1,4 @@
-// STAPI Bundle | build 91fa83453e | v1.0.0 | 2026-12-13T22:59:35.171Z
+// STAPI Bundle | build 5dc305105d | v1.1.0 | 2026-12-13T23:10:18.709Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"91fa83453e","buildTime":"2026-12-13T22:59:35.171Z"};
+  __host.__STAPI_META__ = {"version":"1.1.0","buildHash":"5dc305105d","buildTime":"2026-12-13T23:10:18.709Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -3286,6 +3286,433 @@ aside.avm-root.avm-panel.is-open {\r
         padding: 10px 12px 9px !important;\r
     }\r
 }\r
+\r
+\r
+/* ==========================================================================\r
+   STAPI v1.1 — Main Segmented Tabs, Compact Card Mode, Wallet Modal & Usage View\r
+   ========================================================================== */\r
+\r
+/* Top Segmented Tab Strip ([ 配置 | 用量 ]) */\r
+.avm-main-tabs {\r
+    display: grid;\r
+    grid-template-columns: repeat(2, 1fr);\r
+    gap: 4px;\r
+    margin: 10px 14px 0;\r
+    padding: 3px;\r
+    border-radius: 10px;\r
+    background: var(--avm-faint);\r
+    border: 1px solid var(--avm-line);\r
+    flex: none;\r
+}\r
+\r
+.avm-main-tabs[hidden] {\r
+    display: none !important;\r
+}\r
+\r
+.avm-main-tab {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    justify-content: center;\r
+    gap: 6px;\r
+    height: 30px;\r
+    border: 0 !important;\r
+    border-radius: 7px !important;\r
+    background: transparent !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 12.5px;\r
+    font-weight: 600;\r
+    cursor: pointer;\r
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;\r
+}\r
+\r
+.avm-main-tab:hover {\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+.avm-main-tab.is-on {\r
+    background: var(--avm-surface) !important;\r
+    color: var(--avm-fg) !important;\r
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);\r
+}\r
+\r
+.avm-main-tab i {\r
+    font-size: 11.5px;\r
+    opacity: 0.82;\r
+}\r
+\r
+/* Compact Single-Row Card Mode */\r
+.avm-root .avm-card.avm-card-compact {\r
+    padding: 7px 10px !important;\r
+    gap: 0 !important;\r
+    border-radius: 11px !important;\r
+}\r
+\r
+.avm-compact-row {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 6px;\r
+    min-width: 0;\r
+    width: 100%;\r
+}\r
+\r
+.avm-compact-main {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 8px;\r
+    flex: 1 1 auto;\r
+    min-width: 0;\r
+    padding: 4px 2px;\r
+    border: 0 !important;\r
+    background: transparent !important;\r
+    text-align: left;\r
+    cursor: pointer;\r
+}\r
+\r
+.avm-compact-dot {\r
+    width: 7px;\r
+    height: 7px;\r
+    border-radius: 50%;\r
+    flex: none;\r
+    background: var(--avm-line);\r
+}\r
+\r
+.avm-compact-dot.is-on {\r
+    background: var(--avm-ok);\r
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--avm-ok) 22%, transparent);\r
+}\r
+\r
+.avm-compact-name {\r
+    font-size: 13px;\r
+    font-weight: 600;\r
+    color: var(--avm-fg);\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    white-space: nowrap;\r
+}\r
+\r
+.avm-compact-actions {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 2px;\r
+    flex: none;\r
+}\r
+\r
+.avm-compact-actions .avm-icon-btn {\r
+    width: 27px !important;\r
+    height: 27px !important;\r
+    font-size: 12px;\r
+}\r
+\r
+/* Clickable Balance Pill */\r
+.avm-root .avm-badge.is-clickable {\r
+    cursor: pointer;\r
+    transition: filter 0.14s ease, transform 0.1s ease;\r
+}\r
+\r
+.avm-root .avm-badge.is-clickable:hover {\r
+    filter: brightness(1.06);\r
+}\r
+\r
+.avm-root .avm-badge.is-clickable:active {\r
+    transform: scale(0.97);\r
+}\r
+\r
+/* Wallet Modal Form */\r
+.avm-wallet-form {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 9px;\r
+}\r
+\r
+.avm-wallet-row {\r
+    display: flex;\r
+    gap: 8px;\r
+    align-items: flex-end;\r
+}\r
+\r
+.avm-wallet-cur {\r
+    display: grid;\r
+    grid-template-columns: 1fr 1fr;\r
+    gap: 3px;\r
+    padding: 3px;\r
+    height: 36px;\r
+    border-radius: 9px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-faint);\r
+}\r
+\r
+.avm-cur-btn {\r
+    border: 0 !important;\r
+    border-radius: 6px !important;\r
+    background: transparent !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 11px;\r
+    font-weight: 650;\r
+    cursor: pointer;\r
+    padding: 0;\r
+}\r
+\r
+.avm-cur-btn.is-on {\r
+    background: var(--avm-surface) !important;\r
+    color: var(--avm-fg) !important;\r
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\r
+}\r
+\r
+/* ---------- Usage Tab View ---------- */\r
+.avm-usage-bar {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 8px;\r
+}\r
+\r
+.avm-range-seg {\r
+    display: inline-flex;\r
+    gap: 3px;\r
+    padding: 3px;\r
+    border-radius: 9px;\r
+    background: var(--avm-faint);\r
+    border: 1px solid var(--avm-line);\r
+    flex: 1;\r
+}\r
+\r
+.avm-range-btn {\r
+    flex: 1;\r
+    height: 26px;\r
+    border: 0 !important;\r
+    border-radius: 6px !important;\r
+    background: transparent !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 11.5px;\r
+    font-weight: 600;\r
+    cursor: pointer;\r
+    transition: background-color 0.14s ease, color 0.14s ease;\r
+}\r
+\r
+.avm-range-btn.is-on {\r
+    background: var(--avm-surface) !important;\r
+    color: var(--avm-fg) !important;\r
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);\r
+}\r
+\r
+.avm-kpi-grid {\r
+    display: grid;\r
+    grid-template-columns: repeat(2, minmax(0, 1fr));\r
+    gap: 8px;\r
+}\r
+\r
+.avm-kpi-card {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 3px;\r
+    padding: 10px 12px;\r
+    border-radius: 12px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-surface);\r
+}\r
+\r
+.avm-kpi-label {\r
+    font-size: 11px;\r
+    font-weight: 600;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-kpi-val {\r
+    font-size: 17px;\r
+    font-weight: 700;\r
+    color: var(--avm-fg);\r
+    letter-spacing: -0.02em;\r
+    line-height: 1.25;\r
+}\r
+\r
+.avm-kpi-sub {\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+    opacity: 0.85;\r
+}\r
+\r
+/* 3-Color Morandi Token Composition Bar */\r
+.avm-tok-bar-card {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 7px;\r
+    padding: 10px 12px;\r
+    border-radius: 12px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-surface);\r
+}\r
+\r
+.avm-tok-bar {\r
+    display: flex;\r
+    width: 100%;\r
+    height: 6px;\r
+    border-radius: 999px;\r
+    overflow: hidden;\r
+    background: var(--avm-faint);\r
+    gap: 1px;\r
+}\r
+\r
+.avm-tok-bar .is-in { background: var(--avm-accent); }\r
+.avm-tok-bar .is-cache { background: var(--avm-ok); }\r
+.avm-tok-bar .is-out { background: var(--avm-warn); }\r
+\r
+.avm-tok-legend {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-tok-legend span {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 5px;\r
+}\r
+\r
+.avm-tok-legend i {\r
+    display: inline-block;\r
+    width: 7px;\r
+    height: 7px;\r
+    border-radius: 50%;\r
+}\r
+\r
+.avm-tok-legend i.is-in { background: var(--avm-accent); }\r
+.avm-tok-legend i.is-cache { background: var(--avm-ok); }\r
+.avm-tok-legend i.is-out { background: var(--avm-warn); }\r
+\r
+/* Usage Sections: Ledger & Recent Feed */\r
+.avm-usage-sec {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 6px;\r
+}\r
+\r
+.avm-usage-sec-title {\r
+    font-size: 11.5px;\r
+    font-weight: 700;\r
+    color: var(--avm-muted);\r
+    padding: 0 2px;\r
+}\r
+\r
+.avm-ledger-list,\r
+.avm-feed-list {\r
+    display: flex;\r
+    flex-direction: column;\r
+    border-radius: 12px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-surface);\r
+    overflow: hidden;\r
+}\r
+\r
+.avm-ledger-row,\r
+.avm-feed-row {\r
+    padding: 9px 11px;\r
+}\r
+\r
+.avm-ledger-row + .avm-ledger-row,\r
+.avm-feed-row + .avm-feed-row {\r
+    border-top: 1px solid var(--avm-line);\r
+}\r
+\r
+.avm-ledger-row {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 10px;\r
+}\r
+\r
+.avm-ledger-main {\r
+    min-width: 0;\r
+    flex: 1;\r
+}\r
+\r
+.avm-ledger-name {\r
+    font-size: 12.5px;\r
+    font-weight: 650;\r
+    color: var(--avm-fg);\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    white-space: nowrap;\r
+}\r
+\r
+.avm-ledger-sub {\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+    margin-top: 2px;\r
+}\r
+\r
+.avm-ledger-nums {\r
+    text-align: right;\r
+    flex: none;\r
+}\r
+\r
+.avm-ledger-spent {\r
+    font-size: 12.5px;\r
+    font-weight: 650;\r
+    color: var(--avm-fg);\r
+}\r
+\r
+.avm-ledger-bal {\r
+    font-size: 11px;\r
+    font-weight: 600;\r
+    color: var(--avm-ok);\r
+    margin-top: 1px;\r
+}\r
+\r
+.avm-feed-top {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 8px;\r
+}\r
+\r
+.avm-feed-model {\r
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\r
+    font-size: 11.5px;\r
+    font-weight: 600;\r
+    color: var(--avm-fg);\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    white-space: nowrap;\r
+}\r
+\r
+.avm-feed-cost {\r
+    font-size: 11.5px;\r
+    font-weight: 650;\r
+    color: var(--avm-accent);\r
+    flex: none;\r
+}\r
+\r
+.avm-feed-sub {\r
+    display: flex;\r
+    align-items: center;\r
+    flex-wrap: wrap;\r
+    gap: 7px;\r
+    margin-top: 3px;\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-feed-sub .is-cache {\r
+    color: var(--avm-ok);\r
+    font-weight: 600;\r
+}\r
+\r
+.avm-feed-time {\r
+    margin-left: auto;\r
+    opacity: 0.78;\r
+}\r
+\r
+@media (max-width: 768px) {\r
+    .avm-main-tabs {\r
+        margin: 8px 12px 0;\r
+    }\r
+    .avm-listbar-tools {\r
+        flex-wrap: wrap;\r
+        justify-content: flex-end;\r
+    }\r
+}\r
 `;
 
   // src/host.js
@@ -3394,7 +3821,9 @@ aside.avm-root.avm-panel.is-open {\r
         tagBar: false,
         // List order in the panel and the fill picker (see SORTS), and the ids in the user's own order.
         sort: "recent",
-        order: []
+        order: [],
+        // Card display mode: 'full' (default) | 'compact' (minimal channel name only)
+        cardMode: "full"
       }
     };
   }
@@ -3479,6 +3908,14 @@ aside.avm-root.avm-panel.is-open {\r
         detail: str(p.balance.detail).slice(0, 160),
         reason: str(p.balance.reason).slice(0, 120),
         at: num(p.balance.at, 0)
+      } : null,
+      manualBalance: p.manualBalance && typeof p.manualBalance === "object" && Number.isFinite(Number(p.manualBalance.amount)) ? {
+        amount: Number(p.manualBalance.amount),
+        currency: p.manualBalance.currency === "USD" ? "USD" : "CNY",
+        inputPrice: Number.isFinite(Number(p.manualBalance.inputPrice)) ? Number(p.manualBalance.inputPrice) : null,
+        outputPrice: Number.isFinite(Number(p.manualBalance.outputPrice)) ? Number(p.manualBalance.outputPrice) : null,
+        newApiUser: str(p.manualBalance.newApiUser).slice(0, 40),
+        updatedAt: num(p.manualBalance.updatedAt, now)
       } : null,
       createdAt: num(p.createdAt, now),
       updatedAt: num(p.updatedAt, now),
@@ -6285,8 +6722,28 @@ ${urlIdentity(c.url)}`;
     }
     throw new Error("未返回余额");
   }
-  async function queryRelay(url, key) {
+  async function queryStepFun(key) {
+    const data = await fetchJson("https://api.stepfun.com/v1/account/balance", {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json"
+    });
+    const bal = data?.balance ?? data?.data?.balance ?? data?.available_balance;
+    if (bal == null) throw new Error("未返回余额");
+    return { ok: true, supported: true, text: fmtMoney(bal, "CNY"), detail: `阶跃星辰余额 ${fmtMoney(bal, "CNY")}` };
+  }
+  async function queryNovita(key) {
+    const data = await fetchJson("https://api.novita.ai/v3/user", {
+      Authorization: `Bearer ${key}`,
+      Accept: "application/json"
+    });
+    const bal = data?.credit_balance;
+    if (bal == null) throw new Error("未返回余额");
+    const usd = Number(bal) / 1e4;
+    return { ok: true, supported: true, text: fmtMoney(usd, "USD"), detail: `Novita 余额 ${fmtMoney(usd, "USD")}` };
+  }
+  async function queryRelay(url, key, newApiUser = "") {
     const headers = { Authorization: `Bearer ${key}`, Accept: "application/json" };
+    if (newApiUser) headers["New-Api-User"] = newApiUser;
     const bases = [...new Set([baseWithoutV1(url), originOf(url)].filter(Boolean))];
     let lastErr = null;
     for (const base of bases) {
@@ -6366,13 +6823,19 @@ ${urlIdentity(c.url)}`;
       if (h === "api.moonshot.cn" || h === "api.moonshot.ai" || !h && slot === "api_key_moonshot") {
         return { ...await queryMoonshot(key, h), at: Date.now() };
       }
+      if (h === "api.stepfun.com") {
+        return { ...await queryStepFun(key), at: Date.now() };
+      }
+      if (h === "api.novita.ai") {
+        return { ...await queryNovita(key), at: Date.now() };
+      }
       if (NO_API_BALANCE_HOSTS.has(h) || !h && ["api_key_openai", "api_key_claude", "api_key_makersuite", "api_key_xai", "api_key_groq", "api_key_mistralai"].includes(slot)) {
-        return { ok: false, supported: false, reason: "官方 API 不支持通过 Key 查询余额", at: Date.now() };
+        return { ok: false, supported: false, reason: "官方 API 不支持通过 Key 查询余额，可点击余额胶囊设置手工余额自动扣减", at: Date.now() };
       }
       if (!url) {
         return { ok: false, supported: false, reason: "未填写 API 地址", at: Date.now() };
       }
-      return { ...await queryRelay(url, key), at: Date.now() };
+      return { ...await queryRelay(url, key, profile.manualBalance?.newApiUser || ""), at: Date.now() };
     } catch (err) {
       const msg = err?.message || String(err);
       const isCors = /failed to fetch|networkerror|load failed|cors/i.test(msg);
@@ -6383,6 +6846,307 @@ ${urlIdentity(c.url)}`;
         at: Date.now()
       };
     }
+  }
+
+  // src/usage.js
+  var IDB_NAME = "stapi_db";
+  var IDB_STORE = "kv";
+  var KEY_RECORDS = "usage_records_v1";
+  var MAX_RECORDS = 300;
+  var USD_TO_CNY = 7.2;
+  var REF_PRICING = [
+    [/deepseek-reasoner|deepseek-r1/i, { in: 4, cache: 1, out: 16, currency: "CNY" }],
+    [/deepseek/i, { in: 2, cache: 0.5, out: 8, currency: "CNY" }],
+    [/claude-.*opus/i, { in: 15, cache: 1.5, out: 75, currency: "USD" }],
+    [/claude-.*sonnet/i, { in: 3, cache: 0.3, out: 15, currency: "USD" }],
+    [/claude-.*haiku/i, { in: 0.8, cache: 0.08, out: 4, currency: "USD" }],
+    [/gemini-2\.5-pro|gemini-pro/i, { in: 1.25, cache: 0.31, out: 10, currency: "USD" }],
+    [/gemini-.*flash/i, { in: 0.15, cache: 0.04, out: 0.6, currency: "USD" }],
+    [/gpt-4o-mini|gpt-4\.1-mini|gpt-4\.1-nano/i, { in: 0.15, cache: 0.075, out: 0.6, currency: "USD" }],
+    [/gpt-4o|gpt-4\.1|gpt-5/i, { in: 2.5, cache: 1.25, out: 10, currency: "USD" }],
+    [/\bo1\b|\bo3\b|\bo4\b/i, { in: 10, cache: 2.5, out: 40, currency: "USD" }],
+    [/grok-3-mini/i, { in: 0.3, cache: 0.08, out: 0.5, currency: "USD" }],
+    [/grok/i, { in: 3, cache: 0.75, out: 15, currency: "USD" }],
+    [/kimi|moonshot/i, { in: 4, cache: 1, out: 16, currency: "CNY" }],
+    [/qwen/i, { in: 2, cache: 0.5, out: 6, currency: "CNY" }],
+    [/glm/i, { in: 1, cache: 0.25, out: 4, currency: "CNY" }]
+  ];
+  var records = [];
+  var loaded = false;
+  var listeners2 = /* @__PURE__ */ new Set();
+  function emit() {
+    for (const fn of listeners2) {
+      try {
+        fn();
+      } catch {
+      }
+    }
+  }
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      try {
+        const idb = host.indexedDB || window.indexedDB;
+        if (!idb) return reject(new Error("IndexedDB unavailable"));
+        const req = idb.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+            req.result.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+  async function loadRecords() {
+    if (loaded) return records;
+    loaded = true;
+    try {
+      const db = await openDB();
+      const saved = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(KEY_RECORDS);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (Array.isArray(saved)) records = saved.slice(-MAX_RECORDS);
+    } catch {
+    }
+    emit();
+    return records;
+  }
+  async function saveRecords() {
+    try {
+      const db = await openDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(records.slice(-MAX_RECORDS), KEY_RECORDS);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+    }
+  }
+  function estimatePrice(model, profile) {
+    const mb = profile?.manualBalance;
+    if (mb && (mb.inputPrice != null || mb.outputPrice != null)) {
+      const inp = mb.inputPrice ?? 2;
+      const out = mb.outputPrice ?? inp * 3;
+      return { in: inp, cache: inp * 0.25, out, currency: mb.currency || "CNY" };
+    }
+    const m = String(model || "");
+    for (const [re, price] of REF_PRICING) {
+      if (re.test(m)) return price;
+    }
+    return { in: 2, cache: 0.5, out: 8, currency: mb?.currency || "CNY" };
+  }
+  function calcCost(inputTokens, cachedTokens, outputTokens, price) {
+    const uncached = Math.max(0, inputTokens - cachedTokens);
+    return (uncached * price.in + cachedTokens * price.cache + outputTokens * price.out) / 1e6;
+  }
+  function extractUsageFromObject(obj) {
+    if (!obj || typeof obj !== "object") return null;
+    const u = obj.usage || obj.message?.usage || obj.usageMetadata;
+    if (!u || typeof u !== "object") return null;
+    const input = Number(u.prompt_tokens ?? u.input_tokens ?? u.promptTokenCount ?? 0);
+    const output = Number(u.completion_tokens ?? u.output_tokens ?? u.candidatesTokenCount ?? 0);
+    const cached = Number(
+      u.prompt_cache_hit_tokens ?? u.prompt_tokens_details?.cached_tokens ?? u.cache_read_input_tokens ?? u.cachedContentTokenCount ?? 0
+    );
+    if (!(input > 0 || output > 0)) return null;
+    return {
+      input: Math.max(0, Math.round(input)),
+      cached: Math.max(0, Math.min(Math.round(cached), Math.round(input))),
+      output: Math.max(0, Math.round(output)),
+      model: String(obj.model || obj.message?.model || "").trim()
+    };
+  }
+  function parseUsageFromText(text) {
+    if (!text) return null;
+    const trimmed = text.trim();
+    if (trimmed.startsWith("{")) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        const hit = extractUsageFromObject(parsed);
+        if (hit) return hit;
+      } catch {
+      }
+    }
+    const lines = text.split(/\r?\n/);
+    let foundModel = "";
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const line = lines[i].trim();
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      try {
+        const obj = JSON.parse(payload);
+        if (!foundModel && obj.model) foundModel = String(obj.model);
+        const hit = extractUsageFromObject(obj);
+        if (hit) {
+          if (!hit.model && foundModel) hit.model = foundModel;
+          return hit;
+        }
+      } catch {
+      }
+    }
+    return null;
+  }
+  function recordUsage({ input, cached, output, model, durationMs }) {
+    const activeProfile = store.profiles.find((p) => isActiveInST(p)) || null;
+    const info = st.currentChannelInfo(activeProfile?.name || "");
+    const finalModel = model || info.model || "unknown";
+    const price = estimatePrice(finalModel, activeProfile);
+    const cost = calcCost(input, cached, output, price);
+    const tokPerSec = durationMs > 120 && output > 0 ? +(output / (durationMs / 1e3)).toFixed(1) : 0;
+    const entry = {
+      at: Date.now(),
+      profileId: activeProfile?.id || "",
+      channel: info.channel || "未连接",
+      model: finalModel,
+      input,
+      cached,
+      output,
+      durationMs: Math.round(durationMs),
+      tokPerSec,
+      cost: +cost.toFixed(6),
+      currency: price.currency
+    };
+    records.push(entry);
+    if (records.length > MAX_RECORDS) records = records.slice(-MAX_RECORDS);
+    saveRecords();
+    if (activeProfile?.manualBalance && Number.isFinite(activeProfile.manualBalance.amount)) {
+      const walletCur = activeProfile.manualBalance.currency || "CNY";
+      let delta = cost;
+      if (price.currency === "USD" && walletCur === "CNY") delta = cost * USD_TO_CNY;
+      else if (price.currency === "CNY" && walletCur === "USD") delta = cost / USD_TO_CNY;
+      activeProfile.manualBalance.amount = Math.max(0, +(activeProfile.manualBalance.amount - delta).toFixed(4));
+      activeProfile.manualBalance.updatedAt = Date.now();
+      store.save();
+    }
+    emit();
+  }
+  function isGenerationRequest(input, init2) {
+    const method = String(init2?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+    if (method !== "POST") return false;
+    const url = typeof input === "string" ? input : input?.url || "";
+    return /\/api\/backends\/chat-completions\/generate|\/chat\/completions(?:\?|$)/i.test(url);
+  }
+  function initUsage() {
+    loadRecords();
+    const origFetch = host.fetch;
+    if (typeof origFetch !== "function") return;
+    const wrappedFetch = function(input, init2) {
+      if (!isGenerationRequest(input, init2)) {
+        return origFetch.apply(this, arguments);
+      }
+      const startedAt = Date.now();
+      const promise = origFetch.apply(this, arguments);
+      promise.then((res) => {
+        if (!res || !res.ok || typeof res.clone !== "function") return;
+        const cloned = res.clone();
+        cloned.text().then((text) => {
+          const parsed = parseUsageFromText(text);
+          if (parsed) {
+            recordUsage({ ...parsed, durationMs: Date.now() - startedAt });
+          }
+        }).catch(() => {
+        });
+      }).catch(() => {
+      });
+      return promise;
+    };
+    host.fetch = wrappedFetch;
+    onCleanup(() => {
+      if (host.fetch === wrappedFetch) host.fetch = origFetch;
+    });
+  }
+  function onUsageChange(fn) {
+    listeners2.add(fn);
+    return () => listeners2.delete(fn);
+  }
+  function clearUsageRecords() {
+    records = [];
+    saveRecords();
+    emit();
+  }
+  function formatTokens(n) {
+    const v = Number(n) || 0;
+    if (v >= 1e6) return `${(v / 1e6).toFixed(2)}M`;
+    if (v >= 1e3) return `${(v / 1e3).toFixed(1)}K`;
+    return String(Math.round(v));
+  }
+  function formatCost(amount, currency = "CNY") {
+    const v = Number(amount) || 0;
+    const sym = currency === "USD" ? "$" : "¥";
+    if (v === 0) return `${sym}0.00`;
+    if (v < 0.01) return `${sym}${v.toFixed(4)}`;
+    return `${sym}${v.toFixed(2)}`;
+  }
+  function summarizeUsage(range = "today") {
+    const now = /* @__PURE__ */ new Date();
+    let since = 0;
+    if (range === "today") {
+      since = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    } else if (range === "7d") {
+      since = Date.now() - 7 * 864e5;
+    } else if (range === "month") {
+      since = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    }
+    const filtered = since ? records.filter((r) => r.at >= since) : records;
+    let inputTokens = 0;
+    let cachedTokens = 0;
+    let outputTokens = 0;
+    let speedSum = 0;
+    let speedCount = 0;
+    let costCny = 0;
+    let costUsd = 0;
+    const byChannelMap = /* @__PURE__ */ new Map();
+    for (const r of filtered) {
+      inputTokens += r.input || 0;
+      cachedTokens += r.cached || 0;
+      outputTokens += r.output || 0;
+      if (r.tokPerSec > 0) {
+        speedSum += r.tokPerSec;
+        speedCount++;
+      }
+      if (r.currency === "USD") costUsd += r.cost || 0;
+      else costCny += r.cost || 0;
+      const key = r.profileId || r.channel || "未命名";
+      const cur = byChannelMap.get(key) || {
+        key,
+        profileId: r.profileId || "",
+        channel: r.channel || "未命名",
+        count: 0,
+        tokens: 0,
+        costCny: 0,
+        costUsd: 0
+      };
+      cur.count++;
+      cur.tokens += (r.input || 0) + (r.output || 0);
+      if (r.currency === "USD") cur.costUsd += r.cost || 0;
+      else cur.costCny += r.cost || 0;
+      byChannelMap.set(key, cur);
+    }
+    const totalTokens = inputTokens + outputTokens;
+    const cacheRate = inputTokens > 0 ? Math.round(cachedTokens / inputTokens * 100) : 0;
+    const avgTokPerSec = speedCount > 0 ? +(speedSum / speedCount).toFixed(1) : 0;
+    const byChannel = [...byChannelMap.values()].sort((a, b) => b.costCny + b.costUsd * USD_TO_CNY - (a.costCny + a.costUsd * USD_TO_CNY));
+    return {
+      count: filtered.length,
+      inputTokens,
+      cachedTokens,
+      outputTokens,
+      totalTokens,
+      cacheRate,
+      avgTokPerSec,
+      costCny,
+      costUsd,
+      byChannel,
+      recent: [...filtered].reverse().slice(0, 30)
+    };
   }
 
   // src/sheet.js
@@ -6630,14 +7394,14 @@ ${urlIdentity(c.url)}`;
   var rescued = false;
   var openPanel = () => {
   };
-  var listeners2 = /* @__PURE__ */ new Set();
+  var listeners3 = /* @__PURE__ */ new Set();
   function fieldBinding(el) {
     const fp = fingerprint(el);
     return fp ? store.binding(fp) : null;
   }
-  function emit() {
+  function emit2() {
     const t = currentTarget();
-    for (const fn of listeners2) fn(t);
+    for (const fn of listeners3) fn(t);
   }
   function currentTarget() {
     if (!target?.el.isConnected || !defaultVisible(target.el)) return null;
@@ -6798,7 +7562,7 @@ ${urlIdentity(c.url)}`;
       try {
         const what = await syncToST(profile);
         toastr.success(`酒馆现在使用${esc(what)}`, TITLE, { timeOut: 1800 });
-        emit();
+        emit2();
         return true;
       } catch (err) {
         toastr.error(esc(err.message || String(err)), TITLE);
@@ -6814,7 +7578,7 @@ ${urlIdentity(c.url)}`;
         const what = await syncToST(profile, slot, { remember: false });
         const cur = store.get(profile.id) || profile;
         toastr.success(`酒馆的「${esc(what)}」现在使用「${esc(cur.name)}」`, TITLE, { timeOut: 1800 });
-        emit();
+        emit2();
         return true;
       } catch (err) {
         toastr.error(esc(err.message || String(err)), TITLE);
@@ -6869,7 +7633,7 @@ ${urlIdentity(c.url)}`;
       const what = fillModel ? `${parts}、模型` : parts;
       toastr.success(`已填入「${esc(p.name)}」的${what}`, TITLE, { timeOut: 1800 });
     }
-    emit();
+    emit2();
     return true;
   }
   function captureFrom(el = target?.el) {
@@ -6893,7 +7657,7 @@ ${urlIdentity(c.url)}`;
     store.bindMany(bindings);
     linkSoon(p.id);
     toastr.success(`已保存为「${esc(p.name)}」${bindings.length ? "并绑定输入框" : ""}`, TITLE);
-    emit();
+    emit2();
     return p;
   }
   function floatingWindowOf(el, { any = false } = {}) {
@@ -7338,7 +8102,7 @@ ${urlIdentity(c.url)}`;
       closePop(false);
       if (phoneFrame(el)) {
         target = null;
-        emit();
+        emit2();
       }
       return;
     }
@@ -7347,7 +8111,7 @@ ${urlIdentity(c.url)}`;
     target = { el, kind, anchor: urlField || el };
     rememberField(el);
     showPill();
-    emit();
+    emit2();
     if (/已保存/.test(phoneFields(el)?.key?.placeholder || "")) return;
     try {
       autoBind(el, kind);
@@ -7455,7 +8219,7 @@ ${urlIdentity(c.url)}`;
       closePop(false);
       hidePill();
       target = null;
-      emit();
+      emit2();
     };
     watchPhone({
       focusin: onFocusIn,
@@ -7482,8 +8246,8 @@ ${urlIdentity(c.url)}`;
   var BRANCH = "main";
   var BUNDLE_PATH = "dist/stapi.bundle.js";
   var VERSION_PATH = "dist/version.json";
-  var IDB_NAME = "stapi_db";
-  var IDB_STORE = "kv";
+  var IDB_NAME2 = "stapi_db";
+  var IDB_STORE2 = "kv";
   var KEY_CODE = "loader_bundle_code";
   var KEY_HASH = "loader_bundle_hash";
   var LS_HASH_KEY = "stapi_loader_hash";
@@ -7504,24 +8268,24 @@ ${urlIdentity(c.url)}`;
     error: ""
   };
   var reloadInFlight = false;
-  var listeners3 = /* @__PURE__ */ new Set();
-  function emit2() {
-    for (const fn of listeners3) {
+  var listeners4 = /* @__PURE__ */ new Set();
+  function emit3() {
+    for (const fn of listeners4) {
       try {
         fn();
       } catch {
       }
     }
   }
-  function openDB() {
+  function openDB2() {
     return new Promise((resolve, reject) => {
       try {
         const idb = host.indexedDB || window.indexedDB;
         if (!idb) return reject(new Error("IndexedDB unavailable"));
-        const req = idb.open(IDB_NAME, 1);
+        const req = idb.open(IDB_NAME2, 1);
         req.onupgradeneeded = () => {
-          if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-            req.result.createObjectStore(IDB_STORE);
+          if (!req.result.objectStoreNames.contains(IDB_STORE2)) {
+            req.result.createObjectStore(IDB_STORE2);
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -7533,10 +8297,10 @@ ${urlIdentity(c.url)}`;
   }
   async function idbSet(key, val) {
     try {
-      const db = await openDB();
+      const db = await openDB2();
       await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put(val, key);
+        const tx = db.transaction(IDB_STORE2, "readwrite");
+        tx.objectStore(IDB_STORE2).put(val, key);
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
@@ -7624,8 +8388,8 @@ ${urlIdentity(c.url)}`;
     return { ...state };
   }
   function onUpdateState(fn) {
-    listeners3.add(fn);
-    return () => listeners3.delete(fn);
+    listeners4.add(fn);
+    return () => listeners4.delete(fn);
   }
   function updateBadges() {
     const item = host.document.getElementById("avm_menu_entry");
@@ -7640,7 +8404,7 @@ ${urlIdentity(c.url)}`;
   async function checkForUpdates({ silent = false } = {}) {
     if (state.busy) return updateState();
     state = { ...state, busy: true, error: "" };
-    emit2();
+    emit3();
     try {
       const sha = await resolveSha();
       const verRaw = await fetchRemote(VERSION_PATH, sha);
@@ -7660,7 +8424,7 @@ ${urlIdentity(c.url)}`;
         error: ""
       };
       updateBadges();
-      emit2();
+      emit3();
       return updateState();
     } catch (err) {
       state = {
@@ -7670,7 +8434,7 @@ ${urlIdentity(c.url)}`;
         deferred: silent,
         error: silent ? "" : err?.message || String(err)
       };
-      emit2();
+      emit3();
       return updateState();
     }
   }
@@ -7678,7 +8442,7 @@ ${urlIdentity(c.url)}`;
     if (reloadInFlight) return false;
     reloadInFlight = true;
     state = { ...state, busy: true, error: "" };
-    emit2();
+    emit3();
     try {
       const sha = await resolveSha();
       const verRaw = await fetchRemote(VERSION_PATH, sha);
@@ -7687,7 +8451,7 @@ ${urlIdentity(c.url)}`;
       const localHash = String(state.buildHash || "").toLowerCase();
       if (silentIfSame && remoteHash && localHash && remoteHash === localHash) {
         state = { ...state, busy: false, checked: true, updatable: false, remoteHash };
-        emit2();
+        emit3();
         return false;
       }
       const code = await fetchRemote(BUNDLE_PATH, sha);
@@ -7721,7 +8485,7 @@ ${urlIdentity(c.url)}`;
     } catch (err) {
       const msg = err?.message || String(err);
       state = { ...state, busy: false, error: msg };
-      emit2();
+      emit3();
       host.toastr?.error?.(`热更新失败：${msg}`, "STAPI");
       return false;
     } finally {
@@ -7758,6 +8522,8 @@ ${urlIdentity(c.url)}`;
   var ctx7 = null;
   var root = null;
   var view = "list";
+  var usageRange = "today";
+  var expandedCards = /* @__PURE__ */ new Set();
   var editId = null;
   var query = "";
   var PAGE_SIZE2 = 40;
@@ -7873,11 +8639,104 @@ ${urlIdentity(c.url)}`;
   function balanceBadge(p) {
     if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
     const b = p.balance;
-    if (!b) return "";
-    if (b.ok && b.text) {
-      return `<span class="avm-badge is-balance" title="${esc(b.detail || "剩余余额")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</span>`;
+    if (b?.ok && b.text) {
+      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || "剩余余额（点击管理钱包/手工余额）")}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
     }
-    return `<span class="avm-badge is-muted" title="${esc(b.reason || "该渠道不支持自动查额")}"><i class="fa-solid fa-wallet"></i>不支持查额</span>`;
+    const mb = p.manualBalance;
+    if (mb && Number.isFinite(mb.amount)) {
+      const sym = mb.currency === "USD" ? "$" : "¥";
+      return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>~${sym}${mb.amount.toFixed(2)}</button>`;
+    }
+    if (b && !b.ok) {
+      return `<button type="button" class="avm-badge is-muted is-clickable" data-act="wallet-edit" title="${esc(b.reason || "不支持自动查额，点击设置手工余额")}"><i class="fa-solid fa-wallet"></i>设余额</button>`;
+    }
+    return "";
+  }
+  function openWalletDialog(p) {
+    return new Promise((resolve) => {
+      const mb = p.manualBalance || {};
+      const cur = mb.currency === "USD" ? "USD" : "CNY";
+      const overlay = document.createElement("div");
+      overlay.className = "avm-root avm-dialog-overlay";
+      const stopProp = (e) => e.stopPropagation();
+      for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) overlay.addEventListener(ev, stopProp);
+      overlay.innerHTML = `
+            <div class="avm-dialog-box avm-wallet-box" role="dialog" aria-modal="true">
+                <div class="avm-dialog-title">渠道钱包 · ${esc(p.name)}</div>
+                <div class="avm-dialog-text">支持自动查额的渠道可直接刷新；官方 API 或受限中转可填手工余额，聊天时自动估算扣减。</div>
+                <div class="avm-wallet-form">
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="flex:1">手工余额
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ""}" placeholder="例如 50.00">
+                        </label>
+                        <label class="avm-label" style="width:92px">币种
+                            <div class="avm-wallet-cur">
+                                <button type="button" class="avm-cur-btn${cur === "CNY" ? " is-on" : ""}" data-cur="CNY">¥ CNY</button>
+                                <button type="button" class="avm-cur-btn${cur === "USD" ? " is-on" : ""}" data-cur="USD">$ USD</button>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="flex:1">输入单价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ""}" placeholder="留空自动估算">
+                        </label>
+                        <label class="avm-label" style="flex:1">输出单价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ""}" placeholder="留空自动估算">
+                        </label>
+                    </div>
+                    <label class="avm-label">New-Api-User ID（可选，部分 New-API 查额需要）
+                        <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || "")}" placeholder="例如 1024">
+                    </label>
+                </div>
+                <div class="avm-dialog-actions">
+                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除手工</button>' : ""}
+                    <button type="button" class="avm-btn" data-dlg="cancel">取消</button>
+                    <button type="button" class="avm-btn is-primary" data-dlg="ok">保存</button>
+                </div>
+            </div>`;
+      let selectedCur = cur;
+      const finish = (val) => {
+        document.removeEventListener("keydown", onKey, true);
+        overlay.remove();
+        resolve(val);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(null);
+        }
+      };
+      overlay.addEventListener("click", (e) => {
+        const curBtn = e.target.closest("[data-cur]");
+        if (curBtn) {
+          selectedCur = curBtn.dataset.cur;
+          overlay.querySelectorAll("[data-cur]").forEach((b) => b.classList.toggle("is-on", b === curBtn));
+          return;
+        }
+        if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) return finish(null);
+        if (e.target.closest('[data-dlg="clear"]')) return finish({ clear: true });
+        if (e.target.closest('[data-dlg="ok"]')) {
+          const rawAmt = overlay.querySelector('[data-w="amount"]').value.trim();
+          const rawIn = overlay.querySelector('[data-w="inPrice"]').value.trim();
+          const rawOut = overlay.querySelector('[data-w="outPrice"]').value.trim();
+          const newApiUser = overlay.querySelector('[data-w="newApiUser"]').value.trim();
+          const amt = rawAmt === "" ? null : parseFloat(rawAmt);
+          const inP = rawIn === "" ? null : parseFloat(rawIn);
+          const outP = rawOut === "" ? null : parseFloat(rawOut);
+          return finish({
+            amount: Number.isFinite(amt) ? amt : null,
+            currency: selectedCur,
+            inputPrice: Number.isFinite(inP) ? inP : null,
+            outputPrice: Number.isFinite(outP) ? outP : null,
+            newApiUser
+          });
+        }
+      });
+      document.addEventListener("keydown", onKey, true);
+      (root?.closest("dialog[open]") || document.body).append(overlay);
+      overlay.querySelector('[data-w="amount"]')?.focus({ preventScroll: true });
+    });
   }
   function activeTitle(p) {
     if (p.proxyRef && !p.proxyMissing && !(p.stRef && !p.stMissing)) return `酒馆当前选中的代理预设是「${p.proxyRef.name}」`;
@@ -7922,6 +8781,25 @@ ${urlIdentity(c.url)}`;
     const synced = p.stRef && !out;
     const keyText = maskKey(p.key) || (p.keyHint ? `${p.keyHint}` : "");
     const active = isActiveInST(p);
+    const compactMode = store.options.cardMode === "compact";
+    const isExpanded = expandedCards.has(p.id);
+    if (compactMode && !isExpanded && !selecting) {
+      const bal = balanceBadge(p);
+      return `<article class="avm-card avm-card-compact${active ? " is-active" : ""}" data-id="${esc(p.id)}">
+            <div class="avm-compact-row">
+                <button type="button" class="avm-compact-main" data-act="toggle-expand" title="点击展开详情">
+                    <span class="avm-compact-dot${active ? " is-on" : ""}" aria-hidden="true"></span>
+                    <span class="avm-compact-name">${esc(p.name)}</span>
+                </button>
+                ${bal}
+                <div class="avm-compact-actions">
+                    <button type="button" class="avm-icon-btn" data-act="sync" ${(p.key || p.stRef && !p.stMissing || p.proxyRef && !p.proxyMissing) && !active ? "" : "disabled"} title="${active ? "当前使用中" : "用于酒馆"}" aria-label="用于酒馆"><i class="fa-solid fa-${active ? "bolt" : "plug"}"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="edit" title="编辑" aria-label="编辑 ${esc(p.name)}"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="toggle-expand" title="展开详情" aria-label="展开 ${esc(p.name)}"><i class="fa-solid fa-chevron-down"></i></button>
+                </div>
+            </div>
+        </article>`;
+    }
     const badges = [
       balanceBadge(p),
       healthBadge(p),
@@ -7945,7 +8823,7 @@ ${urlIdentity(c.url)}`;
                 <div class="avm-card-host">${esc(hostOf(p.url) || "未填地址")}${p.model ? ` · ${esc(p.model)}` : ""}</div>
                 ${reviewCopies ? `<small>记录 ID · ${esc(p.stRef?.id || p.id)}</small>` : ""}
             </div>
-            ${selecting ? "" : `${!reviewCopies && normalizeSort(store.options.sort) === "custom" ? `<span class="avm-move">
+            ${selecting ? "" : `${compactMode ? '<button type="button" class="avm-icon-btn" data-act="toggle-expand" title="收起" aria-label="收起"><i class="fa-solid fa-chevron-up"></i></button>' : ""}${!reviewCopies && normalizeSort(store.options.sort) === "custom" ? `<span class="avm-move">
                 <button type="button" class="avm-icon-btn" data-act="move-up" title="上移" aria-label="上移 ${esc(p.name)}"><i class="fa-solid fa-chevron-up"></i></button>
                 <button type="button" class="avm-icon-btn" data-act="move-down" title="下移" aria-label="下移 ${esc(p.name)}"><i class="fa-solid fa-chevron-down"></i></button>
             </span>` : ""}
@@ -8052,6 +8930,9 @@ ${urlIdentity(c.url)}`;
         ${store.profiles.length ? `<div class="avm-listbar">
             <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
             <div class="avm-listbar-tools">
+                <button type="button" class="avm-chip-control${store.options.cardMode === "compact" ? " is-active-pill" : ""}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === "compact"}" title="${store.options.cardMode === "compact" ? "切换到默认完整显示" : "切换到极简显示（仅显示渠道名）"}">
+                    <i class="fa-solid fa-${store.options.cardMode === "compact" ? "bars-staggered" : "bars"}" aria-hidden="true"></i><span>${store.options.cardMode === "compact" ? "极简" : "完整"}</span>
+                </button>
                 ${customSelectHtml({
       id: "sort",
       role: "sort",
@@ -8307,6 +9188,116 @@ ${urlIdentity(c.url)}`;
       modelEl.title = `当前模型：${info.model}`;
     }
   }
+  function usageView() {
+    const s = summarizeUsage(usageRange);
+    const ranges = [
+      ["today", "今日"],
+      ["7d", "近 7 天"],
+      ["month", "本月"],
+      ["all", "全部"]
+    ];
+    const costText = s.costCny > 0 && s.costUsd > 0 ? `${formatCost(s.costCny, "CNY")} + ${formatCost(s.costUsd, "USD")}` : s.costUsd > 0 ? formatCost(s.costUsd, "USD") : formatCost(s.costCny, "CNY");
+    const uncached = Math.max(0, s.inputTokens - s.cachedTokens);
+    const sumTok = Math.max(1, uncached + s.cachedTokens + s.outputTokens);
+    const pIn = Math.round(uncached / sumTok * 100);
+    const pCache = Math.round(s.cachedTokens / sumTok * 100);
+    const pOut = Math.max(0, 100 - pIn - pCache);
+    const ledgerRows = s.byChannel.map((ch) => {
+      const prof = ch.profileId ? store.get(ch.profileId) : null;
+      const spent = ch.costCny > 0 && ch.costUsd > 0 ? `${formatCost(ch.costCny, "CNY")} + ${formatCost(ch.costUsd, "USD")}` : ch.costUsd > 0 ? formatCost(ch.costUsd, "USD") : formatCost(ch.costCny, "CNY");
+      let balStr = "";
+      let turnsStr = "";
+      if (prof?.balance?.ok && prof.balance.text) {
+        balStr = prof.balance.text;
+      } else if (prof?.manualBalance && Number.isFinite(prof.manualBalance.amount)) {
+        const sym = prof.manualBalance.currency === "USD" ? "$" : "¥";
+        balStr = `~${sym}${prof.manualBalance.amount.toFixed(2)}`;
+        const avgCost = ch.count > 0 ? (prof.manualBalance.currency === "USD" ? ch.costUsd + ch.costCny / 7.2 : ch.costCny + ch.costUsd * 7.2) / ch.count : 0;
+        if (avgCost > 1e-4 && prof.manualBalance.amount > 0) {
+          const turns = Math.floor(prof.manualBalance.amount / avgCost);
+          turnsStr = `约可聊 ${turns > 9999 ? "9999+" : turns} 轮`;
+        }
+      }
+      return `<div class="avm-ledger-row">
+            <div class="avm-ledger-main">
+                <div class="avm-ledger-name">${esc(ch.channel)}</div>
+                <div class="avm-ledger-sub">${ch.count} 次 · ${formatTokens(ch.tokens)} tok${turnsStr ? ` · ${turnsStr}` : ""}</div>
+            </div>
+            <div class="avm-ledger-nums">
+                <div class="avm-ledger-spent">-${esc(spent)}</div>
+                ${balStr ? `<div class="avm-ledger-bal">余 ${esc(balStr)}</div>` : ""}
+            </div>
+        </div>`;
+    }).join("");
+    const recentRows = s.recent.map((r) => {
+      const cRate = r.input > 0 ? Math.round(r.cached / r.input * 100) : 0;
+      const sec = r.durationMs > 0 ? `${(r.durationMs / 1e3).toFixed(1)}s` : "";
+      const when = relTime(r.at).replace("用过", "");
+      return `<div class="avm-feed-row">
+            <div class="avm-feed-top">
+                <span class="avm-feed-model" title="${esc(r.model)}">${esc(r.model)}</span>
+                <span class="avm-feed-cost">${esc(formatCost(r.cost, r.currency))}</span>
+            </div>
+            <div class="avm-feed-sub">
+                <span>↑${formatTokens(r.input)}</span>
+                ${cRate > 0 ? `<span class="is-cache">⚡${cRate}%</span>` : ""}
+                <span>↓${formatTokens(r.output)}</span>
+                ${sec ? `<span>${sec}</span>` : ""}
+                ${r.tokPerSec ? `<span>${r.tokPerSec} t/s</span>` : ""}
+                <span class="avm-feed-time">${esc(when)}</span>
+            </div>
+        </div>`;
+    }).join("");
+    return `
+        <div class="avm-usage-bar">
+            <div class="avm-range-seg">
+                ${ranges.map(([k, lbl]) => `<button type="button" class="avm-range-btn${usageRange === k ? " is-on" : ""}" data-act="usage-range" data-range="${k}">${lbl}</button>`).join("")}
+            </div>
+            ${s.count ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ""}
+        </div>
+        <div class="avm-kpi-grid">
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">预估消费</span>
+                <strong class="avm-kpi-val">${esc(costText)}</strong>
+                <span class="avm-kpi-sub">${s.count} 次调用</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">总 Token</span>
+                <strong class="avm-kpi-val">${formatTokens(s.totalTokens)}</strong>
+                <span class="avm-kpi-sub">↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">缓存命中</span>
+                <strong class="avm-kpi-val">${s.cacheRate}%</strong>
+                <span class="avm-kpi-sub">命中 ${formatTokens(s.cachedTokens)}</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">平均速率</span>
+                <strong class="avm-kpi-val">${s.avgTokPerSec ? `${s.avgTokPerSec}` : "—"}</strong>
+                <span class="avm-kpi-sub">tokens / s</span>
+            </div>
+        </div>
+        ${s.totalTokens > 0 ? `<div class="avm-tok-bar-card">
+            <div class="avm-tok-bar" aria-hidden="true">
+                <span class="is-in" style="width:${pIn}%"></span>
+                <span class="is-cache" style="width:${pCache}%"></span>
+                <span class="is-out" style="width:${pOut}%"></span>
+            </div>
+            <div class="avm-tok-legend">
+                <span><i class="is-in"></i>输入 ${pIn}%</span>
+                <span><i class="is-cache"></i>缓存 ${pCache}%</span>
+                <span><i class="is-out"></i>输出 ${pOut}%</span>
+            </div>
+        </div>` : ""}
+        ${s.count ? `
+            ${ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ""}
+            <div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>
+        ` : `<div class="avm-empty">
+            <i class="fa-solid fa-chart-simple"></i>
+            <p>暂无调用记录</p>
+            <p class="avm-hint">正常聊天发消息后会自动记录 Token、缓存命中率、速率与估算费用；点击配置卡片上的钱包可设置手工余额自动扣减。</p>
+        </div>`}`;
+  }
   function render2({ force = false } = {}) {
     updateHeaderStatus();
     if (!root?.classList.contains("is-open")) return;
@@ -8320,7 +9311,13 @@ ${urlIdentity(c.url)}`;
     const focused = document.activeElement;
     const keepQuery = focused?.dataset?.role === "query";
     const caret = keepQuery ? focused.selectionStart : 0;
-    body.innerHTML = { list: listView, edit: editView, import: importView, settings: settingsView }[view]();
+    const tabBar = root.querySelector(".avm-main-tabs");
+    if (tabBar) {
+      const showTabs = view === "list" || view === "usage";
+      tabBar.hidden = !showTabs;
+      tabBar.querySelectorAll("[data-main-tab]").forEach((b) => b.classList.toggle("is-on", b.dataset.mainTab === view));
+    }
+    body.innerHTML = { list: listView, usage: usageView, edit: editView, import: importView, settings: settingsView }[view]();
     root.querySelectorAll("[data-view-btn]").forEach((b) => b.classList.toggle("is-on", b.dataset.viewBtn === view));
     if (keepQuery) {
       const q = body.querySelector('[data-role="query"]');
@@ -8875,6 +9872,10 @@ ${urlIdentity(c.url)}`;
         return render2();
       }
     }
+    const mainTab = e.target.closest("[data-main-tab]");
+    if (mainTab) {
+      return go(mainTab.dataset.mainTab);
+    }
     const el = e.target.closest("[data-act], [data-view-btn]");
     if (!el || el.disabled) return;
     if (el.dataset.viewBtn) {
@@ -9013,6 +10014,52 @@ ${urlIdentity(c.url)}`;
         return p && !testing.has(p.id) && runCardTest(p);
       case "balance":
         return p && !checkingBalance.has(p.id) && runBalanceCheck(p);
+      case "wallet-edit": {
+        if (!p) return;
+        const res = await openWalletDialog(p);
+        if (!res) return;
+        const cur = store.get(p.id);
+        if (!cur) return;
+        if (res.clear) {
+          cur.manualBalance = null;
+          store.save();
+          toastr.info(`已清除「${esc(cur.name)}」的手工余额`, TITLE2, { timeOut: 1600 });
+          return render2();
+        }
+        cur.manualBalance = res.amount != null || res.newApiUser ? {
+          amount: res.amount ?? (cur.manualBalance?.amount ?? 0),
+          currency: res.currency || "CNY",
+          inputPrice: res.inputPrice,
+          outputPrice: res.outputPrice,
+          newApiUser: res.newApiUser || "",
+          updatedAt: Date.now()
+        } : null;
+        store.save();
+        toastr.success(`已保存「${esc(cur.name)}」钱包配置`, TITLE2, { timeOut: 1800 });
+        return render2();
+      }
+      case "toggle-card-mode": {
+        const next2 = store.options.cardMode === "compact" ? "full" : "compact";
+        expandedCards.clear();
+        store.setOption("cardMode", next2);
+        return render2();
+      }
+      case "toggle-expand": {
+        if (!id) return;
+        if (expandedCards.has(id)) expandedCards.delete(id);
+        else expandedCards.add(id);
+        return render2();
+      }
+      case "usage-range": {
+        usageRange = el.dataset.range || "today";
+        return render2();
+      }
+      case "usage-clear": {
+        if (!await confirmDialog("清空用量统计记录？", "将清空本地保存的调用历史与统计数据，不会影响已保存的 API 配置和手工余额。")) return;
+        clearUsageRecords();
+        toastr.success("已清空用量记录", TITLE2, { timeOut: 1600 });
+        return render2();
+      }
       case "unbind": {
         for (const fp of rowFps(el)) store.unbind(fp);
         return refreshBindings();
@@ -9459,6 +10506,10 @@ ${urlIdentity(c.url)}`;
                 <span class="avm-header-model" data-role="head-model">未选择模型</span>
             </div>
         </header>
+        <div class="avm-main-tabs" role="tablist">
+            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab"><i class="fa-solid fa-layer-group"></i>配置</button>
+            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab"><i class="fa-solid fa-chart-simple"></i>用量</button>
+        </div>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;
     document.body.append(root);
@@ -9524,7 +10575,11 @@ ${urlIdentity(c.url)}`;
       updateBadges();
       if (view === "settings") render2();
     });
+    const offUsage = onUsageChange(() => {
+      if (view === "usage" || view === "list") render2();
+    });
     onCleanup(() => {
+      offUsage?.();
       clearTimeout(layerCheck);
       clearTimeout(armTimer);
       closeModelMenu();
@@ -9716,6 +10771,7 @@ ${urlIdentity(c.url)}`;
     registerSlashCommand(ctx9);
     initUpdates(ctx9);
     initAutoConnect(ctx9);
+    initUsage();
     document.getElementById("extensionsMenuButton")?.addEventListener("click", () => {
       setTimeout(() => {
         if (!document.getElementById("avm_menu_entry")) addMenuEntry();

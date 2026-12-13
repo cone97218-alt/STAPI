@@ -11,6 +11,7 @@ import { initFill } from './fill.js';
 import { initUpdates, updateBadges } from './update.js';
 import { initPresetProtection } from './preset.js';
 import { initAutoConnect } from './autoconnect.js';
+import { initUsage } from './usage.js';
 
 function addMenuEntry() {
     const menu = document.getElementById('extensionsMenu');
@@ -96,6 +97,7 @@ async function init() {
     registerSlashCommand(ctx);
     initUpdates(ctx);
     initAutoConnect(ctx);
+    initUsage();
 
     // The wand menu is rebuilt by ST at times; put our entry / badge back if needed.
     document.getElementById('extensionsMenuButton')?.addEventListener('click', () => {

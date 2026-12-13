@@ -34,6 +34,8 @@ export function defaultSettings() {
             // List order in the panel and the fill picker (see SORTS), and the ids in the user's own order.
             sort: 'recent',
             order: [],
+            // Card display mode: 'full' (default) | 'compact' (minimal channel name only)
+            cardMode: 'full',
         },
     };
 }
@@ -134,6 +136,14 @@ export function createProfile(p = {}) {
             detail: str(p.balance.detail).slice(0, 160),
             reason: str(p.balance.reason).slice(0, 120),
             at: num(p.balance.at, 0),
+        } : null,
+        manualBalance: p.manualBalance && typeof p.manualBalance === 'object' && Number.isFinite(Number(p.manualBalance.amount)) ? {
+            amount: Number(p.manualBalance.amount),
+            currency: p.manualBalance.currency === 'USD' ? 'USD' : 'CNY',
+            inputPrice: Number.isFinite(Number(p.manualBalance.inputPrice)) ? Number(p.manualBalance.inputPrice) : null,
+            outputPrice: Number.isFinite(Number(p.manualBalance.outputPrice)) ? Number(p.manualBalance.outputPrice) : null,
+            newApiUser: str(p.manualBalance.newApiUser).slice(0, 40),
+            updatedAt: num(p.manualBalance.updatedAt, now),
         } : null,
         createdAt: num(p.createdAt, now),
         updatedAt: num(p.updatedAt, now),

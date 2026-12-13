@@ -7,6 +7,7 @@ import { presetProtection } from './preset.js';
 import { collectCandidates, importItems, syncToST, resolveKey, pushProfile, reconcile, isActiveInST, linkExtensionsFor } from './sync.js';
 import { probe } from './probe.js';
 import { checkBalance } from './balance.js';
+import { summarizeUsage, formatTokens, formatCost, clearUsageRecords, onUsageChange } from './usage.js';
 import { KIND_LABEL, syncBinding, syncProfileFields } from './fill.js';
 import { isCompact, isTouch, swipeToClose, trackViewport, syncViewport, createFab, normalizeFabSize } from './sheet.js';
 import { hostSignal, onCleanup } from './host.js';
@@ -37,7 +38,9 @@ function applyTheme() {
 
 let ctx = null;
 let root = null;
-let view = 'list'; // list | edit | import | settings
+let view = 'list'; // list | usage | edit | import | settings
+let usageRange = 'today'; // today | 7d | month | all
+const expandedCards = new Set(); // profile ids expanded while in compact card mode
 let editId = null;
 let query = '';
 const PAGE_SIZE = 40;
@@ -157,11 +160,101 @@ function healthBadge(p) {
 function balanceBadge(p) {
     if (checkingBalance.has(p.id)) return '<span class="avm-badge"><i class="fa-solid fa-spinner fa-spin"></i>查额中</span>';
     const b = p.balance;
-    if (!b) return '';
-    if (b.ok && b.text) {
-        return `<span class="avm-badge is-balance" title="${esc(b.detail || '剩余余额')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</span>`;
+    if (b?.ok && b.text) {
+        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="${esc(b.detail || '剩余余额（点击管理钱包/手工余额）')}"><i class="fa-solid fa-wallet"></i>${esc(b.text)}</button>`;
     }
-    return `<span class="avm-badge is-muted" title="${esc(b.reason || '该渠道不支持自动查额')}"><i class="fa-solid fa-wallet"></i>不支持查额</span>`;
+    const mb = p.manualBalance;
+    if (mb && Number.isFinite(mb.amount)) {
+        const sym = mb.currency === 'USD' ? '$' : '¥';
+        return `<button type="button" class="avm-badge is-balance is-clickable" data-act="wallet-edit" title="手工估算余额（每次聊天自动扣减，点击修改）"><i class="fa-solid fa-wallet"></i>~${sym}${mb.amount.toFixed(2)}</button>`;
+    }
+    if (b && !b.ok) {
+        return `<button type="button" class="avm-badge is-muted is-clickable" data-act="wallet-edit" title="${esc(b.reason || '不支持自动查额，点击设置手工余额')}"><i class="fa-solid fa-wallet"></i>设余额</button>`;
+    }
+    return '';
+}
+
+function openWalletDialog(p) {
+    return new Promise(resolve => {
+        const mb = p.manualBalance || {};
+        const cur = mb.currency === 'USD' ? 'USD' : 'CNY';
+        const overlay = document.createElement('div');
+        overlay.className = 'avm-root avm-dialog-overlay';
+        const stopProp = e => e.stopPropagation();
+        for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) overlay.addEventListener(ev, stopProp);
+        overlay.innerHTML = `
+            <div class="avm-dialog-box avm-wallet-box" role="dialog" aria-modal="true">
+                <div class="avm-dialog-title">渠道钱包 · ${esc(p.name)}</div>
+                <div class="avm-dialog-text">支持自动查额的渠道可直接刷新；官方 API 或受限中转可填手工余额，聊天时自动估算扣减。</div>
+                <div class="avm-wallet-form">
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="flex:1">手工余额
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="amount" value="${mb.amount != null ? esc(String(mb.amount)) : ''}" placeholder="例如 50.00">
+                        </label>
+                        <label class="avm-label" style="width:92px">币种
+                            <div class="avm-wallet-cur">
+                                <button type="button" class="avm-cur-btn${cur === 'CNY' ? ' is-on' : ''}" data-cur="CNY">¥ CNY</button>
+                                <button type="button" class="avm-cur-btn${cur === 'USD' ? ' is-on' : ''}" data-cur="USD">$ USD</button>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="avm-wallet-row">
+                        <label class="avm-label" style="flex:1">输入单价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="inPrice" value="${mb.inputPrice != null ? esc(String(mb.inputPrice)) : ''}" placeholder="留空自动估算">
+                        </label>
+                        <label class="avm-label" style="flex:1">输出单价 (/1M)
+                            <input type="text" inputmode="decimal" class="avm-dialog-input" data-w="outPrice" value="${mb.outputPrice != null ? esc(String(mb.outputPrice)) : ''}" placeholder="留空自动估算">
+                        </label>
+                    </div>
+                    <label class="avm-label">New-Api-User ID（可选，部分 New-API 查额需要）
+                        <input type="text" class="avm-dialog-input" data-w="newApiUser" value="${esc(mb.newApiUser || '')}" placeholder="例如 1024">
+                    </label>
+                </div>
+                <div class="avm-dialog-actions">
+                    ${p.manualBalance ? '<button type="button" class="avm-btn is-danger" data-dlg="clear" style="margin-right:auto">清除手工</button>' : ''}
+                    <button type="button" class="avm-btn" data-dlg="cancel">取消</button>
+                    <button type="button" class="avm-btn is-primary" data-dlg="ok">保存</button>
+                </div>
+            </div>`;
+        let selectedCur = cur;
+        const finish = val => {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            resolve(val);
+        };
+        const onKey = e => {
+            if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(null); }
+        };
+        overlay.addEventListener('click', e => {
+            const curBtn = e.target.closest('[data-cur]');
+            if (curBtn) {
+                selectedCur = curBtn.dataset.cur;
+                overlay.querySelectorAll('[data-cur]').forEach(b => b.classList.toggle('is-on', b === curBtn));
+                return;
+            }
+            if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) return finish(null);
+            if (e.target.closest('[data-dlg="clear"]')) return finish({ clear: true });
+            if (e.target.closest('[data-dlg="ok"]')) {
+                const rawAmt = overlay.querySelector('[data-w="amount"]').value.trim();
+                const rawIn = overlay.querySelector('[data-w="inPrice"]').value.trim();
+                const rawOut = overlay.querySelector('[data-w="outPrice"]').value.trim();
+                const newApiUser = overlay.querySelector('[data-w="newApiUser"]').value.trim();
+                const amt = rawAmt === '' ? null : parseFloat(rawAmt);
+                const inP = rawIn === '' ? null : parseFloat(rawIn);
+                const outP = rawOut === '' ? null : parseFloat(rawOut);
+                return finish({
+                    amount: Number.isFinite(amt) ? amt : null,
+                    currency: selectedCur,
+                    inputPrice: Number.isFinite(inP) ? inP : null,
+                    outputPrice: Number.isFinite(outP) ? outP : null,
+                    newApiUser,
+                });
+            }
+        });
+        document.addEventListener('keydown', onKey, true);
+        (root?.closest('dialog[open]') || document.body).append(overlay);
+        overlay.querySelector('[data-w="amount"]')?.focus({ preventScroll: true });
+    });
 }
 
 function activeTitle(p) {
@@ -217,6 +310,28 @@ function card(p, bindings) {
     const synced = p.stRef && !out;
     const keyText = maskKey(p.key) || (p.keyHint ? `${p.keyHint}` : '');
     const active = isActiveInST(p);
+    const compactMode = store.options.cardMode === 'compact';
+    const isExpanded = expandedCards.has(p.id);
+
+    // Compact mode: sleek single-row card with channel name + quick Expand / Edit / Sync.
+    if (compactMode && !isExpanded && !selecting) {
+        const bal = balanceBadge(p);
+        return `<article class="avm-card avm-card-compact${active ? ' is-active' : ''}" data-id="${esc(p.id)}">
+            <div class="avm-compact-row">
+                <button type="button" class="avm-compact-main" data-act="toggle-expand" title="点击展开详情">
+                    <span class="avm-compact-dot${active ? ' is-on' : ''}" aria-hidden="true"></span>
+                    <span class="avm-compact-name">${esc(p.name)}</span>
+                </button>
+                ${bal}
+                <div class="avm-compact-actions">
+                    <button type="button" class="avm-icon-btn" data-act="sync" ${(p.key || (p.stRef && !p.stMissing) || (p.proxyRef && !p.proxyMissing)) && !active ? '' : 'disabled'} title="${active ? '当前使用中' : '用于酒馆'}" aria-label="用于酒馆"><i class="fa-solid fa-${active ? 'bolt' : 'plug'}"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="edit" title="编辑" aria-label="编辑 ${esc(p.name)}"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="avm-icon-btn" data-act="toggle-expand" title="展开详情" aria-label="展开 ${esc(p.name)}"><i class="fa-solid fa-chevron-down"></i></button>
+                </div>
+            </div>
+        </article>`;
+    }
+
     const badges = [
         balanceBadge(p),
         healthBadge(p),
@@ -241,7 +356,7 @@ function card(p, bindings) {
                 <div class="avm-card-host">${esc(hostOf(p.url) || '未填地址')}${p.model ? ` · ${esc(p.model)}` : ''}</div>
                 ${reviewCopies ? `<small>记录 ID · ${esc(p.stRef?.id || p.id)}</small>` : ''}
             </div>
-            ${selecting ? '' : `${!reviewCopies && normalizeSort(store.options.sort) === 'custom' ? `<span class="avm-move">
+            ${selecting ? '' : `${compactMode ? '<button type="button" class="avm-icon-btn" data-act="toggle-expand" title="收起" aria-label="收起"><i class="fa-solid fa-chevron-up"></i></button>' : ''}${!reviewCopies && normalizeSort(store.options.sort) === 'custom' ? `<span class="avm-move">
                 <button type="button" class="avm-icon-btn" data-act="move-up" title="上移" aria-label="上移 ${esc(p.name)}"><i class="fa-solid fa-chevron-up"></i></button>
                 <button type="button" class="avm-icon-btn" data-act="move-down" title="下移" aria-label="下移 ${esc(p.name)}"><i class="fa-solid fa-chevron-down"></i></button>
             </span>` : ''}
@@ -367,6 +482,9 @@ function listView() {
         ${store.profiles.length ? `<div class="avm-listbar">
             <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
             <div class="avm-listbar-tools">
+                <button type="button" class="avm-chip-control${store.options.cardMode === 'compact' ? ' is-active-pill' : ''}" data-act="toggle-card-mode" aria-pressed="${store.options.cardMode === 'compact'}" title="${store.options.cardMode === 'compact' ? '切换到默认完整显示' : '切换到极简显示（仅显示渠道名）'}">
+                    <i class="fa-solid fa-${store.options.cardMode === 'compact' ? 'bars-staggered' : 'bars'}" aria-hidden="true"></i><span>${store.options.cardMode === 'compact' ? '极简' : '完整'}</span>
+                </button>
                 ${customSelectHtml({
                     id: 'sort',
                     role: 'sort',
@@ -643,6 +761,127 @@ function updateHeaderStatus() {
     }
 }
 
+function usageView() {
+    const s = summarizeUsage(usageRange);
+    const ranges = [
+        ['today', '今日'],
+        ['7d', '近 7 天'],
+        ['month', '本月'],
+        ['all', '全部'],
+    ];
+    const costText = (s.costCny > 0 && s.costUsd > 0)
+        ? `${formatCost(s.costCny, 'CNY')} + ${formatCost(s.costUsd, 'USD')}`
+        : s.costUsd > 0 ? formatCost(s.costUsd, 'USD') : formatCost(s.costCny, 'CNY');
+
+    const uncached = Math.max(0, s.inputTokens - s.cachedTokens);
+    const sumTok = Math.max(1, uncached + s.cachedTokens + s.outputTokens);
+    const pIn = Math.round((uncached / sumTok) * 100);
+    const pCache = Math.round((s.cachedTokens / sumTok) * 100);
+    const pOut = Math.max(0, 100 - pIn - pCache);
+
+    const ledgerRows = s.byChannel.map(ch => {
+        const prof = ch.profileId ? store.get(ch.profileId) : null;
+        const spent = (ch.costCny > 0 && ch.costUsd > 0)
+            ? `${formatCost(ch.costCny, 'CNY')} + ${formatCost(ch.costUsd, 'USD')}`
+            : ch.costUsd > 0 ? formatCost(ch.costUsd, 'USD') : formatCost(ch.costCny, 'CNY');
+        let balStr = '';
+        let turnsStr = '';
+        if (prof?.balance?.ok && prof.balance.text) {
+            balStr = prof.balance.text;
+        } else if (prof?.manualBalance && Number.isFinite(prof.manualBalance.amount)) {
+            const sym = prof.manualBalance.currency === 'USD' ? '$' : '¥';
+            balStr = `~${sym}${prof.manualBalance.amount.toFixed(2)}`;
+            const avgCost = ch.count > 0
+                ? (prof.manualBalance.currency === 'USD' ? (ch.costUsd + ch.costCny / 7.2) : (ch.costCny + ch.costUsd * 7.2)) / ch.count
+                : 0;
+            if (avgCost > 0.0001 && prof.manualBalance.amount > 0) {
+                const turns = Math.floor(prof.manualBalance.amount / avgCost);
+                turnsStr = `约可聊 ${turns > 9999 ? '9999+' : turns} 轮`;
+            }
+        }
+        return `<div class="avm-ledger-row">
+            <div class="avm-ledger-main">
+                <div class="avm-ledger-name">${esc(ch.channel)}</div>
+                <div class="avm-ledger-sub">${ch.count} 次 · ${formatTokens(ch.tokens)} tok${turnsStr ? ` · ${turnsStr}` : ''}</div>
+            </div>
+            <div class="avm-ledger-nums">
+                <div class="avm-ledger-spent">-${esc(spent)}</div>
+                ${balStr ? `<div class="avm-ledger-bal">余 ${esc(balStr)}</div>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+
+    const recentRows = s.recent.map(r => {
+        const cRate = r.input > 0 ? Math.round((r.cached / r.input) * 100) : 0;
+        const sec = r.durationMs > 0 ? `${(r.durationMs / 1000).toFixed(1)}s` : '';
+        const when = relTime(r.at).replace('用过', '');
+        return `<div class="avm-feed-row">
+            <div class="avm-feed-top">
+                <span class="avm-feed-model" title="${esc(r.model)}">${esc(r.model)}</span>
+                <span class="avm-feed-cost">${esc(formatCost(r.cost, r.currency))}</span>
+            </div>
+            <div class="avm-feed-sub">
+                <span>↑${formatTokens(r.input)}</span>
+                ${cRate > 0 ? `<span class="is-cache">⚡${cRate}%</span>` : ''}
+                <span>↓${formatTokens(r.output)}</span>
+                ${sec ? `<span>${sec}</span>` : ''}
+                ${r.tokPerSec ? `<span>${r.tokPerSec} t/s</span>` : ''}
+                <span class="avm-feed-time">${esc(when)}</span>
+            </div>
+        </div>`;
+    }).join('');
+
+    return `
+        <div class="avm-usage-bar">
+            <div class="avm-range-seg">
+                ${ranges.map(([k, lbl]) => `<button type="button" class="avm-range-btn${usageRange === k ? ' is-on' : ''}" data-act="usage-range" data-range="${k}">${lbl}</button>`).join('')}
+            </div>
+            ${s.count ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ''}
+        </div>
+        <div class="avm-kpi-grid">
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">预估消费</span>
+                <strong class="avm-kpi-val">${esc(costText)}</strong>
+                <span class="avm-kpi-sub">${s.count} 次调用</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">总 Token</span>
+                <strong class="avm-kpi-val">${formatTokens(s.totalTokens)}</strong>
+                <span class="avm-kpi-sub">↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">缓存命中</span>
+                <strong class="avm-kpi-val">${s.cacheRate}%</strong>
+                <span class="avm-kpi-sub">命中 ${formatTokens(s.cachedTokens)}</span>
+            </div>
+            <div class="avm-kpi-card">
+                <span class="avm-kpi-label">平均速率</span>
+                <strong class="avm-kpi-val">${s.avgTokPerSec ? `${s.avgTokPerSec}` : '—'}</strong>
+                <span class="avm-kpi-sub">tokens / s</span>
+            </div>
+        </div>
+        ${s.totalTokens > 0 ? `<div class="avm-tok-bar-card">
+            <div class="avm-tok-bar" aria-hidden="true">
+                <span class="is-in" style="width:${pIn}%"></span>
+                <span class="is-cache" style="width:${pCache}%"></span>
+                <span class="is-out" style="width:${pOut}%"></span>
+            </div>
+            <div class="avm-tok-legend">
+                <span><i class="is-in"></i>输入 ${pIn}%</span>
+                <span><i class="is-cache"></i>缓存 ${pCache}%</span>
+                <span><i class="is-out"></i>输出 ${pOut}%</span>
+            </div>
+        </div>` : ''}
+        ${s.count ? `
+            ${ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ''}
+            <div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>
+        ` : `<div class="avm-empty">
+            <i class="fa-solid fa-chart-simple"></i>
+            <p>暂无调用记录</p>
+            <p class="avm-hint">正常聊天发消息后会自动记录 Token、缓存命中率、速率与估算费用；点击配置卡片上的钱包可设置手工余额自动扣减。</p>
+        </div>`}`;
+}
+
 export function render({ force = false } = {}) {
     updateHeaderStatus();
     if (!root?.classList.contains('is-open')) return;
@@ -655,7 +894,13 @@ export function render({ force = false } = {}) {
     const focused = document.activeElement;
     const keepQuery = focused?.dataset?.role === 'query';
     const caret = keepQuery ? focused.selectionStart : 0;
-    body.innerHTML = { list: listView, edit: editView, import: importView, settings: settingsView }[view]();
+    const tabBar = root.querySelector('.avm-main-tabs');
+    if (tabBar) {
+        const showTabs = view === 'list' || view === 'usage';
+        tabBar.hidden = !showTabs;
+        tabBar.querySelectorAll('[data-main-tab]').forEach(b => b.classList.toggle('is-on', b.dataset.mainTab === view));
+    }
+    body.innerHTML = { list: listView, usage: usageView, edit: editView, import: importView, settings: settingsView }[view]();
     root.querySelectorAll('[data-view-btn]').forEach(b => b.classList.toggle('is-on', b.dataset.viewBtn === view));
     if (keepQuery) {
         const q = body.querySelector('[data-role="query"]');
@@ -1291,6 +1536,10 @@ async function onClick(e) {
             return render();
         }
     }
+    const mainTab = e.target.closest('[data-main-tab]');
+    if (mainTab) {
+        return go(mainTab.dataset.mainTab);
+    }
     const el = e.target.closest('[data-act], [data-view-btn]');
     if (!el || el.disabled) return;
     if (el.dataset.viewBtn) {
@@ -1418,6 +1667,54 @@ async function onClick(e) {
         case 'probe': return form && runEditorProbe(form);
         case 'test': return p && !testing.has(p.id) && runCardTest(p);
         case 'balance': return p && !checkingBalance.has(p.id) && runBalanceCheck(p);
+        case 'wallet-edit': {
+            if (!p) return;
+            const res = await openWalletDialog(p);
+            if (!res) return;
+            const cur = store.get(p.id);
+            if (!cur) return;
+            if (res.clear) {
+                cur.manualBalance = null;
+                store.save();
+                toastr.info(`已清除「${esc(cur.name)}」的手工余额`, TITLE, { timeOut: 1600 });
+                return render();
+            }
+            cur.manualBalance = res.amount != null || res.newApiUser
+                ? {
+                    amount: res.amount ?? (cur.manualBalance?.amount ?? 0),
+                    currency: res.currency || 'CNY',
+                    inputPrice: res.inputPrice,
+                    outputPrice: res.outputPrice,
+                    newApiUser: res.newApiUser || '',
+                    updatedAt: Date.now(),
+                }
+                : null;
+            store.save();
+            toastr.success(`已保存「${esc(cur.name)}」钱包配置`, TITLE, { timeOut: 1800 });
+            return render();
+        }
+        case 'toggle-card-mode': {
+            const next = store.options.cardMode === 'compact' ? 'full' : 'compact';
+            expandedCards.clear();
+            store.setOption('cardMode', next);
+            return render();
+        }
+        case 'toggle-expand': {
+            if (!id) return;
+            if (expandedCards.has(id)) expandedCards.delete(id);
+            else expandedCards.add(id);
+            return render();
+        }
+        case 'usage-range': {
+            usageRange = el.dataset.range || 'today';
+            return render();
+        }
+        case 'usage-clear': {
+            if (!(await confirmDialog('清空用量统计记录？', '将清空本地保存的调用历史与统计数据，不会影响已保存的 API 配置和手工余额。'))) return;
+            clearUsageRecords();
+            toastr.success('已清空用量记录', TITLE, { timeOut: 1600 });
+            return render();
+        }
         case 'unbind': {
             for (const fp of rowFps(el)) store.unbind(fp);
             return refreshBindings();
@@ -1894,6 +2191,10 @@ export function initPanel(context) {
                 <span class="avm-header-model" data-role="head-model">未选择模型</span>
             </div>
         </header>
+        <div class="avm-main-tabs" role="tablist">
+            <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab"><i class="fa-solid fa-layer-group"></i>配置</button>
+            <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab"><i class="fa-solid fa-chart-simple"></i>用量</button>
+        </div>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>
         <div class="avm-body"></div>`;
     document.body.append(root);
@@ -1968,7 +2269,11 @@ export function initPanel(context) {
         updateBadges();
         if (view === 'settings') render();
     });
+    const offUsage = onUsageChange(() => {
+        if (view === 'usage' || view === 'list') render();
+    });
     onCleanup(() => {
+        offUsage?.();
         clearTimeout(layerCheck);
         clearTimeout(armTimer);
         closeModelMenu();

@@ -148,8 +148,31 @@ async function queryMoonshot(key, hostName) {
     throw new Error('未返回余额');
 }
 
-async function queryRelay(url, key) {
+async function queryStepFun(key) {
+    const data = await fetchJson('https://api.stepfun.com/v1/account/balance', {
+        Authorization: `Bearer ${key}`,
+        Accept: 'application/json',
+    });
+    const bal = data?.balance ?? data?.data?.balance ?? data?.available_balance;
+    if (bal == null) throw new Error('未返回余额');
+    return { ok: true, supported: true, text: fmtMoney(bal, 'CNY'), detail: `阶跃星辰余额 ${fmtMoney(bal, 'CNY')}` };
+}
+
+async function queryNovita(key) {
+    const data = await fetchJson('https://api.novita.ai/v3/user', {
+        Authorization: `Bearer ${key}`,
+        Accept: 'application/json',
+    });
+    const bal = data?.credit_balance;
+    if (bal == null) throw new Error('未返回余额');
+    // Novita credit_balance is in 1/10000 USD units
+    const usd = Number(bal) / 10000;
+    return { ok: true, supported: true, text: fmtMoney(usd, 'USD'), detail: `Novita 余额 ${fmtMoney(usd, 'USD')}` };
+}
+
+async function queryRelay(url, key, newApiUser = '') {
     const headers = { Authorization: `Bearer ${key}`, Accept: 'application/json' };
+    if (newApiUser) headers['New-Api-User'] = newApiUser;
     const bases = [...new Set([baseWithoutV1(url), originOf(url)].filter(Boolean))];
     let lastErr = null;
 
@@ -239,13 +262,19 @@ export async function checkBalance(profile) {
         if (h === 'api.moonshot.cn' || h === 'api.moonshot.ai' || (!h && slot === 'api_key_moonshot')) {
             return { ...(await queryMoonshot(key, h)), at: Date.now() };
         }
+        if (h === 'api.stepfun.com') {
+            return { ...(await queryStepFun(key)), at: Date.now() };
+        }
+        if (h === 'api.novita.ai') {
+            return { ...(await queryNovita(key)), at: Date.now() };
+        }
         if (NO_API_BALANCE_HOSTS.has(h) || (!h && ['api_key_openai', 'api_key_claude', 'api_key_makersuite', 'api_key_xai', 'api_key_groq', 'api_key_mistralai'].includes(slot))) {
-            return { ok: false, supported: false, reason: '官方 API 不支持通过 Key 查询余额', at: Date.now() };
+            return { ok: false, supported: false, reason: '官方 API 不支持通过 Key 查询余额，可点击余额胶囊设置手工余额自动扣减', at: Date.now() };
         }
         if (!url) {
             return { ok: false, supported: false, reason: '未填写 API 地址', at: Date.now() };
         }
-        return { ...(await queryRelay(url, key)), at: Date.now() };
+        return { ...(await queryRelay(url, key, profile.manualBalance?.newApiUser || '')), at: Date.now() };
     } catch (err) {
         const msg = err?.message || String(err);
         const isCors = /failed to fetch|networkerror|load failed|cors/i.test(msg);
