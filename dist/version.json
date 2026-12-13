@@ -1,0 +1,8 @@
+{
+  "name": "STAPI",
+  "version": "1.0.0",
+  "buildHash": "97518cb25d",
+  "buildTime": "2026-12-13T22:44:56.456Z",
+  "bundle": "dist/stapi.bundle.js",
+  "size": 341995
+}

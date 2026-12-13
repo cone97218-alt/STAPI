@@ -1,0 +1,13 @@
+{
+  "name": "stapi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "STAPI — SillyTavern Tavern Helper Hot-Reload API Manager",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
