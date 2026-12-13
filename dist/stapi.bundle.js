@@ -1,4 +1,4 @@
-// STAPI Bundle | build b9766b86bd | v1.0.0 | 2026-12-13T22:56:53.698Z
+// STAPI Bundle | build 91fa83453e | v1.0.0 | 2026-12-13T22:59:35.171Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"b9766b86bd","buildTime":"2026-12-13T22:56:53.698Z"};
+  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"91fa83453e","buildTime":"2026-12-13T22:59:35.171Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -2296,7 +2296,7 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 /* Auto (Follow ST SmartTheme with anti-bleed opaque backdrop) */\r
-:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {\r
+:root[data-avm-theme="auto"] .avm-root {\r
     --avm-bg: var(--SmartThemeBlurTintColor, rgba(18, 19, 24, 0.96));\r
     --avm-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.11));\r
     --avm-surface: rgba(128, 128, 128, 0.09);\r
@@ -2304,9 +2304,116 @@ aside.avm-root.avm-panel.is-open {\r
     --avm-input-bg: rgba(128, 128, 128, 0.11);\r
 }\r
 @supports (background: rgb(from red r g b / 0.97)) {\r
-    :root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {\r
+    :root[data-avm-theme="auto"] .avm-root {\r
         --avm-bg: rgb(from var(--SmartThemeChatTintColor, #14151a) r g b / 0.97);\r
     }\r
+}\r
+\r
+/* Additional Curated Morandi Themes */\r
+:root[data-avm-theme="sage"] {\r
+    --avm-theme-scheme: light;\r
+    --avm-theme-bg: #eef2ee;\r
+    --avm-theme-fg: #212c25;\r
+    --avm-theme-muted: #68786e;\r
+    --avm-theme-faint: #e2e9e3;\r
+    --avm-theme-line: #d4dfd6;\r
+    --avm-theme-surface: #f7faf7;\r
+    --avm-theme-input: #ffffff;\r
+    --avm-theme-accent: #526e5e;\r
+    --avm-theme-accent-soft: #dde8e1;\r
+    --avm-theme-accent-ink: #ffffff;\r
+    --avm-theme-primary-hover: #425b4d;\r
+    --avm-theme-ok: #5c7c68;\r
+    --avm-theme-warn: #9e8462;\r
+    --avm-theme-danger: #a86b6b;\r
+    --avm-theme-shadow: 0 20px 56px rgba(24, 38, 29, 0.13), 0 2px 10px rgba(24, 38, 29, 0.06);\r
+}\r
+\r
+:root[data-avm-theme="rose"] {\r
+    --avm-theme-scheme: light;\r
+    --avm-theme-bg: #f6f1f1;\r
+    --avm-theme-fg: #2c2325;\r
+    --avm-theme-muted: #827275;\r
+    --avm-theme-faint: #ece3e4;\r
+    --avm-theme-line: #e3d6d8;\r
+    --avm-theme-surface: #fcf9f9;\r
+    --avm-theme-input: #ffffff;\r
+    --avm-theme-accent: #9c6d74;\r
+    --avm-theme-accent-soft: #efe1e3;\r
+    --avm-theme-accent-ink: #ffffff;\r
+    --avm-theme-primary-hover: #875b62;\r
+    --avm-theme-ok: #6c8475;\r
+    --avm-theme-warn: #a88a68;\r
+    --avm-theme-danger: #b0676c;\r
+    --avm-theme-shadow: 0 20px 56px rgba(46, 28, 32, 0.12), 0 2px 10px rgba(46, 28, 32, 0.05);\r
+}\r
+\r
+:root[data-avm-theme="latte"] {\r
+    --avm-theme-scheme: light;\r
+    --avm-theme-bg: #f4efe8;\r
+    --avm-theme-fg: #2b241d;\r
+    --avm-theme-muted: #807365;\r
+    --avm-theme-faint: #e9e1d6;\r
+    --avm-theme-line: #dfd5c7;\r
+    --avm-theme-surface: #fbf8f4;\r
+    --avm-theme-input: #ffffff;\r
+    --avm-theme-accent: #8c6d53;\r
+    --avm-theme-accent-soft: #ede3d8;\r
+    --avm-theme-accent-ink: #ffffff;\r
+    --avm-theme-primary-hover: #755942;\r
+    --avm-theme-ok: #6e826d;\r
+    --avm-theme-warn: #a68255;\r
+    --avm-theme-danger: #a86965;\r
+    --avm-theme-shadow: 0 20px 56px rgba(48, 36, 24, 0.13), 0 2px 10px rgba(48, 36, 24, 0.06);\r
+}\r
+\r
+:root[data-avm-theme="midnight"] {\r
+    --avm-theme-scheme: dark;\r
+    --avm-theme-bg: #101715;\r
+    --avm-theme-fg: #e5ece8;\r
+    --avm-theme-muted: #85968d;\r
+    --avm-theme-faint: rgba(220, 238, 228, 0.06);\r
+    --avm-theme-line: rgba(220, 238, 228, 0.1);\r
+    --avm-theme-surface: #16201d;\r
+    --avm-theme-input: #121b18;\r
+    --avm-theme-accent: #84a994;\r
+    --avm-theme-accent-soft: rgba(132, 169, 148, 0.16);\r
+    --avm-theme-accent-ink: #0f1914;\r
+    --avm-theme-primary-hover: #9abca8;\r
+    --avm-theme-ok: #88ab95;\r
+    --avm-theme-warn: #c4ab88;\r
+    --avm-theme-danger: #c28a8a;\r
+    --avm-theme-danger-ink: #1c1010;\r
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 12px rgba(0, 0, 0, 0.35);\r
+}\r
+\r
+:root[data-avm-theme="plum"] {\r
+    --avm-theme-scheme: dark;\r
+    --avm-theme-bg: #151219;\r
+    --avm-theme-fg: #eee9f2;\r
+    --avm-theme-muted: #988fa3;\r
+    --avm-theme-faint: rgba(235, 226, 245, 0.06);\r
+    --avm-theme-line: rgba(235, 226, 245, 0.1);\r
+    --avm-theme-surface: #1d1923;\r
+    --avm-theme-input: #18141d;\r
+    --avm-theme-accent: #a996b8;\r
+    --avm-theme-accent-soft: rgba(169, 150, 184, 0.16);\r
+    --avm-theme-accent-ink: #17121c;\r
+    --avm-theme-primary-hover: #bcaac9;\r
+    --avm-theme-ok: #8ca696;\r
+    --avm-theme-warn: #c7ae8e;\r
+    --avm-theme-danger: #c48b94;\r
+    --avm-theme-danger-ink: #1e1013;\r
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 12px rgba(0, 0, 0, 0.35);\r
+}\r
+\r
+/* Shield all non-auto themes from host theme transparency */\r
+:root:not([data-avm-theme="auto"]) {\r
+    --avm-theme-filter: none;\r
+    --avm-theme-text-shadow: none;\r
+}\r
+:root:not([data-avm-theme="auto"]) :is(.avm-panel, .avm-pop, .avm-model-sheet) {\r
+    background: var(--avm-theme-bg) !important;\r
 }\r
 \r
 .avm-root {\r
@@ -2443,14 +2550,77 @@ aside.avm-root.avm-panel.is-open {\r
     display: none;\r
 }\r
 \r
-/* ---------- Body, Toolbar & Compact Cards ---------- */\r
+/* ---------- Body, Toolbar, Unified Listbar & Compact Cards ---------- */\r
 .avm-body {\r
-    padding: 12px 14px 16px !important;\r
+    padding: 12px 14px 18px !important;\r
     gap: 10px !important;\r
+    scrollbar-width: thin;\r
+    scrollbar-color: var(--avm-line) transparent;\r
 }\r
 \r
 .avm-toolbar {\r
     gap: 6px !important;\r
+}\r
+\r
+.avm-listbar {\r
+    display: flex !important;\r
+    align-items: center !important;\r
+    justify-content: space-between !important;\r
+    gap: 6px !important;\r
+    min-height: 28px !important;\r
+    margin-top: -2px !important;\r
+}\r
+\r
+.avm-list-count {\r
+    font-size: 11.5px !important;\r
+    font-weight: 500;\r
+    color: var(--avm-muted) !important;\r
+    white-space: nowrap;\r
+}\r
+\r
+.avm-listbar-tools {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 5px;\r
+    flex-wrap: nowrap;\r
+}\r
+\r
+/* Strictly unify ALL listbar pills (sort dropdown, dedupe, batch delete) to identical size & font */\r
+.avm-root .avm-chip-control,\r
+.avm-root .avm-select-wrap.is-compact .avm-select-trigger {\r
+    height: 28px !important;\r
+    min-height: 28px !important;\r
+    padding: 0 9px !important;\r
+    border-radius: 999px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-surface) !important;\r
+    color: var(--avm-muted) !important;\r
+    font-size: 11.5px !important;\r
+    font-weight: 550 !important;\r
+    line-height: 1 !important;\r
+    gap: 5px !important;\r
+    display: inline-flex !important;\r
+    align-items: center !important;\r
+    white-space: nowrap !important;\r
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;\r
+}\r
+\r
+.avm-root .avm-chip-control:hover,\r
+.avm-root .avm-select-wrap.is-compact .avm-select-trigger:hover:not(:disabled) {\r
+    background: var(--avm-faint) !important;\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+.avm-root .avm-chip-control.is-active-pill {\r
+    border-color: var(--avm-accent) !important;\r
+    background: var(--avm-accent-soft) !important;\r
+    color: var(--avm-accent) !important;\r
+}\r
+\r
+.avm-root .avm-chip-control.is-on {\r
+    border-color: var(--avm-danger) !important;\r
+    background: color-mix(in srgb, var(--avm-danger) 12%, transparent) !important;\r
+    color: var(--avm-danger) !important;\r
 }\r
 \r
 .avm-list {\r
@@ -2458,13 +2628,20 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 .avm-root .avm-card {\r
+    position: relative;\r
     padding: 11px 12px !important;\r
     gap: 8px !important;\r
     border-radius: 13px !important;\r
     border: 1px solid var(--avm-line) !important;\r
     background: var(--avm-surface) !important;\r
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);\r
-    transition: border-color 0.15s ease, transform 0.15s ease !important;\r
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.035);\r
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;\r
+}\r
+\r
+/* Active API card gets a serene Morandi accent hairline & subtle glow */\r
+.avm-root .avm-card.is-active {\r
+    border-color: color-mix(in srgb, var(--avm-accent) 46%, var(--avm-line)) !important;\r
+    box-shadow: inset 3px 0 0 var(--avm-accent), 0 2px 10px color-mix(in srgb, var(--avm-accent) 9%, transparent) !important;\r
 }\r
 \r
 .avm-root .avm-card:hover {\r
@@ -2490,23 +2667,31 @@ aside.avm-root.avm-panel.is-open {\r
     color: var(--avm-muted) !important;\r
 }\r
 \r
+/* Unified sleek inset strip for URL + Key */\r
 .avm-root .avm-card-fields {\r
-    gap: 5px !important;\r
+    gap: 0 !important;\r
+    border-radius: 9px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-faint);\r
+    overflow: hidden;\r
 }\r
 \r
 .avm-root .avm-field {\r
-    height: 30px !important;\r
+    height: 29px !important;\r
     padding: 0 9px !important;\r
-    border-radius: 8px !important;\r
-    border: 1px solid transparent !important;\r
-    background: var(--avm-faint) !important;\r
+    border-radius: 0 !important;\r
+    border: 0 !important;\r
+    background: transparent !important;\r
     font-size: 11.5px !important;\r
-    transition: border-color 0.14s ease, background-color 0.14s ease !important;\r
+    transition: background-color 0.14s ease !important;\r
+}\r
+\r
+.avm-root .avm-field + .avm-field {\r
+    border-top: 1px solid var(--avm-line) !important;\r
 }\r
 \r
 .avm-root .avm-field:hover:not(:disabled) {\r
-    border-color: var(--avm-line) !important;\r
-    background: color-mix(in srgb, var(--avm-faint) 70%, var(--avm-bg)) !important;\r
+    background: color-mix(in srgb, var(--avm-surface) 65%, transparent) !important;\r
 }\r
 \r
 .avm-root .avm-badge {\r
@@ -2572,38 +2757,88 @@ aside.avm-root.avm-panel.is-open {\r
     border-radius: 8px !important;\r
 }\r
 \r
-/* Segmented Theme Picker (BGStudio .bgs-seg style) */\r
+/* 2-Column Theme Swatch Picker Grid (BGStudio style) */\r
 .avm-root .avm-theme-settings {\r
     padding: 12px !important;\r
-    border-radius: 12px !important;\r
+    border-radius: 13px !important;\r
     border: 1px solid var(--avm-line) !important;\r
     background: var(--avm-surface) !important;\r
 }\r
 \r
-.avm-root .avm-theme-choices {\r
-    display: grid !important;\r
-    grid-template-columns: repeat(3, 1fr) !important;\r
-    gap: 4px !important;\r
-    padding: 3px !important;\r
-    border-radius: 10px !important;\r
-    background: var(--avm-faint) !important;\r
+.avm-theme-grid {\r
+    display: grid;\r
+    grid-template-columns: repeat(2, minmax(0, 1fr));\r
+    gap: 7px;\r
+    margin-bottom: 8px;\r
 }\r
 \r
-.avm-root .avm-theme-choice span {\r
-    border: 0 !important;\r
-    border-radius: 7px !important;\r
-    background: transparent !important;\r
-    padding: 6px 8px !important;\r
-    font-size: 12px !important;\r
-    font-weight: 600 !important;\r
-    color: var(--avm-muted) !important;\r
-    justify-content: center;\r
+.avm-theme-card-opt {\r
+    position: relative;\r
+    display: block;\r
+    margin: 0;\r
+    cursor: pointer;\r
 }\r
 \r
-.avm-root .avm-theme-choice input:checked + span {\r
-    background: var(--avm-surface) !important;\r
-    color: var(--avm-fg) !important;\r
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;\r
+.avm-theme-card-opt input {\r
+    position: absolute;\r
+    opacity: 0;\r
+    pointer-events: none;\r
+}\r
+\r
+.avm-theme-card-inner {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 6px;\r
+    padding: 8px 10px;\r
+    border-radius: 10px;\r
+    border: 1px solid var(--avm-line);\r
+    background: var(--avm-bg);\r
+    color: var(--avm-fg);\r
+    font-size: 12px;\r
+    font-weight: 550;\r
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;\r
+}\r
+\r
+.avm-theme-card-opt:hover .avm-theme-card-inner {\r
+    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line));\r
+}\r
+\r
+.avm-theme-card-opt input:checked + .avm-theme-card-inner {\r
+    border-color: var(--avm-accent);\r
+    background: var(--avm-accent-soft);\r
+    box-shadow: inset 0 0 0 1px var(--avm-accent);\r
+    font-weight: 650;\r
+}\r
+\r
+.avm-theme-card-label {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 6px;\r
+    min-width: 0;\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    white-space: nowrap;\r
+}\r
+\r
+.avm-theme-card-label i {\r
+    font-size: 11px;\r
+    opacity: 0.78;\r
+}\r
+\r
+.avm-theme-swatches {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 3px;\r
+    flex: none;\r
+}\r
+\r
+.avm-theme-swatches i {\r
+    display: block;\r
+    width: 9px;\r
+    height: 9px;\r
+    border-radius: 50%;\r
+    border: 1px solid rgba(128, 128, 128, 0.35);\r
 }\r
 \r
 /* ---------- Hard-Reset & Elevate ALL Inputs, Textareas, Selects ---------- */\r
@@ -3037,9 +3272,15 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 @media (max-width: 768px) {\r
-    .avm-select-wrap.is-compact .avm-select-trigger {\r
-        height: 30px;\r
-        font-size: 12.5px;\r
+    .avm-root .avm-chip-control,\r
+    .avm-root .avm-select-wrap.is-compact .avm-select-trigger {\r
+        height: 29px !important;\r
+        min-height: 29px !important;\r
+        font-size: 12px !important;\r
+        padding: 0 9px !important;\r
+    }\r
+    .avm-list-count {\r
+        font-size: 11.5px !important;\r
     }\r
     .avm-head {\r
         padding: 10px 12px 9px !important;\r
@@ -7501,9 +7742,14 @@ ${urlIdentity(c.url)}`;
   // src/panel.js
   var TITLE2 = "STAPI";
   var THEMES = [
-    ["light", "日间", "sun"],
-    ["dark", "夜间", "moon"],
-    ["auto", "跟随酒馆", "wand-magic-sparkles"]
+    ["light", "莫兰迪白", "sun", ["#f5f4f1", "#5c6f84", "#6d8474"]],
+    ["dark", "曜石炭黑", "moon", ["#121316", "#8fa3b8", "#8fa696"]],
+    ["auto", "跟随酒馆", "wand-magic-sparkles", ["#2b2e3b", "#8fa3b8", "#c4ab8c"]],
+    ["sage", "苔原雾绿", "leaf", ["#eef2ee", "#526e5e", "#7d9485"]],
+    ["rose", "枯木玫瑰", "feather", ["#f6f1f1", "#9c6d74", "#b89499"]],
+    ["latte", "燕麦拿铁", "mug-hot", ["#f4efe8", "#8c6d53", "#b59d84"]],
+    ["midnight", "午夜松烟", "tree", ["#101715", "#84a994", "#5f7d6c"]],
+    ["plum", "暮色烟紫", "sparkles", ["#151219", "#a996b8", "#847494"]]
   ];
   var normalizeTheme = (value) => THEMES.some(([name]) => name === value) ? value : "light";
   function applyTheme() {
@@ -7690,7 +7936,7 @@ ${urlIdentity(c.url)}`;
       bindings.length ? `<span class="avm-badge" title="${esc(bindings.map(([, b]) => b.place?.plugin || b.scope || b.label).filter(Boolean).join("、"))}"><i class="fa-solid fa-thumbtack"></i>${bindings.length} 处</span>` : ""
     ].join("");
     const picked = selecting && selected.has(p.id);
-    return `<article class="avm-card${selecting ? " is-selecting" : ""}${picked ? " is-picked" : ""}" data-id="${esc(p.id)}">
+    return `<article class="avm-card${active ? " is-active" : ""}${selecting ? " is-selecting" : ""}${picked ? " is-picked" : ""}" data-id="${esc(p.id)}">
         <div class="avm-card-head">
             ${selecting ? `<input type="checkbox" class="avm-card-check" data-role="select" ${picked ? "checked" : ""} aria-label="选择 ${esc(p.name)}">` : ""}
             <span class="avm-avatar" style="--c:${colorFor(p.name)}">${esc(initials(p.name))}</span>
@@ -7805,7 +8051,8 @@ ${urlIdentity(c.url)}`;
         </div>
         ${store.profiles.length ? `<div class="avm-listbar">
             <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
-            ${customSelectHtml({
+            <div class="avm-listbar-tools">
+                ${customSelectHtml({
       id: "sort",
       role: "sort",
       value: normalizeSort(store.options.sort),
@@ -7814,15 +8061,18 @@ ${urlIdentity(c.url)}`;
       disabled: reviewCopies,
       icon: "arrow-down-wide-short"
     })}
-            <button type="button" class="avm-chip-control${selecting ? " is-on" : ""}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
-                <i class="fa-solid fa-${selecting ? "xmark" : "list-check"}" aria-hidden="true"></i><span>${selecting ? "完成" : "批量删除"}</span>
-            </button>
+                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control${reviewCopies ? " is-active-pill" : ""}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? "退出疑似重复预览" : "查看疑似重复配置"}">
+                    <i class="fa-solid fa-${reviewCopies ? "xmark" : "clone"}" aria-hidden="true"></i><span>${reviewCopies ? "退出查重" : "查重"}</span>
+                </button>` : ""}
+                <button type="button" class="avm-chip-control${selecting ? " is-on" : ""}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
+                    <i class="fa-solid fa-${selecting ? "xmark" : "list-check"}" aria-hidden="true"></i><span>${selecting ? "完成" : "批量删除"}</span>
+                </button>
+            </div>
         </div>
         ${!reviewCopies && normalizeSort(store.options.sort) === "custom" && !selecting ? '<span class="avm-hint avm-listbar-hint">用卡片右上的 ↑ ↓ 调整顺序，钥匙按钮弹出的列表也按这个顺序</span>' : ""}
         ${selecting ? '<span class="avm-hint avm-listbar-hint">点卡片勾选要删除的配置，底部确认删除</span>' : ""}` : ""}
         ${store.options.tagBar ? tagBarHtml(allTags(), activeTag(), store.profiles.length) : ""}
-        ${store.profiles.length > 1 || reviewCopies ? `<button class="avm-link-btn" data-act="review-copies">${reviewCopies ? "退出疑似重复预览" : "查看疑似重复配置"}</button>` : ""}
-        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起。可逐项核对模型、绑定和密钥记录后移除。</p>' : ""}
+        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起，可逐项核对模型、绑定和密钥记录后移除。</p>' : ""}
         <div class="avm-list">${page2.length ? page2.map((p) => card(p, pageBindings.get(p.id))).join("") : empty}</div>
         ${pageControls(listPage, list.length)}
         ${selecting && store.profiles.length ? batchFoot(list) : store.profiles.length && !reviewCopies ? `<div class="avm-list-foot">
@@ -7985,14 +8235,17 @@ ${urlIdentity(c.url)}`;
                 ${backupSkipped.length ? `<details><summary>查看未备份的 ${backupSkipped.length} 项</summary><ul>${backupSkipped.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
             </fieldset>
             <fieldset class="avm-theme-settings">
-                <legend>外观主题</legend>
-                <div class="avm-theme-choices">
-                    ${THEMES.map(([value, label, icon]) => `<label class="avm-theme-choice">
+                <legend>外观配色</legend>
+                <div class="avm-theme-grid">
+                    ${THEMES.map(([value, label, icon, swatches]) => `<label class="avm-theme-card-opt">
                         <input type="radio" name="avm-theme" value="${value}" data-role="theme" ${normalizeTheme(o.theme) === value ? "checked" : ""}>
-                        <span><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${label}</span>
+                        <span class="avm-theme-card-inner">
+                            <span class="avm-theme-card-label"><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${label}</span>
+                            <span class="avm-theme-swatches" aria-hidden="true">${swatches.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+                        </span>
                     </label>`).join("")}
                 </div>
-                <small>日间和夜间使用不透明底色。跟随酒馆时使用当前美化配色。</small>
+                <small>除「跟随酒馆」外均使用不透明底色，杜绝底层聊天文字透底重影。</small>
             </fieldset>
             <label class="avm-switch-row">
                 <span><b>切换预设时保留 API</b><small>${presetProtection.supported ? "保留当前接口、地址、密钥和模型，提示词与采样参数仍随聊天补全预设切换。手动切换 API 不受影响；与酒馆的「将预设绑定到 API 连接」开关同步，勾选方向相反" : "当前酒馆未提供预设与 API 连接的绑定开关，此功能暂不可用"}</small></span>

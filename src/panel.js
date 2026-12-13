@@ -19,9 +19,14 @@ import {
 
 const TITLE = 'STAPI';
 const THEMES = [
-    ['light', '日间', 'sun'],
-    ['dark', '夜间', 'moon'],
-    ['auto', '跟随酒馆', 'wand-magic-sparkles'],
+    ['light', '莫兰迪白', 'sun', ['#f5f4f1', '#5c6f84', '#6d8474']],
+    ['dark', '曜石炭黑', 'moon', ['#121316', '#8fa3b8', '#8fa696']],
+    ['auto', '跟随酒馆', 'wand-magic-sparkles', ['#2b2e3b', '#8fa3b8', '#c4ab8c']],
+    ['sage', '苔原雾绿', 'leaf', ['#eef2ee', '#526e5e', '#7d9485']],
+    ['rose', '枯木玫瑰', 'feather', ['#f6f1f1', '#9c6d74', '#b89499']],
+    ['latte', '燕麦拿铁', 'mug-hot', ['#f4efe8', '#8c6d53', '#b59d84']],
+    ['midnight', '午夜松烟', 'tree', ['#101715', '#84a994', '#5f7d6c']],
+    ['plum', '暮色烟紫', 'sparkles', ['#151219', '#a996b8', '#847494']],
 ];
 const normalizeTheme = value => THEMES.some(([name]) => name === value) ? value : 'light';
 
@@ -227,7 +232,7 @@ function card(p, bindings) {
     ].join('');
 
     const picked = selecting && selected.has(p.id);
-    return `<article class="avm-card${selecting ? ' is-selecting' : ''}${picked ? ' is-picked' : ''}" data-id="${esc(p.id)}">
+    return `<article class="avm-card${active ? ' is-active' : ''}${selecting ? ' is-selecting' : ''}${picked ? ' is-picked' : ''}" data-id="${esc(p.id)}">
         <div class="avm-card-head">
             ${selecting ? `<input type="checkbox" class="avm-card-check" data-role="select" ${picked ? 'checked' : ''} aria-label="选择 ${esc(p.name)}">` : ''}
             <span class="avm-avatar" style="--c:${colorFor(p.name)}">${esc(initials(p.name))}</span>
@@ -361,24 +366,28 @@ function listView() {
         </div>
         ${store.profiles.length ? `<div class="avm-listbar">
             <span class="avm-list-count">${list.length === store.profiles.length ? `共 ${list.length} 个` : `${list.length} / ${store.profiles.length} 个`}</span>
-            ${customSelectHtml({
-                id: 'sort',
-                role: 'sort',
-                value: normalizeSort(store.options.sort),
-                options: SORTS.map(([v, label]) => ({ value: v, label })),
-                compact: true,
-                disabled: reviewCopies,
-                icon: 'arrow-down-wide-short',
-            })}
-            <button type="button" class="avm-chip-control${selecting ? ' is-on' : ''}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
-                <i class="fa-solid fa-${selecting ? 'xmark' : 'list-check'}" aria-hidden="true"></i><span>${selecting ? '完成' : '批量删除'}</span>
-            </button>
+            <div class="avm-listbar-tools">
+                ${customSelectHtml({
+                    id: 'sort',
+                    role: 'sort',
+                    value: normalizeSort(store.options.sort),
+                    options: SORTS.map(([v, label]) => ({ value: v, label })),
+                    compact: true,
+                    disabled: reviewCopies,
+                    icon: 'arrow-down-wide-short',
+                })}
+                ${store.profiles.length > 1 || reviewCopies ? `<button type="button" class="avm-chip-control${reviewCopies ? ' is-active-pill' : ''}" data-act="review-copies" aria-pressed="${reviewCopies}" title="${reviewCopies ? '退出疑似重复预览' : '查看疑似重复配置'}">
+                    <i class="fa-solid fa-${reviewCopies ? 'xmark' : 'clone'}" aria-hidden="true"></i><span>${reviewCopies ? '退出查重' : '查重'}</span>
+                </button>` : ''}
+                <button type="button" class="avm-chip-control${selecting ? ' is-on' : ''}" data-act="select-mode" aria-pressed="${selecting}" title="勾选多个配置一起删除">
+                    <i class="fa-solid fa-${selecting ? 'xmark' : 'list-check'}" aria-hidden="true"></i><span>${selecting ? '完成' : '批量删除'}</span>
+                </button>
+            </div>
         </div>
         ${!reviewCopies && normalizeSort(store.options.sort) === 'custom' && !selecting ? '<span class="avm-hint avm-listbar-hint">用卡片右上的 ↑ ↓ 调整顺序，钥匙按钮弹出的列表也按这个顺序</span>' : ''}
         ${selecting ? '<span class="avm-hint avm-listbar-hint">点卡片勾选要删除的配置，底部确认删除</span>' : ''}` : ''}
         ${store.options.tagBar ? tagBarHtml(allTags(), activeTag(), store.profiles.length) : ''}
-        ${store.profiles.length > 1 || reviewCopies ? `<button class="avm-link-btn" data-act="review-copies">${reviewCopies ? '退出疑似重复预览' : '查看疑似重复配置'}</button>` : ''}
-        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起。可逐项核对模型、绑定和密钥记录后移除。</p>' : ''}
+        ${reviewCopies ? '<p class="avm-hint">相同来源和地址的重复候选已排在一起，可逐项核对模型、绑定和密钥记录后移除。</p>' : ''}
         <div class="avm-list">${page.length ? page.map(p => card(p, pageBindings.get(p.id))).join('') : empty}</div>
         ${pageControls(listPage, list.length)}
         ${selecting && store.profiles.length ? batchFoot(list) : store.profiles.length && !reviewCopies ? `<div class="avm-list-foot">
@@ -548,14 +557,17 @@ function settingsView() {
                 ${backupSkipped.length ? `<details><summary>查看未备份的 ${backupSkipped.length} 项</summary><ul>${backupSkipped.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
             </fieldset>
             <fieldset class="avm-theme-settings">
-                <legend>外观主题</legend>
-                <div class="avm-theme-choices">
-                    ${THEMES.map(([value, label, icon]) => `<label class="avm-theme-choice">
+                <legend>外观配色</legend>
+                <div class="avm-theme-grid">
+                    ${THEMES.map(([value, label, icon, swatches]) => `<label class="avm-theme-card-opt">
                         <input type="radio" name="avm-theme" value="${value}" data-role="theme" ${normalizeTheme(o.theme) === value ? 'checked' : ''}>
-                        <span><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${label}</span>
+                        <span class="avm-theme-card-inner">
+                            <span class="avm-theme-card-label"><i class="fa-solid fa-${icon}" aria-hidden="true"></i>${label}</span>
+                            <span class="avm-theme-swatches" aria-hidden="true">${swatches.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+                        </span>
                     </label>`).join('')}
                 </div>
-                <small>日间和夜间使用不透明底色。跟随酒馆时使用当前美化配色。</small>
+                <small>除「跟随酒馆」外均使用不透明底色，杜绝底层聊天文字透底重影。</small>
             </fieldset>
             <label class="avm-switch-row">
                 <span><b>切换预设时保留 API</b><small>${presetProtection.supported

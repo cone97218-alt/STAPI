@@ -2240,7 +2240,7 @@ aside.avm-root.avm-panel.is-open {
 }
 
 /* Auto (Follow ST SmartTheme with anti-bleed opaque backdrop) */
-:root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {
+:root[data-avm-theme="auto"] .avm-root {
     --avm-bg: var(--SmartThemeBlurTintColor, rgba(18, 19, 24, 0.96));
     --avm-line: var(--SmartThemeBorderColor, rgba(255, 255, 255, 0.11));
     --avm-surface: rgba(128, 128, 128, 0.09);
@@ -2248,9 +2248,116 @@ aside.avm-root.avm-panel.is-open {
     --avm-input-bg: rgba(128, 128, 128, 0.11);
 }
 @supports (background: rgb(from red r g b / 0.97)) {
-    :root:not([data-avm-theme="light"]):not([data-avm-theme="dark"]) .avm-root {
+    :root[data-avm-theme="auto"] .avm-root {
         --avm-bg: rgb(from var(--SmartThemeChatTintColor, #14151a) r g b / 0.97);
     }
+}
+
+/* Additional Curated Morandi Themes */
+:root[data-avm-theme="sage"] {
+    --avm-theme-scheme: light;
+    --avm-theme-bg: #eef2ee;
+    --avm-theme-fg: #212c25;
+    --avm-theme-muted: #68786e;
+    --avm-theme-faint: #e2e9e3;
+    --avm-theme-line: #d4dfd6;
+    --avm-theme-surface: #f7faf7;
+    --avm-theme-input: #ffffff;
+    --avm-theme-accent: #526e5e;
+    --avm-theme-accent-soft: #dde8e1;
+    --avm-theme-accent-ink: #ffffff;
+    --avm-theme-primary-hover: #425b4d;
+    --avm-theme-ok: #5c7c68;
+    --avm-theme-warn: #9e8462;
+    --avm-theme-danger: #a86b6b;
+    --avm-theme-shadow: 0 20px 56px rgba(24, 38, 29, 0.13), 0 2px 10px rgba(24, 38, 29, 0.06);
+}
+
+:root[data-avm-theme="rose"] {
+    --avm-theme-scheme: light;
+    --avm-theme-bg: #f6f1f1;
+    --avm-theme-fg: #2c2325;
+    --avm-theme-muted: #827275;
+    --avm-theme-faint: #ece3e4;
+    --avm-theme-line: #e3d6d8;
+    --avm-theme-surface: #fcf9f9;
+    --avm-theme-input: #ffffff;
+    --avm-theme-accent: #9c6d74;
+    --avm-theme-accent-soft: #efe1e3;
+    --avm-theme-accent-ink: #ffffff;
+    --avm-theme-primary-hover: #875b62;
+    --avm-theme-ok: #6c8475;
+    --avm-theme-warn: #a88a68;
+    --avm-theme-danger: #b0676c;
+    --avm-theme-shadow: 0 20px 56px rgba(46, 28, 32, 0.12), 0 2px 10px rgba(46, 28, 32, 0.05);
+}
+
+:root[data-avm-theme="latte"] {
+    --avm-theme-scheme: light;
+    --avm-theme-bg: #f4efe8;
+    --avm-theme-fg: #2b241d;
+    --avm-theme-muted: #807365;
+    --avm-theme-faint: #e9e1d6;
+    --avm-theme-line: #dfd5c7;
+    --avm-theme-surface: #fbf8f4;
+    --avm-theme-input: #ffffff;
+    --avm-theme-accent: #8c6d53;
+    --avm-theme-accent-soft: #ede3d8;
+    --avm-theme-accent-ink: #ffffff;
+    --avm-theme-primary-hover: #755942;
+    --avm-theme-ok: #6e826d;
+    --avm-theme-warn: #a68255;
+    --avm-theme-danger: #a86965;
+    --avm-theme-shadow: 0 20px 56px rgba(48, 36, 24, 0.13), 0 2px 10px rgba(48, 36, 24, 0.06);
+}
+
+:root[data-avm-theme="midnight"] {
+    --avm-theme-scheme: dark;
+    --avm-theme-bg: #101715;
+    --avm-theme-fg: #e5ece8;
+    --avm-theme-muted: #85968d;
+    --avm-theme-faint: rgba(220, 238, 228, 0.06);
+    --avm-theme-line: rgba(220, 238, 228, 0.1);
+    --avm-theme-surface: #16201d;
+    --avm-theme-input: #121b18;
+    --avm-theme-accent: #84a994;
+    --avm-theme-accent-soft: rgba(132, 169, 148, 0.16);
+    --avm-theme-accent-ink: #0f1914;
+    --avm-theme-primary-hover: #9abca8;
+    --avm-theme-ok: #88ab95;
+    --avm-theme-warn: #c4ab88;
+    --avm-theme-danger: #c28a8a;
+    --avm-theme-danger-ink: #1c1010;
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-avm-theme="plum"] {
+    --avm-theme-scheme: dark;
+    --avm-theme-bg: #151219;
+    --avm-theme-fg: #eee9f2;
+    --avm-theme-muted: #988fa3;
+    --avm-theme-faint: rgba(235, 226, 245, 0.06);
+    --avm-theme-line: rgba(235, 226, 245, 0.1);
+    --avm-theme-surface: #1d1923;
+    --avm-theme-input: #18141d;
+    --avm-theme-accent: #a996b8;
+    --avm-theme-accent-soft: rgba(169, 150, 184, 0.16);
+    --avm-theme-accent-ink: #17121c;
+    --avm-theme-primary-hover: #bcaac9;
+    --avm-theme-ok: #8ca696;
+    --avm-theme-warn: #c7ae8e;
+    --avm-theme-danger: #c48b94;
+    --avm-theme-danger-ink: #1e1013;
+    --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Shield all non-auto themes from host theme transparency */
+:root:not([data-avm-theme="auto"]) {
+    --avm-theme-filter: none;
+    --avm-theme-text-shadow: none;
+}
+:root:not([data-avm-theme="auto"]) :is(.avm-panel, .avm-pop, .avm-model-sheet) {
+    background: var(--avm-theme-bg) !important;
 }
 
 .avm-root {
@@ -2387,14 +2494,77 @@ aside.avm-root.avm-panel.is-open {
     display: none;
 }
 
-/* ---------- Body, Toolbar & Compact Cards ---------- */
+/* ---------- Body, Toolbar, Unified Listbar & Compact Cards ---------- */
 .avm-body {
-    padding: 12px 14px 16px !important;
+    padding: 12px 14px 18px !important;
     gap: 10px !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--avm-line) transparent;
 }
 
 .avm-toolbar {
     gap: 6px !important;
+}
+
+.avm-listbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-height: 28px !important;
+    margin-top: -2px !important;
+}
+
+.avm-list-count {
+    font-size: 11.5px !important;
+    font-weight: 500;
+    color: var(--avm-muted) !important;
+    white-space: nowrap;
+}
+
+.avm-listbar-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+
+/* Strictly unify ALL listbar pills (sort dropdown, dedupe, batch delete) to identical size & font */
+.avm-root .avm-chip-control,
+.avm-root .avm-select-wrap.is-compact .avm-select-trigger {
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 9px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-surface) !important;
+    color: var(--avm-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 550 !important;
+    line-height: 1 !important;
+    gap: 5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+}
+
+.avm-root .avm-chip-control:hover,
+.avm-root .avm-select-wrap.is-compact .avm-select-trigger:hover:not(:disabled) {
+    background: var(--avm-faint) !important;
+    color: var(--avm-fg) !important;
+}
+
+.avm-root .avm-chip-control.is-active-pill {
+    border-color: var(--avm-accent) !important;
+    background: var(--avm-accent-soft) !important;
+    color: var(--avm-accent) !important;
+}
+
+.avm-root .avm-chip-control.is-on {
+    border-color: var(--avm-danger) !important;
+    background: color-mix(in srgb, var(--avm-danger) 12%, transparent) !important;
+    color: var(--avm-danger) !important;
 }
 
 .avm-list {
@@ -2402,13 +2572,20 @@ aside.avm-root.avm-panel.is-open {
 }
 
 .avm-root .avm-card {
+    position: relative;
     padding: 11px 12px !important;
     gap: 8px !important;
     border-radius: 13px !important;
     border: 1px solid var(--avm-line) !important;
     background: var(--avm-surface) !important;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    transition: border-color 0.15s ease, transform 0.15s ease !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.035);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+/* Active API card gets a serene Morandi accent hairline & subtle glow */
+.avm-root .avm-card.is-active {
+    border-color: color-mix(in srgb, var(--avm-accent) 46%, var(--avm-line)) !important;
+    box-shadow: inset 3px 0 0 var(--avm-accent), 0 2px 10px color-mix(in srgb, var(--avm-accent) 9%, transparent) !important;
 }
 
 .avm-root .avm-card:hover {
@@ -2434,23 +2611,31 @@ aside.avm-root.avm-panel.is-open {
     color: var(--avm-muted) !important;
 }
 
+/* Unified sleek inset strip for URL + Key */
 .avm-root .avm-card-fields {
-    gap: 5px !important;
+    gap: 0 !important;
+    border-radius: 9px;
+    border: 1px solid var(--avm-line);
+    background: var(--avm-faint);
+    overflow: hidden;
 }
 
 .avm-root .avm-field {
-    height: 30px !important;
+    height: 29px !important;
     padding: 0 9px !important;
-    border-radius: 8px !important;
-    border: 1px solid transparent !important;
-    background: var(--avm-faint) !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
     font-size: 11.5px !important;
-    transition: border-color 0.14s ease, background-color 0.14s ease !important;
+    transition: background-color 0.14s ease !important;
+}
+
+.avm-root .avm-field + .avm-field {
+    border-top: 1px solid var(--avm-line) !important;
 }
 
 .avm-root .avm-field:hover:not(:disabled) {
-    border-color: var(--avm-line) !important;
-    background: color-mix(in srgb, var(--avm-faint) 70%, var(--avm-bg)) !important;
+    background: color-mix(in srgb, var(--avm-surface) 65%, transparent) !important;
 }
 
 .avm-root .avm-badge {
@@ -2516,38 +2701,88 @@ aside.avm-root.avm-panel.is-open {
     border-radius: 8px !important;
 }
 
-/* Segmented Theme Picker (BGStudio .bgs-seg style) */
+/* 2-Column Theme Swatch Picker Grid (BGStudio style) */
 .avm-root .avm-theme-settings {
     padding: 12px !important;
-    border-radius: 12px !important;
+    border-radius: 13px !important;
     border: 1px solid var(--avm-line) !important;
     background: var(--avm-surface) !important;
 }
 
-.avm-root .avm-theme-choices {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 4px !important;
-    padding: 3px !important;
-    border-radius: 10px !important;
-    background: var(--avm-faint) !important;
+.avm-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
 }
 
-.avm-root .avm-theme-choice span {
-    border: 0 !important;
-    border-radius: 7px !important;
-    background: transparent !important;
-    padding: 6px 8px !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    color: var(--avm-muted) !important;
-    justify-content: center;
+.avm-theme-card-opt {
+    position: relative;
+    display: block;
+    margin: 0;
+    cursor: pointer;
 }
 
-.avm-root .avm-theme-choice input:checked + span {
-    background: var(--avm-surface) !important;
-    color: var(--avm-fg) !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14) !important;
+.avm-theme-card-opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.avm-theme-card-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--avm-line);
+    background: var(--avm-bg);
+    color: var(--avm-fg);
+    font-size: 12px;
+    font-weight: 550;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.avm-theme-card-opt:hover .avm-theme-card-inner {
+    border-color: color-mix(in srgb, var(--avm-fg) 26%, var(--avm-line));
+}
+
+.avm-theme-card-opt input:checked + .avm-theme-card-inner {
+    border-color: var(--avm-accent);
+    background: var(--avm-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--avm-accent);
+    font-weight: 650;
+}
+
+.avm-theme-card-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.avm-theme-card-label i {
+    font-size: 11px;
+    opacity: 0.78;
+}
+
+.avm-theme-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+}
+
+.avm-theme-swatches i {
+    display: block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(128, 128, 128, 0.35);
 }
 
 /* ---------- Hard-Reset & Elevate ALL Inputs, Textareas, Selects ---------- */
@@ -2981,9 +3216,15 @@ aside.avm-root.avm-panel.is-open {
 }
 
 @media (max-width: 768px) {
-    .avm-select-wrap.is-compact .avm-select-trigger {
-        height: 30px;
-        font-size: 12.5px;
+    .avm-root .avm-chip-control,
+    .avm-root .avm-select-wrap.is-compact .avm-select-trigger {
+        height: 29px !important;
+        min-height: 29px !important;
+        font-size: 12px !important;
+        padding: 0 9px !important;
+    }
+    .avm-list-count {
+        font-size: 11.5px !important;
     }
     .avm-head {
         padding: 10px 12px 9px !important;
