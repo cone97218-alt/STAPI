@@ -54,9 +54,9 @@
     --avm-primary-hover: var(--avm-theme-primary-hover, color-mix(in srgb, var(--avm-accent) 85%, #fff));
     --avm-accent-soft: var(--avm-theme-accent-soft, color-mix(in srgb, var(--avm-accent) 18%, transparent));
     --avm-accent-ink: var(--avm-theme-accent-ink, #fff);
-    --avm-ok: var(--avm-theme-ok, #4fbf8a);
-    --avm-warn: var(--avm-theme-warn, #e0a447);
-    --avm-danger: var(--avm-theme-danger, #e5675e);
+    --avm-ok: var(--avm-theme-ok, #8fa696);
+    --avm-warn: var(--avm-theme-warn, #c4ab8c);
+    --avm-danger: var(--avm-theme-danger, #c28d8d);
     --avm-radius: 12px;
     --avm-shadow: var(--avm-theme-shadow, 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25));
     font-family: var(--mainFontFamily, inherit);
@@ -2198,44 +2198,44 @@ aside.avm-root.avm-panel.is-open {
     font-weight: 400 !important;
 }
 
-/* Refined Light Theme (crisp alabaster + pure white cards, zero muddy blue) */
+/* Refined Light Theme (crisp alabaster + Morandi accents) */
 :root[data-avm-theme="light"] {
     --avm-theme-scheme: light;
-    --avm-theme-bg: #f6f6f8;
-    --avm-theme-fg: #141418;
-    --avm-theme-muted: #71717c;
-    --avm-theme-faint: #ececf0;
-    --avm-theme-line: #e4e4e9;
-    --avm-theme-surface: #ffffff;
+    --avm-theme-bg: #f5f4f1;
+    --avm-theme-fg: #262524;
+    --avm-theme-muted: #787570;
+    --avm-theme-faint: #eceae5;
+    --avm-theme-line: #e2dfd9;
+    --avm-theme-surface: #fbfaf8;
     --avm-theme-input: #ffffff;
-    --avm-theme-accent: #18181c;
-    --avm-theme-accent-soft: #e9eaef;
+    --avm-theme-accent: #5c6f84;
+    --avm-theme-accent-soft: #e6ebf0;
     --avm-theme-accent-ink: #ffffff;
-    --avm-theme-primary-hover: #2d2d35;
-    --avm-theme-ok: #15803d;
-    --avm-theme-warn: #b45309;
-    --avm-theme-danger: #dc2626;
-    --avm-theme-shadow: 0 20px 56px rgba(0, 0, 0, 0.14), 0 2px 10px rgba(0, 0, 0, 0.06);
+    --avm-theme-primary-hover: #4b5d70;
+    --avm-theme-ok: #6d8474;
+    --avm-theme-warn: #a88a67;
+    --avm-theme-danger: #a86b6b;
+    --avm-theme-shadow: 0 20px 56px rgba(32, 30, 26, 0.13), 0 2px 10px rgba(32, 30, 26, 0.06);
 }
 
-/* Refined Dark Theme (obsidian charcoal + quiet hairline cards) */
+/* Refined Dark Theme (obsidian charcoal + Morandi muted tones) */
 :root[data-avm-theme="dark"] {
     --avm-theme-scheme: dark;
-    --avm-theme-bg: #0f1014;
-    --avm-theme-fg: #f3f3f6;
-    --avm-theme-muted: #8b8c98;
-    --avm-theme-faint: rgba(255, 255, 255, 0.06);
-    --avm-theme-line: rgba(255, 255, 255, 0.09);
-    --avm-theme-surface: #16171d;
-    --avm-theme-input: #13141a;
-    --avm-theme-accent: #60a5fa;
-    --avm-theme-accent-soft: rgba(96, 165, 250, 0.14);
-    --avm-theme-accent-ink: #0b1120;
-    --avm-theme-primary-hover: #7cb6fb;
-    --avm-theme-ok: #4ade80;
-    --avm-theme-warn: #fbbf24;
-    --avm-theme-danger: #f87171;
-    --avm-theme-danger-ink: #1f0c0e;
+    --avm-theme-bg: #121316;
+    --avm-theme-fg: #ebe9e4;
+    --avm-theme-muted: #93908a;
+    --avm-theme-faint: rgba(235, 233, 228, 0.06);
+    --avm-theme-line: rgba(235, 233, 228, 0.09);
+    --avm-theme-surface: #191a1f;
+    --avm-theme-input: #15161b;
+    --avm-theme-accent: #8fa3b8;
+    --avm-theme-accent-soft: rgba(143, 163, 184, 0.16);
+    --avm-theme-accent-ink: #12161c;
+    --avm-theme-primary-hover: #a5b7c9;
+    --avm-theme-ok: #8fa696;
+    --avm-theme-warn: #c4ab8c;
+    --avm-theme-danger: #c28d8d;
+    --avm-theme-danger-ink: #1c1212;
     --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -2461,10 +2461,11 @@ aside.avm-root.avm-panel.is-open {
     border: 1px solid transparent;
 }
 
+.avm-root .avm-badge.is-ok,
 .avm-root .avm-badge.is-balance {
-    background: color-mix(in srgb, var(--avm-ok) 14%, transparent) !important;
+    background: color-mix(in srgb, var(--avm-ok) 13%, transparent) !important;
     color: var(--avm-ok) !important;
-    border-color: color-mix(in srgb, var(--avm-ok) 26%, transparent) !important;
+    border-color: color-mix(in srgb, var(--avm-ok) 22%, transparent) !important;
 }
 
 .avm-root .avm-badge.is-muted {

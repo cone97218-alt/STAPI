@@ -417,10 +417,23 @@ export function httpMessage(status) {
     return `请求失败（${status}）`;
 }
 
+const MORANDI_AVATARS = [
+    '#7d9184', // 鼠尾草灰绿
+    '#7d8fa3', // 雾霾蓝
+    '#9b899e', // 烟灰紫
+    '#b08c84', // 陶土粉
+    '#a6967a', // 燕麦驼
+    '#7c9699', // 灰蓝绿
+    '#8d889c', // 丁香灰
+    '#a3848e', // 干枯玫瑰
+    '#8a947d', // 苔藓灰
+    '#998778', // 暖可可灰
+];
+
 export function colorFor(seed) {
     let h = 0;
-    for (const ch of String(seed || '?')) h = (h * 31 + ch.codePointAt(0)) % 360;
-    return `hsl(${h} 62% 58%)`;
+    for (const ch of String(seed || '?')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return MORANDI_AVATARS[h % MORANDI_AVATARS.length];
 }
 
 export function initials(name) {

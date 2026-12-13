@@ -1,4 +1,4 @@
-// STAPI Bundle | build 13a71ee4ec | v1.0.0 | 2026-12-13T22:54:06.128Z
+// STAPI Bundle | build b9766b86bd | v1.0.0 | 2026-12-13T22:56:53.698Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"13a71ee4ec","buildTime":"2026-12-13T22:54:06.128Z"};
+  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"b9766b86bd","buildTime":"2026-12-13T22:56:53.698Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -110,9 +110,9 @@
     --avm-primary-hover: var(--avm-theme-primary-hover, color-mix(in srgb, var(--avm-accent) 85%, #fff));\r
     --avm-accent-soft: var(--avm-theme-accent-soft, color-mix(in srgb, var(--avm-accent) 18%, transparent));\r
     --avm-accent-ink: var(--avm-theme-accent-ink, #fff);\r
-    --avm-ok: var(--avm-theme-ok, #4fbf8a);\r
-    --avm-warn: var(--avm-theme-warn, #e0a447);\r
-    --avm-danger: var(--avm-theme-danger, #e5675e);\r
+    --avm-ok: var(--avm-theme-ok, #8fa696);\r
+    --avm-warn: var(--avm-theme-warn, #c4ab8c);\r
+    --avm-danger: var(--avm-theme-danger, #c28d8d);\r
     --avm-radius: 12px;\r
     --avm-shadow: var(--avm-theme-shadow, 0 18px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25));\r
     font-family: var(--mainFontFamily, inherit);\r
@@ -2254,44 +2254,44 @@ aside.avm-root.avm-panel.is-open {\r
     font-weight: 400 !important;\r
 }\r
 \r
-/* Refined Light Theme (crisp alabaster + pure white cards, zero muddy blue) */\r
+/* Refined Light Theme (crisp alabaster + Morandi accents) */\r
 :root[data-avm-theme="light"] {\r
     --avm-theme-scheme: light;\r
-    --avm-theme-bg: #f6f6f8;\r
-    --avm-theme-fg: #141418;\r
-    --avm-theme-muted: #71717c;\r
-    --avm-theme-faint: #ececf0;\r
-    --avm-theme-line: #e4e4e9;\r
-    --avm-theme-surface: #ffffff;\r
+    --avm-theme-bg: #f5f4f1;\r
+    --avm-theme-fg: #262524;\r
+    --avm-theme-muted: #787570;\r
+    --avm-theme-faint: #eceae5;\r
+    --avm-theme-line: #e2dfd9;\r
+    --avm-theme-surface: #fbfaf8;\r
     --avm-theme-input: #ffffff;\r
-    --avm-theme-accent: #18181c;\r
-    --avm-theme-accent-soft: #e9eaef;\r
+    --avm-theme-accent: #5c6f84;\r
+    --avm-theme-accent-soft: #e6ebf0;\r
     --avm-theme-accent-ink: #ffffff;\r
-    --avm-theme-primary-hover: #2d2d35;\r
-    --avm-theme-ok: #15803d;\r
-    --avm-theme-warn: #b45309;\r
-    --avm-theme-danger: #dc2626;\r
-    --avm-theme-shadow: 0 20px 56px rgba(0, 0, 0, 0.14), 0 2px 10px rgba(0, 0, 0, 0.06);\r
+    --avm-theme-primary-hover: #4b5d70;\r
+    --avm-theme-ok: #6d8474;\r
+    --avm-theme-warn: #a88a67;\r
+    --avm-theme-danger: #a86b6b;\r
+    --avm-theme-shadow: 0 20px 56px rgba(32, 30, 26, 0.13), 0 2px 10px rgba(32, 30, 26, 0.06);\r
 }\r
 \r
-/* Refined Dark Theme (obsidian charcoal + quiet hairline cards) */\r
+/* Refined Dark Theme (obsidian charcoal + Morandi muted tones) */\r
 :root[data-avm-theme="dark"] {\r
     --avm-theme-scheme: dark;\r
-    --avm-theme-bg: #0f1014;\r
-    --avm-theme-fg: #f3f3f6;\r
-    --avm-theme-muted: #8b8c98;\r
-    --avm-theme-faint: rgba(255, 255, 255, 0.06);\r
-    --avm-theme-line: rgba(255, 255, 255, 0.09);\r
-    --avm-theme-surface: #16171d;\r
-    --avm-theme-input: #13141a;\r
-    --avm-theme-accent: #60a5fa;\r
-    --avm-theme-accent-soft: rgba(96, 165, 250, 0.14);\r
-    --avm-theme-accent-ink: #0b1120;\r
-    --avm-theme-primary-hover: #7cb6fb;\r
-    --avm-theme-ok: #4ade80;\r
-    --avm-theme-warn: #fbbf24;\r
-    --avm-theme-danger: #f87171;\r
-    --avm-theme-danger-ink: #1f0c0e;\r
+    --avm-theme-bg: #121316;\r
+    --avm-theme-fg: #ebe9e4;\r
+    --avm-theme-muted: #93908a;\r
+    --avm-theme-faint: rgba(235, 233, 228, 0.06);\r
+    --avm-theme-line: rgba(235, 233, 228, 0.09);\r
+    --avm-theme-surface: #191a1f;\r
+    --avm-theme-input: #15161b;\r
+    --avm-theme-accent: #8fa3b8;\r
+    --avm-theme-accent-soft: rgba(143, 163, 184, 0.16);\r
+    --avm-theme-accent-ink: #12161c;\r
+    --avm-theme-primary-hover: #a5b7c9;\r
+    --avm-theme-ok: #8fa696;\r
+    --avm-theme-warn: #c4ab8c;\r
+    --avm-theme-danger: #c28d8d;\r
+    --avm-theme-danger-ink: #1c1212;\r
     --avm-theme-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 2px 12px rgba(0, 0, 0, 0.35);\r
 }\r
 \r
@@ -2517,10 +2517,11 @@ aside.avm-root.avm-panel.is-open {\r
     border: 1px solid transparent;\r
 }\r
 \r
+.avm-root .avm-badge.is-ok,\r
 .avm-root .avm-badge.is-balance {\r
-    background: color-mix(in srgb, var(--avm-ok) 14%, transparent) !important;\r
+    background: color-mix(in srgb, var(--avm-ok) 13%, transparent) !important;\r
     color: var(--avm-ok) !important;\r
-    border-color: color-mix(in srgb, var(--avm-ok) 26%, transparent) !important;\r
+    border-color: color-mix(in srgb, var(--avm-ok) 22%, transparent) !important;\r
 }\r
 \r
 .avm-root .avm-badge.is-muted {\r
@@ -3440,10 +3441,32 @@ ${str(password)}`);
     if (status >= 500) return `服务端出错（${status}）`;
     return `请求失败（${status}）`;
   }
+  var MORANDI_AVATARS = [
+    "#7d9184",
+    // 鼠尾草灰绿
+    "#7d8fa3",
+    // 雾霾蓝
+    "#9b899e",
+    // 烟灰紫
+    "#b08c84",
+    // 陶土粉
+    "#a6967a",
+    // 燕麦驼
+    "#7c9699",
+    // 灰蓝绿
+    "#8d889c",
+    // 丁香灰
+    "#a3848e",
+    // 干枯玫瑰
+    "#8a947d",
+    // 苔藓灰
+    "#998778"
+    // 暖可可灰
+  ];
   function colorFor(seed) {
     let h = 0;
-    for (const ch of String(seed || "?")) h = (h * 31 + ch.codePointAt(0)) % 360;
-    return `hsl(${h} 62% 58%)`;
+    for (const ch of String(seed || "?")) h = h * 31 + ch.codePointAt(0) >>> 0;
+    return MORANDI_AVATARS[h % MORANDI_AVATARS.length];
   }
   function initials(name) {
     const s = str(name);
