@@ -153,7 +153,7 @@ async function fetchRemote(relPath, sha) {
 
 function bundleBuildHash(code) {
     const head = String(code || '').slice(0, 320);
-    const m = /STAPI Bundle[^|]*\|\s*build\s+([0-9a-f]{6,40})/i.exec(head);
+    const m = /STAPI Bundle[^\n]*\|\s*build\s+([0-9a-f]{6,40})/i.exec(head);
     return m ? m[1].toLowerCase() : '';
 }
 

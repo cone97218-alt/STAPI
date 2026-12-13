@@ -1,4 +1,4 @@
-// STAPI Bundle | v1.0.0 | build 97518cb25d | 2026-12-13T22:44:56.456Z
+// STAPI Bundle | build 9954e593f1 | v1.0.0 | 2026-12-13T22:48:39.939Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"97518cb25d","buildTime":"2026-12-13T22:44:56.456Z"};
+  __host.__STAPI_META__ = {"version":"1.0.0","buildHash":"9954e593f1","buildTime":"2026-12-13T22:48:39.939Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -6855,7 +6855,7 @@ ${urlIdentity(c.url)}`;
   }
   function bundleBuildHash(code) {
     const head = String(code || "").slice(0, 320);
-    const m = /STAPI Bundle[^|]*\|\s*build\s+([0-9a-f]{6,40})/i.exec(head);
+    const m = /STAPI Bundle[^\n]*\|\s*build\s+([0-9a-f]{6,40})/i.exec(head);
     return m ? m[1].toLowerCase() : "";
   }
   function updateState() {

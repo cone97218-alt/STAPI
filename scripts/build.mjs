@@ -36,7 +36,7 @@ async function build() {
     buildTime,
   };
 
-  const wrappedBundle = `// STAPI Bundle | v${pkg.version} | build ${buildHash} | ${buildTime}
+  const wrappedBundle = `// STAPI Bundle | build ${buildHash} | v${pkg.version} | ${buildTime}
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
