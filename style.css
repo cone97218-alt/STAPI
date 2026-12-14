@@ -2460,8 +2460,26 @@ aside.avm-root.avm-panel.is-open {
     min-width: 0;
     padding: 6px 10px;
     border-radius: 9px;
-    background: var(--avm-surface);
-    border: 1px solid var(--avm-line);
+    background: var(--avm-surface) !important;
+    border: 1px solid var(--avm-line) !important;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.avm-head-model-bar:hover {
+    border-color: var(--avm-accent) !important;
+}
+
+.avm-head-model-bar:active {
+    transform: scale(0.99);
+}
+
+.avm-head-model-caret {
+    flex: none;
+    font-size: 10.5px;
+    color: var(--avm-muted);
+    margin-left: 2px;
 }
 
 .avm-model-tag {
@@ -3722,13 +3740,48 @@ aside.avm-root.avm-panel.is-open {
     font-weight: 650;
 }
 
-/* Per-Model Breakdown Rows */
+/* Per-Model Breakdown Rows (Clickable Filter) */
+.avm-usage-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.avm-usage-filter .avm-select-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.avm-usage-filter .avm-select-trigger {
+    width: 100%;
+}
+
 .avm-model-stat-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0 !important;
+    background: transparent !important;
     padding: 9px 11px;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+
+.avm-model-stat-row:hover {
+    background: var(--avm-faint) !important;
+}
+
+.avm-model-stat-row.is-on {
+    background: var(--avm-accent-soft) !important;
 }
 
 .avm-model-stat-row + .avm-model-stat-row {
-    border-top: 1px solid var(--avm-line);
+    border-top: 1px solid var(--avm-line) !important;
+}
+
+.avm-model-custom {
+    color: var(--avm-accent) !important;
+    font-weight: 600;
 }
 
 @media (max-width: 768px) {

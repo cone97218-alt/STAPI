@@ -422,7 +422,7 @@ export function formatMixedCost(cny, usd) {
     return formatCost(cny, 'CNY');
 }
 
-export function summarizeUsage(range = 'today') {
+export function summarizeUsage(range = 'today', modelFilter = '') {
     const now = new Date();
     let since = 0;
     if (range === 'today') {
@@ -433,7 +433,22 @@ export function summarizeUsage(range = 'today') {
         since = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     }
 
-    const filtered = since ? records.filter(r => r.at >= since) : records;
+    const isLast = range === 'last';
+    const cleanFilter = String(modelFilter || '').trim();
+    const availableModels = [];
+    const seenModels = new Set();
+    for (let i = records.length - 1; i >= 0; i--) {
+        const m = records[i]?.model;
+        if (m && !seenModels.has(m)) {
+            seenModels.add(m);
+            availableModels.push(m);
+        }
+    }
+
+    const rangePool = since ? records.filter(r => r.at >= since) : records;
+    const modelPool = cleanFilter ? rangePool.filter(r => (r.model || 'unknown') === cleanFilter) : rangePool;
+    const filtered = isLast ? (modelPool.length ? [modelPool[modelPool.length - 1]] : []) : modelPool;
+    const byModelSource = isLast ? records : rangePool;
     let inputTokens = 0;
     let cachedTokens = 0;
     let outputTokens = 0;
@@ -495,7 +510,9 @@ export function summarizeUsage(range = 'today') {
         if (r.currency === 'USD') curCh.costUsd += r.cost || 0;
         else curCh.costCny += r.cost || 0;
         byChannelMap.set(chKey, curCh);
+    }
 
+    for (const r of byModelSource) {
         // Per-model aggregation
         const mKey = r.model || 'unknown';
         const curM = byModelMap.get(mKey) || {
@@ -544,6 +561,9 @@ export function summarizeUsage(range = 'today') {
         .sort((a, b) => (b.costCny + b.costUsd * USD_TO_CNY) - (a.costCny + a.costUsd * USD_TO_CNY) || b.count - a.count);
 
     return {
+        isLast,
+        lastRecord: filtered.length ? filtered[filtered.length - 1] : null,
+        availableModels,
         count: filtered.length,
         inputTokens,
         cachedTokens,

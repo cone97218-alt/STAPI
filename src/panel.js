@@ -39,7 +39,8 @@ function applyTheme() {
 let ctx = null;
 let root = null;
 let view = 'list'; // list | usage | edit | import | settings
-let usageRange = 'today'; // today | 7d | month | all
+let usageRange = 'today'; // last | today | 7d | month | all
+let usageModel = ''; // '' = all, '__current__' = active ST model, or exact model name
 let usageMetricsOpen = false;
 const expandedCards = new Set(); // profile ids expanded while in compact card mode
 let editId = null;
@@ -823,9 +824,12 @@ function selectedUsageMetrics() {
 }
 
 function usageView() {
-    const s = summarizeUsage(usageRange);
+    const curStModel = st.currentModel();
+    const resolvedModelFilter = usageModel === '__current__' ? curStModel : usageModel;
+    const s = summarizeUsage(usageRange, resolvedModelFilter);
     const activeMetrics = selectedUsageMetrics();
     const ranges = [
+        ['last', '上一轮'],
         ['today', '今日'],
         ['7d', '近 7 天'],
         ['month', '本月'],
@@ -834,8 +838,21 @@ function usageView() {
     const costText = formatMixedCost(s.costCny, s.costUsd);
     const inCostText = formatMixedCost(s.inputCostCny, s.inputCostUsd);
     const outCostText = formatMixedCost(s.outputCostCny, s.outputCostUsd);
+    const lastRec = s.lastRecord;
+    const lastSub = lastRec ? `${lastRec.channel || '未连接'} · ${lastRec.model || 'unknown'}` : '暂无记录';
 
-    const kpiData = {
+    const kpiData = s.isLast ? {
+        cost: { label: '本轮消耗', val: costText, sub: lastSub },
+        tokens: { label: '本轮 Token', val: formatTokens(s.totalTokens), sub: `↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}` },
+        cache: { label: '本轮缓存', val: `${s.cacheRate}%`, sub: `命中 ${formatTokens(s.cachedTokens)}` },
+        speed: { label: '生成速率', val: s.avgTokPerSec ? `${s.avgTokPerSec}` : '—', sub: 'tokens / s' },
+        duration: { label: '本轮耗时', val: s.avgDurationSec ? `${s.avgDurationSec}s` : '—', sub: '单轮总耗时' },
+        ttft: { label: '首字速度', val: s.avgTtftSec ? `${s.avgTtftSec}s` : '—', sub: 'TTFT 实测' },
+        reasoning: { label: '思维链', val: formatTokens(s.reasoningTokens), sub: '本轮思考 Token' },
+        reasoningHit: { label: '思维链状态', val: s.count ? (s.reasoningHits ? '已触发' : '未触发') : '—', sub: lastRec ? lastRec.model : '暂无记录' },
+        inputCost: { label: '本轮输入费', val: inCostText, sub: `含缓存 ${formatTokens(s.cachedTokens)}` },
+        outputCost: { label: '本轮输出费', val: outCostText, sub: `输出 ${formatTokens(s.outputTokens)}` },
+    } : {
         cost: { label: '总消耗', val: costText, sub: `${s.count} 次调用` },
         tokens: { label: '总 Token', val: formatTokens(s.totalTokens), sub: `↑${formatTokens(s.inputTokens)} · ↓${formatTokens(s.outputTokens)}` },
         cache: { label: '缓存命中', val: `${s.cacheRate}%`, sub: `命中 ${formatTokens(s.cachedTokens)}` },
@@ -847,6 +864,15 @@ function usageView() {
         inputCost: { label: '输入费用', val: inCostText, sub: `含缓存 ${formatTokens(s.cachedTokens)}` },
         outputCost: { label: '输出费用', val: outCostText, sub: `输出 ${formatTokens(s.outputTokens)}` },
     };
+
+    const modelFilterOptions = [
+        { value: '', label: '全部模型（混合）' },
+        ...(curStModel ? [{ value: '__current__', label: `当前：${curStModel}` }] : []),
+        ...(s.availableModels.length ? [{
+            group: '按历史模型独立统计',
+            items: s.availableModels.map(m => ({ value: m, label: m })),
+        }] : []),
+    ];
 
     const kpiCardsHtml = activeMetrics.map(id => {
         const d = kpiData[id];
@@ -873,7 +899,8 @@ function usageView() {
 
     const modelRows = s.byModel.map(m => {
         const spent = formatMixedCost(m.costCny, m.costUsd);
-        return `<div class="avm-model-stat-row">
+        const picked = resolvedModelFilter === m.model;
+        return `<button type="button" class="avm-model-stat-row${picked ? ' is-on' : ''}" data-act="usage-pick-model" data-model="${esc(m.model)}" title="${picked ? '点击取消筛选，恢复全部模型' : '点击仅查看该模型的用量统计'}">
             <div class="avm-feed-top">
                 <span class="avm-feed-model" title="${esc(m.model)}">${esc(m.model)}</span>
                 <span class="avm-feed-cost">${esc(spent)}</span>
@@ -886,7 +913,7 @@ function usageView() {
                 ${m.avgTokPerSec ? `<span>${m.avgTokPerSec} t/s</span>` : ''}
                 ${m.avgDurationSec ? `<span>${m.avgDurationSec}s</span>` : ''}
             </div>
-        </div>`;
+        </button>`;
     }).join('');
 
     const ledgerRows = s.byChannel.map(ch => {
@@ -952,8 +979,19 @@ function usageView() {
                 ${ranges.map(([k, lbl]) => `<button type="button" class="avm-range-btn${usageRange === k ? ' is-on' : ''}" data-act="usage-range" data-range="${k}">${lbl}</button>`).join('')}
             </div>
             <button type="button" class="avm-icon-btn${usageMetricsOpen ? ' is-on' : ''}" data-act="usage-metrics-toggle" title="自定义展示指标" aria-label="自定义展示指标"><i class="fa-solid fa-sliders"></i></button>
-            ${s.count ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ''}
+            ${s.count || s.availableModels.length ? '<button type="button" class="avm-icon-btn" data-act="usage-clear" title="清空用量记录" aria-label="清空用量记录"><i class="fa-solid fa-trash-can"></i></button>' : ''}
         </div>
+        ${s.availableModels.length || curStModel ? `<div class="avm-usage-filter">
+            ${customSelectHtml({
+                id: 'usageModel',
+                role: 'usageModel',
+                value: usageModel,
+                options: modelFilterOptions,
+                compact: true,
+                icon: 'microchip',
+            })}
+            ${curStModel ? `<button type="button" class="avm-chip-control${usageModel === '__current__' ? ' is-active-pill' : ''}" data-act="usage-current-model" aria-pressed="${usageModel === '__current__'}" title="仅看当前正在使用的模型"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span>只看当前</span></button>` : ''}
+        </div>` : ''}
         ${metricPickerHtml}
         <div class="avm-kpi-grid">${kpiCardsHtml}</div>
         ${s.totalTokens > 0 ? `<div class="avm-tok-bar-card">
@@ -968,13 +1006,13 @@ function usageView() {
                 <span><i class="is-out"></i>输出 ${pOut}%</span>
             </div>
         </div>` : ''}
-        ${s.count ? `
-            ${modelRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">按模型统计</div><div class="avm-feed-list">${modelRows}</div></div>` : ''}
-            ${ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ''}
-            <div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>
+        ${s.count || modelRows ? `
+            ${modelRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">按模型统计${resolvedModelFilter ? '（点击可取消筛选）' : '（点击可独立筛选）'}</div><div class="avm-feed-list">${modelRows}</div></div>` : ''}
+            ${s.count && ledgerRows ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">渠道账本</div><div class="avm-ledger-list">${ledgerRows}</div></div>` : ''}
+            ${s.count ? `<div class="avm-usage-sec"><div class="avm-usage-sec-title">最近调用</div><div class="avm-feed-list">${recentRows}</div></div>` : ''}
         ` : `<div class="avm-empty">
             <i class="fa-solid fa-chart-simple"></i>
-            <p>暂无调用记录</p>
+            <p>${resolvedModelFilter ? '该模型在此时间范围内暂无调用记录' : '暂无调用记录'}</p>
         </div>`}`;
 }
 
@@ -1233,6 +1271,10 @@ function modelPlaceholder(models) {
 // The list is its own layer over the whole panel, not a dropdown under the box: a dropdown inside the
 // narrow form column overlapped the fields below and, with a translucent theme, let them show through.
 let modelSheet = null;
+let modelSheetMode = 'edit'; // 'edit' | 'quick'
+let quickModelProfileId = null;
+let quickModelsFallback = [];
+let quickModelBusy = false;
 
 const modelSheetOpen = () => !!modelSheet?.isConnected;
 
@@ -1267,21 +1309,44 @@ function ensureModelSheet() {
     return modelSheet;
 }
 
+function sheetModels() {
+    if (modelSheetMode === 'quick') {
+        const p = quickModelProfileId ? store.get(quickModelProfileId) : null;
+        const base = p?.models?.length ? p.models : quickModelsFallback;
+        const cur = st.currentModel();
+        if (cur && !base.includes(cur)) return [cur, ...base];
+        return base;
+    }
+    return editorModels();
+}
+
+function sheetCurrentModel() {
+    if (modelSheetMode === 'quick') return st.currentModel() || '';
+    return root.querySelector('[name="model"]')?.value.trim() || '';
+}
+
 function renderModelList() {
     if (!modelSheet) return;
-    const models = editorModels();
-    const q = modelSheet.querySelector('[data-role="model-search"]').value.trim().toLowerCase();
+    const models = sheetModels();
+    const rawQ = modelSheet.querySelector('[data-role="model-search"]').value.trim();
+    const q = rawQ.toLowerCase();
     const shown = q ? models.filter(m => m.toLowerCase().includes(q)) : models;
-    const cur = root.querySelector('[name="model"]')?.value.trim() || '';
-    const { fav, rest } = splitFavorites(shown, editorFavs());
+    const cur = sheetCurrentModel();
+    const favs = sheetFavs();
+    const canFav = modelSheetMode === 'edit' || !!quickModelProfileId;
+    const { fav, rest } = splitFavorites(shown, favs);
     const item = (m, starred) => `<li role="option" data-model="${esc(m)}" aria-selected="${m === cur}" class="${m === cur ? 'is-on' : ''}">
         <span class="avm-model-name">${esc(m)}</span>
-        <button type="button" class="avm-model-fav${starred ? ' is-fav' : ''}" data-fav="${esc(m)}" title="${starred ? '取消收藏' : '收藏，排到最上面'}" aria-label="${starred ? '取消收藏' : '收藏'} ${esc(m)}" aria-pressed="${starred}"><i class="fa-${starred ? 'solid' : 'regular'} fa-star"></i></button>
+        ${canFav ? `<button type="button" class="avm-model-fav${starred ? ' is-fav' : ''}" data-fav="${esc(m)}" title="${starred ? '取消收藏' : '收藏，排到最上面'}" aria-label="${starred ? '取消收藏' : '收藏'} ${esc(m)}" aria-pressed="${starred}"><i class="fa-${starred ? 'solid' : 'regular'} fa-star"></i></button>` : ''}
     </li>`;
     const restShown = rest.slice(0, 300);
+    const customRow = modelSheetMode === 'quick' && rawQ && !models.includes(rawQ)
+        ? `<li role="option" class="avm-model-custom" data-model="${esc(rawQ)}"><span class="avm-model-name"><i class="fa-solid fa-wand-magic-sparkles"></i> 使用自定义模型：${esc(rawQ)}</span></li>`
+        : '';
     modelSheet.querySelector('.avm-model-count').textContent = q ? `${shown.length} / ${models.length}` : `${models.length} 个`;
-    modelSheet.querySelector('.avm-model-list').innerHTML = shown.length
-        ? (fav.length ? `<li class="avm-model-group"><i class="fa-solid fa-star"></i>收藏</li>${fav.map(m => item(m, true)).join('')}` : '')
+    modelSheet.querySelector('.avm-model-list').innerHTML = (shown.length || customRow)
+        ? customRow
+            + (fav.length ? `<li class="avm-model-group"><i class="fa-solid fa-star"></i>收藏</li>${fav.map(m => item(m, true)).join('')}` : '')
             + (fav.length && restShown.length ? '<li class="avm-model-group">全部模型</li>' : '')
             + restShown.map(m => item(m, false)).join('')
             + (rest.length > 300 ? `<li class="avm-model-more">还有 ${rest.length - 300} 个，输入关键字筛选</li>` : '')
@@ -1296,15 +1361,24 @@ function editorFavs() {
     return p ? p.favModels : draftFavs;
 }
 
+function sheetFavs() {
+    if (modelSheetMode === 'quick') {
+        const p = quickModelProfileId ? store.get(quickModelProfileId) : null;
+        return p ? p.favModels : [];
+    }
+    return editorFavs();
+}
+
 function toggleFavModel(model) {
-    const list = editorFavs();
+    const list = sheetFavs();
     const next = list.includes(model) ? list.filter(m => m !== model) : [...list, model];
-    const p = editId && store.get(editId);
+    const targetId = modelSheetMode === 'quick' ? quickModelProfileId : editId;
+    const p = targetId && store.get(targetId);
     if (p) {
         // Written straight onto the profile: starring is not an edit of the form and must not wait for 保存.
         p.favModels = next;
         ctx.saveSettingsDebounced();
-    } else {
+    } else if (modelSheetMode === 'edit') {
         draftFavs = next;
     }
     const scroll = modelSheet.querySelector('.avm-model-list').scrollTop;
@@ -1312,9 +1386,10 @@ function toggleFavModel(model) {
     modelSheet.querySelector('.avm-model-list').scrollTop = scroll;
 }
 
-function openModelMenu() {
-    if (!editorModels().length || !root.querySelector('[name="model"]')) return closeModelMenu();
+function openModelSheetUI(titleText = '选择模型') {
     ensureModelSheet();
+    const titleEl = modelSheet.querySelector('.avm-subhead h3');
+    if (titleEl) titleEl.textContent = titleText;
     if (!modelSheetOpen()) {
         const search = modelSheet.querySelector('[data-role="model-search"]');
         search.value = '';
@@ -1325,6 +1400,55 @@ function openModelMenu() {
     }
     renderModelList();
     modelSheet.querySelector('.is-on')?.scrollIntoView({ block: 'center' });
+}
+
+function openModelMenu() {
+    if (!editorModels().length || !root.querySelector('[name="model"]')) return closeModelMenu();
+    modelSheetMode = 'edit';
+    openModelSheetUI('选择模型');
+}
+
+async function openQuickModelMenu() {
+    if (quickModelBusy) return;
+    const activeProfile = store.profiles.find(p => isActiveInST(p)) || null;
+    if (activeProfile) {
+        if (!activeProfile.models?.length) {
+            const fallback = st.availableModels();
+            if (activeProfile.url || activeProfile.key || activeProfile.stRef) {
+                quickModelBusy = true;
+                toastr.info('正在获取当前渠道模型列表…', TITLE, { timeOut: 1500 });
+                try {
+                    const res = await probe(activeProfile);
+                    if (res.ok && res.models?.length) {
+                        store.upsert({ id: activeProfile.id, models: res.models, modelsAt: Date.now() });
+                    } else if (!fallback.length) {
+                        toastr.warning(res.text || '未能获取到模型列表，请先测试连接', TITLE);
+                        return;
+                    }
+                } finally {
+                    quickModelBusy = false;
+                }
+            } else if (!fallback.length) {
+                toastr.info('当前渠道还没有缓存模型列表，请先测试连接', TITLE);
+                return;
+            }
+        }
+        modelSheetMode = 'quick';
+        quickModelProfileId = activeProfile.id;
+        quickModelsFallback = st.availableModels();
+        openModelSheetUI(`切换模型 · ${activeProfile.name}`);
+        return;
+    }
+
+    const nativeModels = st.availableModels();
+    if (!nativeModels.length) {
+        toastr.info('当前未匹配到已保存渠道，请先在配置列表启用一个渠道', TITLE);
+        return;
+    }
+    modelSheetMode = 'quick';
+    quickModelProfileId = null;
+    quickModelsFallback = nativeModels;
+    openModelSheetUI('切换当前模型');
 }
 
 function closeModelMenu() {
@@ -1582,6 +1706,9 @@ async function onClick(e) {
             store.setOption('sort', normalizeSort(value));
         } else if (role === 'syncTarget' && view === 'edit') {
             invalidateEditorTest();
+        } else if (role === 'usageModel') {
+            usageModel = value;
+            render();
         }
         return;
     }
@@ -1618,7 +1745,23 @@ async function onClick(e) {
     }
     const modelItem = e.target.closest('.avm-model-list [data-model]');
     if (modelItem) {
-        setModel(modelItem.dataset.model);
+        const chosen = modelItem.dataset.model;
+        if (modelSheetMode === 'quick') {
+            st.applyModel(chosen);
+            if (quickModelProfileId) {
+                const p = store.get(quickModelProfileId);
+                if (p && p.model !== chosen) {
+                    p.model = chosen;
+                    store.save();
+                }
+            }
+            closeModelMenu();
+            updateHeaderStatus();
+            render();
+            toastr.success(`已切换模型：${chosen}`, TITLE, { timeOut: 1500 });
+            return;
+        }
+        setModel(chosen);
         return closeModelMenu();
     }
     if (selecting && view === 'list') {
@@ -1807,6 +1950,18 @@ async function onClick(e) {
             usageRange = el.dataset.range || 'today';
             return render();
         }
+        case 'usage-current-model': {
+            usageModel = usageModel === '__current__' ? '' : '__current__';
+            return render();
+        }
+        case 'usage-pick-model': {
+            const m = el.dataset.model || '';
+            if (!m) return;
+            const curStModel = st.currentModel();
+            const resolved = usageModel === '__current__' ? curStModel : usageModel;
+            usageModel = resolved === m ? '' : m;
+            return render();
+        }
         case 'usage-metrics-toggle': {
             usageMetricsOpen = !usageMetricsOpen;
             return render();
@@ -1869,6 +2024,7 @@ async function onClick(e) {
             toastr[r === 'done' || r === 'same' ? 'success' : 'info'](syncLabel[r] || '没有同步', TITLE, { timeOut: 1600 });
             return refreshBindings();
         }
+        case 'head-model-pick': return openQuickModelMenu();
         case 'model-toggle': return modelSheetOpen() ? closeModelMenu() : openModelMenu();
         case 'model-close': return closeModelMenu();
         case 'model-clear': {
@@ -2305,10 +2461,11 @@ export function initPanel(context) {
                     <button type="button" class="avm-icon-btn" data-act="close" title="关闭" aria-label="关闭"><i class="fa-solid fa-xmark"></i></button>
                 </nav>
             </div>
-            <div class="avm-head-model-bar">
+            <button type="button" class="avm-head-model-bar" data-act="head-model-pick" title="点击切换当前渠道模型" aria-label="切换当前渠道模型">
                 <span class="avm-model-tag">MODEL</span>
                 <span class="avm-header-model" data-role="head-model">未选择模型</span>
-            </div>
+                <i class="fa-solid fa-chevron-down avm-head-model-caret" aria-hidden="true"></i>
+            </button>
         </header>
         <div class="avm-main-tabs" role="tablist">
             <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab">配置</button>

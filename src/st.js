@@ -435,6 +435,16 @@ export const st = {
         return '';
     },
 
+    availableModels() {
+        const s = ctx?.chatCompletionSettings;
+        if (currentMainApi() !== 'openai' || !s) return [];
+        const source = s.chat_completion_source;
+        const base = MODEL_FIELD[source] || source;
+        const sel = document.getElementById(`model_${base}_select`);
+        if (!sel) return [];
+        return [...new Set([...sel.options].map(o => String(o.value || '').trim()).filter(Boolean))];
+    },
+
     /** Short channel name for the header badge (can be abbreviated) + full model name. */
     currentChannelInfo(activeProfileName = '') {
         const SHORT_SOURCE = {
