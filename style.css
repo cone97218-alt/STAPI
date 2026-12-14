@@ -3154,16 +3154,19 @@ aside.avm-root.avm-panel.is-open {
 }
 
 /* ---------- Built-in Sleek Modal Dialog ---------- */
+.avm-panel-layer > .avm-dialog-overlay,
 .avm-dialog-overlay {
     position: fixed !important;
     inset: 0 !important;
     z-index: 2147483646 !important;
+    pointer-events: auto !important;
     display: grid !important;
     place-items: center !important;
     padding: 18px !important;
     background: rgba(0, 0, 0, 0.54) !important;
     backdrop-filter: blur(4px);
     animation: avm-fade-in 0.14s ease-out;
+    transition: opacity 0.12s ease;
 }
 
 .avm-dialog-box {

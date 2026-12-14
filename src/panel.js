@@ -94,12 +94,17 @@ async function copy(text, what) {
     toastr.success(`${what}已复制`, TITLE, { timeOut: 1200 });
 }
 
+function closeAllDialogs() {
+    document.querySelectorAll('.avm-dialog-overlay').forEach(el => el.remove());
+}
+
 function openModalDialog({ title, text, input = null, confirmText = '确定', cancelText = '取消', danger = false }) {
+    closeAllDialogs();
     return new Promise(resolve => {
         const overlay = document.createElement('div');
         overlay.className = 'avm-root avm-dialog-overlay';
         const stopProp = e => e.stopPropagation();
-        for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) overlay.addEventListener(ev, stopProp);
+        for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click']) overlay.addEventListener(ev, stopProp);
         overlay.innerHTML = `
             <div class="avm-dialog-box" role="dialog" aria-modal="true">
                 <div class="avm-dialog-title">${esc(title)}</div>
@@ -110,9 +115,13 @@ function openModalDialog({ title, text, input = null, confirmText = '确定', ca
                     <button type="button" class="avm-btn ${danger ? 'is-confirm' : 'is-primary'}" data-dlg="ok">${esc(confirmText)}</button>
                 </div>
             </div>`;
+        let done = false;
         const finish = val => {
+            if (done) return;
+            done = true;
             document.removeEventListener('keydown', onKey, true);
-            overlay.remove();
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.remove(), 120);
             resolve(val);
         };
         const inputEl = overlay.querySelector('.avm-dialog-input');
@@ -124,8 +133,15 @@ function openModalDialog({ title, text, input = null, confirmText = '确定', ca
             }
         };
         overlay.addEventListener('click', e => {
-            if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) finish(input !== null ? null : false);
-            else if (e.target.closest('[data-dlg="ok"]')) submit();
+            if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                finish(input !== null ? null : false);
+            } else if (e.target.closest('[data-dlg="ok"]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                submit();
+            }
         });
         document.addEventListener('keydown', onKey, true);
         (root?.closest('dialog[open]') || document.body).append(overlay);
@@ -187,13 +203,14 @@ function balanceBadge(p) {
 }
 
 function openWalletDialog(p) {
+    closeAllDialogs();
     return new Promise(resolve => {
         const mb = p.manualBalance || {};
         const cur = ['USD', 'CNY', 'CALLS'].includes(mb.currency) ? mb.currency : 'CNY';
         const overlay = document.createElement('div');
         overlay.className = 'avm-root avm-dialog-overlay';
         const stopProp = e => e.stopPropagation();
-        for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) overlay.addEventListener(ev, stopProp);
+        for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click']) overlay.addEventListener(ev, stopProp);
         overlay.innerHTML = `
             <div class="avm-dialog-box avm-wallet-box" role="dialog" aria-modal="true">
                 <div class="avm-dialog-title">渠道钱包 · ${esc(p.name)}</div>
@@ -237,9 +254,13 @@ function openWalletDialog(p) {
                 </div>
             </div>`;
         let selectedCur = cur;
+        let done = false;
         const finish = val => {
+            if (done) return;
+            done = true;
             document.removeEventListener('keydown', onKey, true);
-            overlay.remove();
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.remove(), 120);
             resolve(val);
         };
         const onKey = e => {
@@ -248,13 +269,25 @@ function openWalletDialog(p) {
         overlay.addEventListener('click', e => {
             const curBtn = e.target.closest('[data-cur]');
             if (curBtn) {
+                e.preventDefault();
+                e.stopPropagation();
                 selectedCur = curBtn.dataset.cur;
                 overlay.querySelectorAll('[data-cur]').forEach(b => b.classList.toggle('is-on', b === curBtn));
                 return;
             }
-            if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) return finish(null);
-            if (e.target.closest('[data-dlg="clear"]')) return finish({ clear: true });
+            if (e.target === overlay || e.target.closest('[data-dlg="cancel"]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return finish(null);
+            }
+            if (e.target.closest('[data-dlg="clear"]')) {
+                e.preventDefault();
+                e.stopPropagation();
+                return finish({ clear: true });
+            }
             if (e.target.closest('[data-dlg="ok"]')) {
+                e.preventDefault();
+                e.stopPropagation();
                 const rawAmt = overlay.querySelector('[data-w="amount"]').value.trim();
                 const rawIn = overlay.querySelector('[data-w="inPrice"]').value.trim();
                 const rawOut = overlay.querySelector('[data-w="outPrice"]').value.trim();
@@ -2210,10 +2243,10 @@ export function isPanelOpen() {
 }
 
 export function openPanel() {
-    // Always clear any lingering sub-overlay (e.g. model picker or custom dropdown) before opening,
-    // so exiting while inside model selection can never leave a stuck mask on next open.
+    // Always clear any lingering sub-overlay (e.g. model picker, dialogs, or custom dropdown) before opening.
     closeModelMenu();
     closeAllSelects();
+    closeAllDialogs();
     document.querySelectorAll('.avm-model-sheet').forEach(el => el.remove());
     backdropPressed = false;
     pageLayer = false;
@@ -2232,6 +2265,7 @@ export function openPanel() {
 export function closePanel() {
     closeModelMenu();
     closeAllSelects();
+    closeAllDialogs();
     clearTimeout(layerCheck);
     backdropPressed = false;
     pageLayer = false;
