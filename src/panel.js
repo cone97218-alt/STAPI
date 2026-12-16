@@ -36,14 +36,47 @@ function applyTheme() {
     document.documentElement.dataset.avmTheme = normalizeTheme(store.options.theme);
 }
 
-const EXTENSION_ROUTE_DEFS = [
-    { id: 'baibai-image', name: '柏宝绘', desc: '自动配图 · 漫画分镜 · 角色侧写', icon: 'fa-palette' },
-    { id: 'baibai-album', name: '柏宝绘相册', desc: '画卷分镜 · 留声文稿', icon: 'fa-images' },
-    { id: 'duanping', name: '晋江段评', desc: '楼层弹幕 · 读者段评', icon: 'fa-comments' },
-    { id: 'calendar', name: '剧情日历', desc: '节日 · 日程 · 天气 · 历法推演', icon: 'fa-calendar-days' },
-    { id: 'language', name: '外语学习', desc: '语境翻译 · AI 精讲词典', icon: 'fa-language' },
-    { id: 'voice', name: '独立语音端', desc: '正文配音标注 · AI 挑音色', icon: 'fa-microphone-lines' },
-];
+/**
+ * Auto-discovered ST-API consumers registered at runtime on window.__STAPI_CONSUMERS__.
+ * Only extensions actually enabled and running in SillyTavern appear here.
+ * Any future extension can register itself via:
+ *   (window.__STAPI_CONSUMERS__ ||= {})[id] = { id, name, desc, icon, getRoute, onRouteChange };
+ *   window.dispatchEvent(new CustomEvent('stapi:consumers-changed'));
+ */
+function listRegisteredConsumers() {
+    const reg = window.__STAPI_CONSUMERS__;
+    if (!reg || typeof reg !== 'object') return [];
+    const list = [];
+    for (const [key, item] of Object.entries(reg)) {
+        if (!item || typeof item !== 'object') continue;
+        const id = String(item.id || key).trim();
+        if (!id) continue;
+        list.push({
+            id,
+            name: String(item.name || id).trim(),
+            desc: String(item.desc || '').trim(),
+            icon: String(item.icon || 'fa-puzzle-piece').trim(),
+            order: Number.isFinite(Number(item.order)) ? Number(item.order) : 50,
+            getRoute: typeof item.getRoute === 'function' ? item.getRoute : null,
+            onRouteChange: typeof item.onRouteChange === 'function' ? item.onRouteChange : null,
+        });
+    }
+    return list.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'zh'));
+}
+
+function notifyConsumerRoute(extId, route) {
+    const consumers = listRegisteredConsumers();
+    const target = consumers.find(c => c.id === extId);
+    if (target?.onRouteChange) {
+        try { target.onRouteChange({ profileId: route.profileId, model: route.model }); }
+        catch (err) { console.warn('[STAPI] consumer onRouteChange failed:', extId, err); }
+    }
+    try {
+        window.dispatchEvent(new CustomEvent('stapi:route-changed', {
+            detail: { extId, profileId: route.profileId, model: route.model },
+        }));
+    } catch { /* ignore */ }
+}
 
 let ctx = null;
 let root = null;
@@ -1028,11 +1061,19 @@ function usageView() {
 function routesView() {
     const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
     const defaultProfile = profiles[0] || null;
+    const consumers = listRegisteredConsumers();
     if (!profiles.length) {
         return `<div class="avm-empty">
             <i class="fa-solid fa-plug-circle-exclamation"></i>
             <p>还没有可用的 API 渠道</p>
-            <span>先在「配置」页添加渠道，即可在这里为各个拓展快捷分配模型。</span>
+            <span>先在「配置」页添加渠道，即可在这里为已启用的拓展快捷分配模型。</span>
+        </div>`;
+    }
+    if (!consumers.length) {
+        return `<div class="avm-empty">
+            <i class="fa-solid fa-puzzle-piece"></i>
+            <p>暂未检测到已启用的兼容拓展</p>
+            <span>启用支持 ST-API 的拓展脚本后，它们会自动显示在这里；未启用的拓展不会占用界面。</span>
         </div>`;
     }
 
@@ -1041,8 +1082,16 @@ function routesView() {
         ...profiles.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${p.model ? ` · ${esc(p.model)}` : ''}</option>`),
     ].join('');
 
-    const cards = EXTENSION_ROUTE_DEFS.map(ext => {
-        const route = store.getExtensionRoute(ext.id);
+    const cards = consumers.map(ext => {
+        const storedRoute = store.getExtensionRoute(ext.id);
+        let liveRoute = null;
+        if (!storedRoute.profileId && ext.getRoute) {
+            try { liveRoute = ext.getRoute(); } catch { /* ignore */ }
+        }
+        const route = {
+            profileId: storedRoute.profileId || String(liveRoute?.profileId || '').trim(),
+            model: storedRoute.model || String(liveRoute?.model || '').trim(),
+        };
         const picked = (route.profileId && store.get(route.profileId)) || defaultProfile;
         const isAuto = !route.profileId || !store.get(route.profileId);
         const effModel = route.model || picked?.model || picked?.models?.[0] || '';
@@ -1064,7 +1113,7 @@ function routesView() {
         return `
         <div class="avm-route-card" data-ext="${esc(ext.id)}">
             <div class="avm-route-head">
-                <div class="avm-route-icon"><i class="fa-solid ${ext.icon}"></i></div>
+                <div class="avm-route-icon"><i class="fa-solid ${esc(ext.icon)}"></i></div>
                 <div class="avm-route-meta">
                     <div class="avm-route-name">${esc(ext.name)}</div>
                     <div class="avm-route-desc">${esc(ext.desc)}</div>
@@ -1108,8 +1157,8 @@ function routesView() {
     <div class="avm-routes">
         <div class="avm-routes-bulk">
             <div class="avm-routes-bulk-head">
-                <span><i class="fa-solid fa-bolt"></i> 一键切换全部拓展</span>
-                <small>实时生效 · 跨设备同步</small>
+                <span><i class="fa-solid fa-bolt"></i> 一键切换全部已启用拓展（${consumers.length} 个）</span>
+                <small>自动检测 · 双向同步</small>
             </div>
             <div class="avm-routes-bulk-row">
                 <select class="avm-route-select" data-role="route-bulk-profile">${bulkOptions}</select>
@@ -1117,7 +1166,7 @@ function routesView() {
             </div>
         </div>
         <div class="avm-routes-list">${cards}</div>
-        <p class="avm-routes-hint">这里切换后，各拓展下次发起请求会立即按新渠道生效，无需刷新页面。模型留空时跟随所选渠道的默认模型。</p>
+        <p class="avm-routes-hint">仅显示当前已启用的拓展；切完立即同步到对应拓展界面并生效，无需刷新页面。</p>
     </div>`;
 }
 
@@ -1899,15 +1948,19 @@ async function onClick(e) {
             const sel = root.querySelector('[data-role="route-bulk-profile"]');
             const pid = sel?.value?.trim() || '';
             if (!pid) return toastr.warning('请先选择一个要应用到全部拓展的渠道', TITLE, { timeOut: 1600 });
+            const consumers = listRegisteredConsumers();
             const target = store.get(pid);
-            store.setAllExtensionRoutes(EXTENSION_ROUTE_DEFS.map(e => e.id), pid);
-            toastr.success(`已将全部 ${EXTENSION_ROUTE_DEFS.length} 个拓展切换到「${target?.name || pid}」`, TITLE, { timeOut: 1800 });
+            store.setAllExtensionRoutes(consumers.map(e => e.id), pid);
+            for (const c of consumers) notifyConsumerRoute(c.id, { profileId: pid, model: '' });
+            toastr.success(`已将全部 ${consumers.length} 个已启用拓展切换到「${target?.name || pid}」`, TITLE, { timeOut: 1800 });
             return render();
         }
         case 'route-clear-model': {
             const extId = el.dataset.ext;
             if (extId) {
+                const cur = store.getExtensionRoute(extId);
                 store.setExtensionRoute(extId, { model: '' });
+                notifyConsumerRoute(extId, { profileId: cur.profileId, model: '' });
                 render();
             }
             return;
@@ -2331,9 +2384,11 @@ function onChange(e) {
     if (t.dataset.role === 'route-profile') {
         const extId = t.dataset.ext;
         if (extId) {
-            store.setExtensionRoute(extId, { profileId: t.value, model: '' });
+            const next = { profileId: t.value, model: '' };
+            store.setExtensionRoute(extId, next);
+            notifyConsumerRoute(extId, next);
             const p = t.value ? store.get(t.value) : null;
-            const ext = EXTENSION_ROUTE_DEFS.find(e => e.id === extId);
+            const ext = listRegisteredConsumers().find(e => e.id === extId);
             toastr.success(`${ext?.name || extId} 已切换至：${p ? p.name : '默认首条渠道'}`, TITLE, { timeOut: 1400 });
             render();
         }
@@ -2342,7 +2397,10 @@ function onChange(e) {
     if (t.dataset.role === 'route-model') {
         const extId = t.dataset.ext;
         if (extId) {
-            store.setExtensionRoute(extId, { model: t.value.trim() });
+            const cur = store.getExtensionRoute(extId);
+            const next = { profileId: cur.profileId, model: t.value.trim() };
+            store.setExtensionRoute(extId, { model: next.model });
+            notifyConsumerRoute(extId, next);
             render();
         }
         return;
@@ -2669,6 +2727,12 @@ export function initPanel(context) {
     window.addEventListener('resize', () => {
         updatePanelLayer();
         updateFab();
+    }, sig);
+    window.addEventListener('stapi:consumers-changed', () => {
+        if (view === 'routes') render();
+    }, sig);
+    window.addEventListener('stapi:route-updated-from-ext', () => {
+        if (view === 'routes') render();
     }, sig);
 
     // The editor holds unsaved input, so only the other views follow live changes.
