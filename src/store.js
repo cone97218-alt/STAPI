@@ -101,6 +101,13 @@ export const store = {
         s.removedRefs = [...removed];
         s.profiles = s.profiles.filter(p => !drop.has(p.id));
         for (const [fp, b] of Object.entries(s.bindings)) if (drop.has(b.profileId)) delete s.bindings[fp];
+        if (s.extensionRoutes && typeof s.extensionRoutes === 'object') {
+            for (const [extId, r] of Object.entries(s.extensionRoutes)) {
+                if (r && drop.has(r.profileId)) {
+                    s.extensionRoutes[extId] = { profileId: '', model: '' };
+                }
+            }
+        }
         s.options.order = (s.options.order || []).filter(id => !drop.has(id));
         this.save();
     },
@@ -169,6 +176,38 @@ export const store = {
 
     bindingsFor(id) {
         return Object.entries(this.settings.bindings).filter(([, b]) => b.profileId === id);
+    },
+
+    get extensionRoutes() {
+        if (!this.settings.extensionRoutes || typeof this.settings.extensionRoutes !== 'object') {
+            this.settings.extensionRoutes = {};
+        }
+        return this.settings.extensionRoutes;
+    },
+
+    getExtensionRoute(extId) {
+        const r = this.extensionRoutes[extId];
+        return r && typeof r === 'object'
+            ? { profileId: String(r.profileId || '').trim(), model: String(r.model || '').trim() }
+            : { profileId: '', model: '' };
+    },
+
+    setExtensionRoute(extId, patch) {
+        const cur = this.getExtensionRoute(extId);
+        const next = {
+            profileId: patch.profileId !== undefined ? String(patch.profileId || '').trim() : cur.profileId,
+            model: patch.model !== undefined ? String(patch.model || '').trim() : cur.model,
+        };
+        this.extensionRoutes[extId] = next;
+        this.save();
+    },
+
+    setAllExtensionRoutes(extIds, profileId) {
+        const pid = String(profileId || '').trim();
+        for (const extId of extIds) {
+            this.extensionRoutes[extId] = { profileId: pid, model: '' };
+        }
+        this.save();
     },
 
     setOption(name, value) {

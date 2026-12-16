@@ -3257,10 +3257,10 @@ aside.avm-root.avm-panel.is-open {
    STAPI v1.1 — Main Segmented Tabs, Compact Card Mode, Wallet Modal & Usage View
    ========================================================================== */
 
-/* Top Segmented Tab Strip ([ 配置 | 用量 ]) */
+/* Top Segmented Tab Strip ([ 配置 | 拓展 | 用量 ]) */
 .avm-main-tabs {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 4px;
     margin: 10px 14px 0;
     padding: 3px;
@@ -3790,4 +3790,214 @@ aside.avm-root.avm-panel.is-open {
         min-width: 29px !important;
         padding: 0 !important;
     }
+}
+
+/* Extension Quick-Switch Routes Tab */
+.avm-routes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 0 8px;
+}
+
+.avm-routes-bulk {
+    background: var(--avm-surface);
+    border: 1px solid var(--avm-line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.avm-routes-bulk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--avm-fg);
+}
+
+.avm-routes-bulk-head i {
+    color: var(--avm-accent);
+    margin-right: 4px;
+}
+
+.avm-routes-bulk-head small {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--avm-muted);
+}
+
+.avm-routes-bulk-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avm-routes-bulk-row .avm-route-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.avm-routes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.avm-route-card {
+    background: var(--avm-surface);
+    border: 1px solid var(--avm-line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease;
+}
+
+.avm-route-card:hover {
+    border-color: var(--avm-accent-soft, var(--avm-line));
+}
+
+.avm-route-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.avm-route-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--avm-faint);
+    color: var(--avm-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.avm-route-meta {
+    flex: 1;
+    min-width: 0;
+}
+
+.avm-route-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--avm-fg);
+    line-height: 1.25;
+}
+
+.avm-route-desc {
+    font-size: 11px;
+    color: var(--avm-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+
+.avm-route-badge {
+    max-width: 42%;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--avm-faint);
+    color: var(--avm-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+}
+
+.avm-route-badge.is-warn {
+    background: rgba(217, 92, 92, 0.14);
+    color: #d95c5c;
+}
+
+.avm-route-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+@media (max-width: 460px) {
+    .avm-route-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+.avm-route-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin: 0 !important;
+}
+
+.avm-route-field > span {
+    font-size: 11px;
+    color: var(--avm-muted);
+}
+
+.avm-route-select,
+.avm-route-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 8px !important;
+    border: 1px solid var(--avm-line) !important;
+    background: var(--avm-faint) !important;
+    color: var(--avm-fg) !important;
+    font-size: 12.5px !important;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.avm-route-select:focus,
+.avm-route-input:focus {
+    border-color: var(--avm-accent) !important;
+}
+
+.avm-route-model-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.avm-route-model-wrap .avm-route-input {
+    padding-right: 26px;
+}
+
+.avm-route-clear {
+    position: absolute;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--avm-muted) !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+.avm-route-clear:hover {
+    color: var(--avm-fg) !important;
+}
+
+.avm-routes-hint {
+    font-size: 11.5px;
+    color: var(--avm-muted);
+    margin: 2px 2px 0;
+    line-height: 1.5;
 }

@@ -1,4 +1,4 @@
-// STAPI Bundle | build d9feb2c095 | v1.2.0 | 2026-12-16T03:28:24.037Z
+// STAPI Bundle | build cd7c97c89d | v1.2.0 | 2026-12-16T08:08:32.702Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"d9feb2c095","buildTime":"2026-12-16T03:28:24.037Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"cd7c97c89d","buildTime":"2026-12-16T08:08:32.702Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -3313,10 +3313,10 @@ aside.avm-root.avm-panel.is-open {\r
    STAPI v1.1 — Main Segmented Tabs, Compact Card Mode, Wallet Modal & Usage View\r
    ========================================================================== */\r
 \r
-/* Top Segmented Tab Strip ([ 配置 | 用量 ]) */\r
+/* Top Segmented Tab Strip ([ 配置 | 拓展 | 用量 ]) */\r
 .avm-main-tabs {\r
     display: grid;\r
-    grid-template-columns: repeat(2, 1fr);\r
+    grid-template-columns: repeat(3, 1fr);\r
     gap: 4px;\r
     margin: 10px 14px 0;\r
     padding: 3px;\r
@@ -3847,6 +3847,216 @@ aside.avm-root.avm-panel.is-open {\r
         padding: 0 !important;\r
     }\r
 }\r
+\r
+/* Extension Quick-Switch Routes Tab */\r
+.avm-routes {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 10px;\r
+    padding: 2px 0 8px;\r
+}\r
+\r
+.avm-routes-bulk {\r
+    background: var(--avm-surface);\r
+    border: 1px solid var(--avm-line);\r
+    border-radius: 12px;\r
+    padding: 10px 12px;\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 8px;\r
+}\r
+\r
+.avm-routes-bulk-head {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 8px;\r
+    font-size: 12.5px;\r
+    font-weight: 600;\r
+    color: var(--avm-fg);\r
+}\r
+\r
+.avm-routes-bulk-head i {\r
+    color: var(--avm-accent);\r
+    margin-right: 4px;\r
+}\r
+\r
+.avm-routes-bulk-head small {\r
+    font-size: 11px;\r
+    font-weight: 400;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-routes-bulk-row {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 8px;\r
+}\r
+\r
+.avm-routes-bulk-row .avm-route-select {\r
+    flex: 1;\r
+    min-width: 0;\r
+}\r
+\r
+.avm-routes-list {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 8px;\r
+}\r
+\r
+.avm-route-card {\r
+    background: var(--avm-surface);\r
+    border: 1px solid var(--avm-line);\r
+    border-radius: 12px;\r
+    padding: 10px 12px;\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 8px;\r
+    transition: border-color 0.15s ease;\r
+}\r
+\r
+.avm-route-card:hover {\r
+    border-color: var(--avm-accent-soft, var(--avm-line));\r
+}\r
+\r
+.avm-route-head {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 10px;\r
+    min-width: 0;\r
+}\r
+\r
+.avm-route-icon {\r
+    width: 30px;\r
+    height: 30px;\r
+    border-radius: 8px;\r
+    background: var(--avm-faint);\r
+    color: var(--avm-accent);\r
+    display: inline-flex;\r
+    align-items: center;\r
+    justify-content: center;\r
+    font-size: 13px;\r
+    flex-shrink: 0;\r
+}\r
+\r
+.avm-route-meta {\r
+    flex: 1;\r
+    min-width: 0;\r
+}\r
+\r
+.avm-route-name {\r
+    font-size: 13.5px;\r
+    font-weight: 600;\r
+    color: var(--avm-fg);\r
+    line-height: 1.25;\r
+}\r
+\r
+.avm-route-desc {\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+    white-space: nowrap;\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    margin-top: 2px;\r
+}\r
+\r
+.avm-route-badge {\r
+    max-width: 42%;\r
+    font-size: 11px;\r
+    padding: 2px 8px;\r
+    border-radius: 999px;\r
+    background: var(--avm-faint);\r
+    color: var(--avm-muted);\r
+    white-space: nowrap;\r
+    overflow: hidden;\r
+    text-overflow: ellipsis;\r
+    flex-shrink: 0;\r
+}\r
+\r
+.avm-route-badge.is-warn {\r
+    background: rgba(217, 92, 92, 0.14);\r
+    color: #d95c5c;\r
+}\r
+\r
+.avm-route-controls {\r
+    display: grid;\r
+    grid-template-columns: 1fr 1fr;\r
+    gap: 8px;\r
+}\r
+\r
+@media (max-width: 460px) {\r
+    .avm-route-controls {\r
+        grid-template-columns: 1fr;\r
+    }\r
+}\r
+\r
+.avm-route-field {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 4px;\r
+    min-width: 0;\r
+    margin: 0 !important;\r
+}\r
+\r
+.avm-route-field > span {\r
+    font-size: 11px;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-route-select,\r
+.avm-route-input {\r
+    width: 100%;\r
+    height: 32px;\r
+    padding: 0 9px;\r
+    border-radius: 8px !important;\r
+    border: 1px solid var(--avm-line) !important;\r
+    background: var(--avm-faint) !important;\r
+    color: var(--avm-fg) !important;\r
+    font-size: 12.5px !important;\r
+    outline: none;\r
+    box-sizing: border-box;\r
+}\r
+\r
+.avm-route-select:focus,\r
+.avm-route-input:focus {\r
+    border-color: var(--avm-accent) !important;\r
+}\r
+\r
+.avm-route-model-wrap {\r
+    position: relative;\r
+    display: flex;\r
+    align-items: center;\r
+}\r
+\r
+.avm-route-model-wrap .avm-route-input {\r
+    padding-right: 26px;\r
+}\r
+\r
+.avm-route-clear {\r
+    position: absolute;\r
+    right: 4px;\r
+    width: 22px;\r
+    height: 22px;\r
+    border: 0 !important;\r
+    background: transparent !important;\r
+    color: var(--avm-muted) !important;\r
+    cursor: pointer;\r
+    display: inline-flex;\r
+    align-items: center;\r
+    justify-content: center;\r
+    border-radius: 6px;\r
+}\r
+\r
+.avm-route-clear:hover {\r
+    color: var(--avm-fg) !important;\r
+}\r
+\r
+.avm-routes-hint {\r
+    font-size: 11.5px;\r
+    color: var(--avm-muted);\r
+    margin: 2px 2px 0;\r
+    line-height: 1.5;\r
+}\r
 `;
 
   // src/host.js
@@ -3930,6 +4140,8 @@ aside.avm-root.avm-panel.is-open {\r
       profiles: [],
       // fingerprint -> { profileId, kind, scope, label, at }
       bindings: {},
+      // extId -> { profileId, model } (central quick-switch routing for companion extensions)
+      extensionRoutes: {},
       // "<secretKey>:<secretId>" refs already looked at during import, so deleted profiles are not re-imported
       seenRefs: [],
       removedRefs: [],
@@ -3977,10 +4189,21 @@ aside.avm-root.avm-panel.is-open {\r
         return { ...p, tags: p.tags.filter((t) => !ids.has(t) && !sources.has(t)) };
       });
     }
+    const extensionRoutes = {};
+    if (raw.extensionRoutes && typeof raw.extensionRoutes === "object") {
+      for (const [extId, item] of Object.entries(raw.extensionRoutes)) {
+        if (!extId || !item || typeof item !== "object") continue;
+        extensionRoutes[extId] = {
+          profileId: str(item.profileId),
+          model: str(item.model)
+        };
+      }
+    }
     return {
       version: 4,
       profiles,
       bindings: raw.bindings && typeof raw.bindings === "object" ? { ...raw.bindings } : {},
+      extensionRoutes,
       seenRefs: Array.isArray(raw.seenRefs) ? raw.seenRefs.filter((x) => typeof x === "string") : [],
       removedRefs: stringRefs(raw.removedRefs),
       options
@@ -4379,6 +4602,13 @@ ${str(password)}`);
       s.removedRefs = [...removed];
       s.profiles = s.profiles.filter((p) => !drop.has(p.id));
       for (const [fp, b] of Object.entries(s.bindings)) if (drop.has(b.profileId)) delete s.bindings[fp];
+      if (s.extensionRoutes && typeof s.extensionRoutes === "object") {
+        for (const [extId, r] of Object.entries(s.extensionRoutes)) {
+          if (r && drop.has(r.profileId)) {
+            s.extensionRoutes[extId] = { profileId: "", model: "" };
+          }
+        }
+      }
       s.options.order = (s.options.order || []).filter((id) => !drop.has(id));
       this.save();
     },
@@ -4435,6 +4665,32 @@ ${str(password)}`);
     },
     bindingsFor(id) {
       return Object.entries(this.settings.bindings).filter(([, b]) => b.profileId === id);
+    },
+    get extensionRoutes() {
+      if (!this.settings.extensionRoutes || typeof this.settings.extensionRoutes !== "object") {
+        this.settings.extensionRoutes = {};
+      }
+      return this.settings.extensionRoutes;
+    },
+    getExtensionRoute(extId) {
+      const r = this.extensionRoutes[extId];
+      return r && typeof r === "object" ? { profileId: String(r.profileId || "").trim(), model: String(r.model || "").trim() } : { profileId: "", model: "" };
+    },
+    setExtensionRoute(extId, patch) {
+      const cur = this.getExtensionRoute(extId);
+      const next2 = {
+        profileId: patch.profileId !== void 0 ? String(patch.profileId || "").trim() : cur.profileId,
+        model: patch.model !== void 0 ? String(patch.model || "").trim() : cur.model
+      };
+      this.extensionRoutes[extId] = next2;
+      this.save();
+    },
+    setAllExtensionRoutes(extIds, profileId) {
+      const pid = String(profileId || "").trim();
+      for (const extId of extIds) {
+        this.extensionRoutes[extId] = { profileId: pid, model: "" };
+      }
+      this.save();
     },
     setOption(name, value) {
       this.options[name] = value;
@@ -8938,6 +9194,14 @@ ${urlIdentity(c.url)}`;
   function applyTheme() {
     document.documentElement.dataset.avmTheme = normalizeTheme(store.options.theme);
   }
+  var EXTENSION_ROUTE_DEFS = [
+    { id: "baibai-image", name: "柏宝绘", desc: "自动配图 · 漫画分镜 · 角色侧写", icon: "fa-palette" },
+    { id: "baibai-album", name: "柏宝绘相册", desc: "画卷分镜 · 留声文稿", icon: "fa-images" },
+    { id: "duanping", name: "晋江段评", desc: "楼层弹幕 · 读者段评", icon: "fa-comments" },
+    { id: "calendar", name: "剧情日历", desc: "节日 · 日程 · 天气 · 历法推演", icon: "fa-calendar-days" },
+    { id: "language", name: "外语学习", desc: "语境翻译 · AI 精讲词典", icon: "fa-language" },
+    { id: "voice", name: "独立语音端", desc: "正文配音标注 · AI 挑音色", icon: "fa-microphone-lines" }
+  ];
   var ctx7 = null;
   var root = null;
   var view = "list";
@@ -9846,6 +10110,94 @@ ${urlIdentity(c.url)}`;
             <p>${resolvedModelFilter ? "该模型在此时间范围内暂无调用记录" : "暂无调用记录"}</p>
         </div>`}`;
   }
+  function routesView() {
+    const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
+    const defaultProfile = profiles[0] || null;
+    if (!profiles.length) {
+      return `<div class="avm-empty">
+            <i class="fa-solid fa-plug-circle-exclamation"></i>
+            <p>还没有可用的 API 渠道</p>
+            <span>先在「配置」页添加渠道，即可在这里为各个拓展快捷分配模型。</span>
+        </div>`;
+    }
+    const bulkOptions = [
+      `<option value="">— 选择一个渠道 —</option>`,
+      ...profiles.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.model ? ` · ${esc(p.model)}` : ""}</option>`)
+    ].join("");
+    const cards = EXTENSION_ROUTE_DEFS.map((ext) => {
+      const route = store.getExtensionRoute(ext.id);
+      const picked = route.profileId && store.get(route.profileId) || defaultProfile;
+      const isAuto = !route.profileId || !store.get(route.profileId);
+      const effModel = route.model || picked?.model || picked?.models?.[0] || "";
+      const noKey = picked && !picked.key;
+      const modelCandidates = picked ? [...new Set([picked.model, ...picked.favModels || [], ...picked.models || []].filter(Boolean))] : [];
+      const dlId = `avm-route-dl-${ext.id}`;
+      const profileOptions = [
+        `<option value="" ${isAuto ? "selected" : ""}>默认首条（${esc(defaultProfile?.name || "无")}）</option>`,
+        ...profiles.map((p) => {
+          const sel = !isAuto && p.id === picked?.id ? "selected" : "";
+          const tag2 = !p.key ? " [无明文密钥]" : "";
+          return `<option value="${esc(p.id)}" ${sel}>${esc(p.name)}${p.model ? ` · ${esc(p.model)}` : ""}${tag2}</option>`;
+        })
+      ].join("");
+      return `
+        <div class="avm-route-card" data-ext="${esc(ext.id)}">
+            <div class="avm-route-head">
+                <div class="avm-route-icon"><i class="fa-solid ${ext.icon}"></i></div>
+                <div class="avm-route-meta">
+                    <div class="avm-route-name">${esc(ext.name)}</div>
+                    <div class="avm-route-desc">${esc(ext.desc)}</div>
+                </div>
+                <div class="avm-route-badge ${noKey ? "is-warn" : ""}" title="${esc(picked ? `${picked.name}${effModel ? " · " + effModel : ""}` : "未配置")}">
+                    ${noKey ? '<i class="fa-solid fa-triangle-exclamation"></i> 无明文密钥' : esc(effModel || "未设模型")}
+                </div>
+            </div>
+            <div class="avm-route-controls">
+                <label class="avm-route-field">
+                    <span>渠道</span>
+                    <select class="avm-route-select" data-role="route-profile" data-ext="${esc(ext.id)}">
+                        ${profileOptions}
+                    </select>
+                </label>
+                <label class="avm-route-field">
+                    <span>模型</span>
+                    <div class="avm-route-model-wrap">
+                        <input
+                            type="text"
+                            class="avm-route-input"
+                            data-role="route-model"
+                            data-ext="${esc(ext.id)}"
+                            list="${dlId}"
+                            value="${esc(route.model)}"
+                            placeholder="${esc(picked?.model ? `跟随默认：${picked.model}` : "留空跟随渠道默认")}"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        ${route.model ? `<button type="button" class="avm-route-clear" data-act="route-clear-model" data-ext="${esc(ext.id)}" title="清除模型覆盖（跟随渠道默认）"><i class="fa-solid fa-xmark"></i></button>` : ""}
+                        <datalist id="${dlId}">
+                            ${modelCandidates.map((m) => `<option value="${esc(m)}"></option>`).join("")}
+                        </datalist>
+                    </div>
+                </label>
+            </div>
+        </div>`;
+    }).join("");
+    return `
+    <div class="avm-routes">
+        <div class="avm-routes-bulk">
+            <div class="avm-routes-bulk-head">
+                <span><i class="fa-solid fa-bolt"></i> 一键切换全部拓展</span>
+                <small>实时生效 · 跨设备同步</small>
+            </div>
+            <div class="avm-routes-bulk-row">
+                <select class="avm-route-select" data-role="route-bulk-profile">${bulkOptions}</select>
+                <button type="button" class="avm-btn is-primary" data-act="route-apply-all">应用全部</button>
+            </div>
+        </div>
+        <div class="avm-routes-list">${cards}</div>
+        <p class="avm-routes-hint">这里切换后，各拓展下次发起请求会立即按新渠道生效，无需刷新页面。模型留空时跟随所选渠道的默认模型。</p>
+    </div>`;
+  }
   function render2({ force = false } = {}) {
     updateHeaderStatus();
     if (!root?.classList.contains("is-open")) return;
@@ -9861,11 +10213,11 @@ ${urlIdentity(c.url)}`;
     const caret = keepQuery ? focused.selectionStart : 0;
     const tabBar = root.querySelector(".avm-main-tabs");
     if (tabBar) {
-      const showTabs = view === "list" || view === "usage";
+      const showTabs = view === "list" || view === "routes" || view === "usage";
       tabBar.hidden = !showTabs;
       tabBar.querySelectorAll("[data-main-tab]").forEach((b) => b.classList.toggle("is-on", b.dataset.mainTab === view));
     }
-    body.innerHTML = { list: listView, usage: usageView, edit: editView, import: importView, settings: settingsView }[view]();
+    body.innerHTML = { list: listView, routes: routesView, usage: usageView, edit: editView, import: importView, settings: settingsView }[view]();
     root.querySelectorAll("[data-view-btn]").forEach((b) => b.classList.toggle("is-on", b.dataset.viewBtn === view));
     if (keepQuery) {
       const q = body.querySelector('[data-role="query"]');
@@ -10530,6 +10882,23 @@ ${urlIdentity(c.url)}`;
     const p = id && store.get(id);
     const form = root.querySelector('[data-role="editor"]');
     switch (el.dataset.act) {
+      case "route-apply-all": {
+        const sel = root.querySelector('[data-role="route-bulk-profile"]');
+        const pid = sel?.value?.trim() || "";
+        if (!pid) return toastr.warning("请先选择一个要应用到全部拓展的渠道", TITLE2, { timeOut: 1600 });
+        const target2 = store.get(pid);
+        store.setAllExtensionRoutes(EXTENSION_ROUTE_DEFS.map((e2) => e2.id), pid);
+        toastr.success(`已将全部 ${EXTENSION_ROUTE_DEFS.length} 个拓展切换到「${target2?.name || pid}」`, TITLE2, { timeOut: 1800 });
+        return render2();
+      }
+      case "route-clear-model": {
+        const extId = el.dataset.ext;
+        if (extId) {
+          store.setExtensionRoute(extId, { model: "" });
+          render2();
+        }
+        return;
+      }
       case "export-backup":
         return handleBackup();
       case "restore-backup":
@@ -10950,6 +11319,25 @@ ${urlIdentity(c.url)}`;
   }
   function onChange2(e) {
     const t = e.target;
+    if (t.dataset.role === "route-profile") {
+      const extId = t.dataset.ext;
+      if (extId) {
+        store.setExtensionRoute(extId, { profileId: t.value, model: "" });
+        const p = t.value ? store.get(t.value) : null;
+        const ext = EXTENSION_ROUTE_DEFS.find((e2) => e2.id === extId);
+        toastr.success(`${ext?.name || extId} 已切换至：${p ? p.name : "默认首条渠道"}`, TITLE2, { timeOut: 1400 });
+        render2();
+      }
+      return;
+    }
+    if (t.dataset.role === "route-model") {
+      const extId = t.dataset.ext;
+      if (extId) {
+        store.setExtensionRoute(extId, { model: t.value.trim() });
+        render2();
+      }
+      return;
+    }
     if (t.dataset.role === "backup-file") {
       const file = t.files?.[0];
       t.value = "";
@@ -11190,6 +11578,7 @@ ${urlIdentity(c.url)}`;
         </header>
         <div class="avm-main-tabs" role="tablist">
             <button type="button" class="avm-main-tab is-on" data-main-tab="list" role="tab">配置</button>
+            <button type="button" class="avm-main-tab" data-main-tab="routes" role="tab">拓展</button>
             <button type="button" class="avm-main-tab" data-main-tab="usage" role="tab">用量</button>
         </div>
         <input type="file" accept=".json,application/json" data-role="backup-file" hidden>

@@ -8,6 +8,8 @@ export function defaultSettings() {
         profiles: [],
         // fingerprint -> { profileId, kind, scope, label, at }
         bindings: {},
+        // extId -> { profileId, model } (central quick-switch routing for companion extensions)
+        extensionRoutes: {},
         // "<secretKey>:<secretId>" refs already looked at during import, so deleted profiles are not re-imported
         seenRefs: [],
         removedRefs: [],
@@ -66,10 +68,21 @@ export function migrate(raw, extIds = []) {
             return { ...p, tags: p.tags.filter(t => !ids.has(t) && !sources.has(t)) };
         });
     }
+    const extensionRoutes = {};
+    if (raw.extensionRoutes && typeof raw.extensionRoutes === 'object') {
+        for (const [extId, item] of Object.entries(raw.extensionRoutes)) {
+            if (!extId || !item || typeof item !== 'object') continue;
+            extensionRoutes[extId] = {
+                profileId: str(item.profileId),
+                model: str(item.model),
+            };
+        }
+    }
     return {
         version: 4,
         profiles,
         bindings: raw.bindings && typeof raw.bindings === 'object' ? { ...raw.bindings } : {},
+        extensionRoutes,
         seenRefs: Array.isArray(raw.seenRefs) ? raw.seenRefs.filter(x => typeof x === 'string') : [],
         removedRefs: stringRefs(raw.removedRefs),
         options,
