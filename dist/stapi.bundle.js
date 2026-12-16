@@ -1,4 +1,4 @@
-// STAPI Bundle | build 878fde004c | v1.2.0 | 2026-12-14T08:38:37.164Z
+// STAPI Bundle | build d9feb2c095 | v1.2.0 | 2026-12-16T03:28:24.037Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"878fde004c","buildTime":"2026-12-14T08:38:37.164Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"d9feb2c095","buildTime":"2026-12-16T03:28:24.037Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -11392,27 +11392,6 @@ ${urlIdentity(c.url)}`;
     menu.append(item);
     onCleanup(() => item.remove());
   }
-  function addSettingsDrawer() {
-    const boxHost = document.getElementById("extensions_settings2") || document.getElementById("extensions_settings");
-    if (!boxHost) return;
-    document.getElementById("avm_settings")?.remove();
-    const box = document.createElement("div");
-    box.id = "avm_settings";
-    box.innerHTML = `
-        <div class="inline-drawer">
-            <div class="inline-drawer-toggle inline-drawer-header">
-                <b>STAPI</b>
-                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
-            </div>
-            <div class="inline-drawer-content">
-                <p class="avm-drawer-text">集中保存各个 API 的地址和密钥。在任何插件里点进地址或密钥框，旁边会出现一个钥匙按钮，选一个配置就会把地址和密钥一起填好。</p>
-                <div class="menu_button menu_button_icon" data-avm-open><i class="fa-solid fa-key"></i><span>打开 STAPI</span></div>
-            </div>
-        </div>`;
-    box.querySelector("[data-avm-open]").addEventListener("click", () => openPanel2());
-    boxHost.append(box);
-    onCleanup(() => box.remove());
-  }
   function registerSlashCommand(ctx9) {
     try {
       ctx9.registerSlashCommand?.("stapi", () => {
@@ -11448,8 +11427,8 @@ ${urlIdentity(c.url)}`;
     initProbe(ctx9);
     initPanel(ctx9);
     initFill({ openPanel: openPanel2 });
+    document.getElementById("avm_settings")?.remove();
     addMenuEntry();
-    addSettingsDrawer();
     registerSlashCommand(ctx9);
     initUpdates(ctx9);
     initAutoConnect(ctx9);

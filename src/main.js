@@ -34,28 +34,6 @@ function addMenuEntry() {
     onCleanup(() => item.remove());
 }
 
-function addSettingsDrawer() {
-    const boxHost = document.getElementById('extensions_settings2') || document.getElementById('extensions_settings');
-    if (!boxHost) return;
-    document.getElementById('avm_settings')?.remove();
-    const box = document.createElement('div');
-    box.id = 'avm_settings';
-    box.innerHTML = `
-        <div class="inline-drawer">
-            <div class="inline-drawer-toggle inline-drawer-header">
-                <b>STAPI</b>
-                <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
-            </div>
-            <div class="inline-drawer-content">
-                <p class="avm-drawer-text">集中保存各个 API 的地址和密钥。在任何插件里点进地址或密钥框，旁边会出现一个钥匙按钮，选一个配置就会把地址和密钥一起填好。</p>
-                <div class="menu_button menu_button_icon" data-avm-open><i class="fa-solid fa-key"></i><span>打开 STAPI</span></div>
-            </div>
-        </div>`;
-    box.querySelector('[data-avm-open]').addEventListener('click', () => openPanel());
-    boxHost.append(box);
-    onCleanup(() => box.remove());
-}
-
 function registerSlashCommand(ctx) {
     try {
         ctx.registerSlashCommand?.('stapi', () => {
@@ -92,8 +70,8 @@ async function init() {
     initProbe(ctx);
     initPanel(ctx);
     initFill({ openPanel });
+    document.getElementById('avm_settings')?.remove();
     addMenuEntry();
-    addSettingsDrawer();
     registerSlashCommand(ctx);
     initUpdates(ctx);
     initAutoConnect(ctx);
