@@ -37,31 +37,104 @@ function applyTheme() {
 }
 
 /**
- * Auto-discovered ST-API consumers registered at runtime on window.__STAPI_CONSUMERS__.
- * Only extensions actually enabled and running in SillyTavern appear here.
+ * Runtime fallback probes for known extensions that are currently enabled & running
+ * in SillyTavern, even if their bundle hasn't hot-reloaded the latest __STAPI_CONSUMERS__ code yet.
+ * Disabled/uninstalled extensions have no live global object, so they will never appear.
+ */
+const RUNTIME_FALLBACK_PROBES = [
+    {
+        id: 'baibai-image',
+        name: '柏宝绘',
+        desc: '自动配图 · 漫画分镜 · 角色侧写',
+        icon: 'fa-palette',
+        order: 10,
+        detect: () => !!(window.STBaiBaiImage || document.getElementById('bbi-root')),
+    },
+    {
+        id: 'baibai-album',
+        name: '柏宝绘相册',
+        desc: '画卷分镜 · 留声文稿',
+        icon: 'fa-images',
+        order: 20,
+        detect: () => !!(window.STBaiBaiAlbum || document.getElementById('st-baibai-album-root')),
+    },
+    {
+        id: 'duanping',
+        name: '晋江段评',
+        desc: '楼层弹幕 · 读者段评',
+        icon: 'fa-comments',
+        order: 30,
+        detect: () => !!(window.__DUANPING__ || window[Symbol.for('duanping-runtime')]),
+    },
+    {
+        id: 'calendar',
+        name: '剧情日历',
+        desc: '节日 · 日程 · 天气 · 历法推演',
+        icon: 'fa-calendar-days',
+        order: 40,
+        detect: () => !!window.STCalendar,
+    },
+    {
+        id: 'language',
+        name: '外语学习',
+        desc: '语境翻译 · AI 精讲词典',
+        icon: 'fa-language',
+        order: 50,
+        detect: () => !!(window.__TAVERN_LANG_INSTANCE__ || document.getElementById('tl-vue-root')),
+    },
+    {
+        id: 'voice',
+        name: '独立语音端',
+        desc: '正文配音标注 · AI 挑音色',
+        icon: 'fa-microphone-lines',
+        order: 60,
+        detect: () => !!(window.STVoice || document.getElementById('st-voice-root')),
+    },
+];
+
+/**
+ * Auto-discovered ST-API consumers registered at runtime on window.__STAPI_CONSUMERS__,
+ * plus live runtime presence fallback for enabled extensions not yet hot-reloaded.
  * Any future extension can register itself via:
  *   (window.__STAPI_CONSUMERS__ ||= {})[id] = { id, name, desc, icon, getRoute, onRouteChange };
  *   window.dispatchEvent(new CustomEvent('stapi:consumers-changed'));
  */
 function listRegisteredConsumers() {
+    const byId = new Map();
     const reg = window.__STAPI_CONSUMERS__;
-    if (!reg || typeof reg !== 'object') return [];
-    const list = [];
-    for (const [key, item] of Object.entries(reg)) {
-        if (!item || typeof item !== 'object') continue;
-        const id = String(item.id || key).trim();
-        if (!id) continue;
-        list.push({
-            id,
-            name: String(item.name || id).trim(),
-            desc: String(item.desc || '').trim(),
-            icon: String(item.icon || 'fa-puzzle-piece').trim(),
-            order: Number.isFinite(Number(item.order)) ? Number(item.order) : 50,
-            getRoute: typeof item.getRoute === 'function' ? item.getRoute : null,
-            onRouteChange: typeof item.onRouteChange === 'function' ? item.onRouteChange : null,
-        });
+    if (reg && typeof reg === 'object') {
+        for (const [key, item] of Object.entries(reg)) {
+            if (!item || typeof item !== 'object') continue;
+            const id = String(item.id || key).trim();
+            if (!id) continue;
+            byId.set(id, {
+                id,
+                name: String(item.name || id).trim(),
+                desc: String(item.desc || '').trim(),
+                icon: String(item.icon || 'fa-puzzle-piece').trim(),
+                order: Number.isFinite(Number(item.order)) ? Number(item.order) : 50,
+                getRoute: typeof item.getRoute === 'function' ? item.getRoute : null,
+                onRouteChange: typeof item.onRouteChange === 'function' ? item.onRouteChange : null,
+            });
+        }
     }
-    return list.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'zh'));
+    for (const probeDef of RUNTIME_FALLBACK_PROBES) {
+        if (byId.has(probeDef.id)) continue;
+        let running = false;
+        try { running = !!probeDef.detect(); } catch { running = false; }
+        if (running) {
+            byId.set(probeDef.id, {
+                id: probeDef.id,
+                name: probeDef.name,
+                desc: probeDef.desc,
+                icon: probeDef.icon,
+                order: probeDef.order,
+                getRoute: null,
+                onRouteChange: null,
+            });
+        }
+    }
+    return [...byId.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'zh'));
 }
 
 function notifyConsumerRoute(extId, route) {

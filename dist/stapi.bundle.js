@@ -1,4 +1,4 @@
-// STAPI Bundle | build d839e116bb | v1.2.0 | 2026-12-16T08:18:26.199Z
+// STAPI Bundle | build f890087cce | v1.2.0 | 2026-12-16T08:20:26.447Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"d839e116bb","buildTime":"2026-12-16T08:18:26.199Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"f890087cce","buildTime":"2026-12-16T08:20:26.447Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -9203,25 +9203,96 @@ ${urlIdentity(c.url)}`;
   function applyTheme() {
     document.documentElement.dataset.avmTheme = normalizeTheme(store.options.theme);
   }
-  function listRegisteredConsumers() {
-    const reg = window.__STAPI_CONSUMERS__;
-    if (!reg || typeof reg !== "object") return [];
-    const list = [];
-    for (const [key, item] of Object.entries(reg)) {
-      if (!item || typeof item !== "object") continue;
-      const id = String(item.id || key).trim();
-      if (!id) continue;
-      list.push({
-        id,
-        name: String(item.name || id).trim(),
-        desc: String(item.desc || "").trim(),
-        icon: String(item.icon || "fa-puzzle-piece").trim(),
-        order: Number.isFinite(Number(item.order)) ? Number(item.order) : 50,
-        getRoute: typeof item.getRoute === "function" ? item.getRoute : null,
-        onRouteChange: typeof item.onRouteChange === "function" ? item.onRouteChange : null
-      });
+  var RUNTIME_FALLBACK_PROBES = [
+    {
+      id: "baibai-image",
+      name: "柏宝绘",
+      desc: "自动配图 · 漫画分镜 · 角色侧写",
+      icon: "fa-palette",
+      order: 10,
+      detect: () => !!(window.STBaiBaiImage || document.getElementById("bbi-root"))
+    },
+    {
+      id: "baibai-album",
+      name: "柏宝绘相册",
+      desc: "画卷分镜 · 留声文稿",
+      icon: "fa-images",
+      order: 20,
+      detect: () => !!(window.STBaiBaiAlbum || document.getElementById("st-baibai-album-root"))
+    },
+    {
+      id: "duanping",
+      name: "晋江段评",
+      desc: "楼层弹幕 · 读者段评",
+      icon: "fa-comments",
+      order: 30,
+      detect: () => !!(window.__DUANPING__ || window[/* @__PURE__ */ Symbol.for("duanping-runtime")])
+    },
+    {
+      id: "calendar",
+      name: "剧情日历",
+      desc: "节日 · 日程 · 天气 · 历法推演",
+      icon: "fa-calendar-days",
+      order: 40,
+      detect: () => !!window.STCalendar
+    },
+    {
+      id: "language",
+      name: "外语学习",
+      desc: "语境翻译 · AI 精讲词典",
+      icon: "fa-language",
+      order: 50,
+      detect: () => !!(window.__TAVERN_LANG_INSTANCE__ || document.getElementById("tl-vue-root"))
+    },
+    {
+      id: "voice",
+      name: "独立语音端",
+      desc: "正文配音标注 · AI 挑音色",
+      icon: "fa-microphone-lines",
+      order: 60,
+      detect: () => !!(window.STVoice || document.getElementById("st-voice-root"))
     }
-    return list.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "zh"));
+  ];
+  function listRegisteredConsumers() {
+    const byId = /* @__PURE__ */ new Map();
+    const reg = window.__STAPI_CONSUMERS__;
+    if (reg && typeof reg === "object") {
+      for (const [key, item] of Object.entries(reg)) {
+        if (!item || typeof item !== "object") continue;
+        const id = String(item.id || key).trim();
+        if (!id) continue;
+        byId.set(id, {
+          id,
+          name: String(item.name || id).trim(),
+          desc: String(item.desc || "").trim(),
+          icon: String(item.icon || "fa-puzzle-piece").trim(),
+          order: Number.isFinite(Number(item.order)) ? Number(item.order) : 50,
+          getRoute: typeof item.getRoute === "function" ? item.getRoute : null,
+          onRouteChange: typeof item.onRouteChange === "function" ? item.onRouteChange : null
+        });
+      }
+    }
+    for (const probeDef of RUNTIME_FALLBACK_PROBES) {
+      if (byId.has(probeDef.id)) continue;
+      let running = false;
+      try {
+        running = !!probeDef.detect();
+      } catch {
+        running = false;
+      }
+      if (running) {
+        byId.set(probeDef.id, {
+          id: probeDef.id,
+          name: probeDef.name,
+          desc: probeDef.desc,
+          icon: probeDef.icon,
+          order: probeDef.order,
+          getRoute: null,
+          onRouteChange: null
+        });
+      }
+    }
+    return [...byId.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "zh"));
   }
   function notifyConsumerRoute(extId, route) {
     const consumers = listRegisteredConsumers();
