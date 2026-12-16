@@ -1,4 +1,4 @@
-// STAPI Bundle | build f890087cce | v1.2.0 | 2026-12-16T08:20:26.447Z
+// STAPI Bundle | build 0d00589613 | v1.2.0 | 2026-12-16T08:23:56.417Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"f890087cce","buildTime":"2026-12-16T08:20:26.447Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"0d00589613","buildTime":"2026-12-16T08:23:56.417Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -9203,6 +9203,14 @@ ${urlIdentity(c.url)}`;
   function applyTheme() {
     document.documentElement.dataset.avmTheme = normalizeTheme(store.options.theme);
   }
+  function readJsonStorage(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
   var RUNTIME_FALLBACK_PROBES = [
     {
       id: "baibai-image",
@@ -9210,7 +9218,14 @@ ${urlIdentity(c.url)}`;
       desc: "自动配图 · 漫画分镜 · 角色侧写",
       icon: "fa-palette",
       order: 10,
-      detect: () => !!(window.STBaiBaiImage || document.getElementById("bbi-root"))
+      detect: () => !!(window.STBaiBaiImage || document.getElementById("bbi-root")),
+      getRoute: () => {
+        const s = ctx7?.extensionSettings?.baibai_image;
+        return {
+          profileId: String(s?.assignments?.tagGen || "").trim(),
+          model: String(s?.stApiParams?.model || "").trim()
+        };
+      }
     },
     {
       id: "baibai-album",
@@ -9218,7 +9233,14 @@ ${urlIdentity(c.url)}`;
       desc: "画卷分镜 · 留声文稿",
       icon: "fa-images",
       order: 20,
-      detect: () => !!(window.STBaiBaiAlbum || document.getElementById("st-baibai-album-root"))
+      detect: () => !!(window.STBaiBaiAlbum || document.getElementById("st-baibai-album-root")),
+      getRoute: () => {
+        const s = readJsonStorage("bba:settings:v2");
+        return {
+          profileId: String(s?.stApiProfileId || "").trim(),
+          model: String(s?.stApiModel || "").trim()
+        };
+      }
     },
     {
       id: "duanping",
@@ -9226,7 +9248,14 @@ ${urlIdentity(c.url)}`;
       desc: "楼层弹幕 · 读者段评",
       icon: "fa-comments",
       order: 30,
-      detect: () => !!(window.__DUANPING__ || window[/* @__PURE__ */ Symbol.for("duanping-runtime")])
+      detect: () => !!(window.__DUANPING__ || window[/* @__PURE__ */ Symbol.for("duanping-runtime")]),
+      getRoute: () => {
+        const s = ctx7?.extensionSettings?.rainday_paragraph_comments_settings_v1;
+        return {
+          profileId: String(s?.channelKey || "").trim(),
+          model: String(s?.model || "").trim()
+        };
+      }
     },
     {
       id: "calendar",
@@ -9234,7 +9263,14 @@ ${urlIdentity(c.url)}`;
       desc: "节日 · 日程 · 天气 · 历法推演",
       icon: "fa-calendar-days",
       order: 40,
-      detect: () => !!window.STCalendar
+      detect: () => !!window.STCalendar,
+      getRoute: () => {
+        const s = readJsonStorage("st_calendar_global_fallback_v1");
+        return {
+          profileId: String(s?.aiConfig?.channelKey || "").trim(),
+          model: String(s?.aiConfig?.model || "").trim()
+        };
+      }
     },
     {
       id: "language",
@@ -9242,7 +9278,14 @@ ${urlIdentity(c.url)}`;
       desc: "语境翻译 · AI 精讲词典",
       icon: "fa-language",
       order: 50,
-      detect: () => !!(window.__TAVERN_LANG_INSTANCE__ || document.getElementById("tl-vue-root"))
+      detect: () => !!(window.__TAVERN_LANG_INSTANCE__ || document.getElementById("tl-vue-root")),
+      getRoute: () => {
+        const cfg = window.__TAVERN_LANG_INSTANCE__?.getConfig?.();
+        return {
+          profileId: String(cfg?.stApi?.profileId || "").trim(),
+          model: String(cfg?.stApi?.model || "").trim()
+        };
+      }
     },
     {
       id: "voice",
@@ -9250,7 +9293,14 @@ ${urlIdentity(c.url)}`;
       desc: "正文配音标注 · AI 挑音色",
       icon: "fa-microphone-lines",
       order: 60,
-      detect: () => !!(window.STVoice || document.getElementById("st-voice-root"))
+      detect: () => !!(window.STVoice || document.getElementById("st-voice-root")),
+      getRoute: () => {
+        const s = readJsonStorage("st-voice:settings:v1");
+        return {
+          profileId: String(s?.general?.storyApiProfileId || "").trim(),
+          model: String(s?.general?.storyApiModel || "").trim()
+        };
+      }
     }
   ];
   function listRegisteredConsumers() {
@@ -9287,7 +9337,7 @@ ${urlIdentity(c.url)}`;
           desc: probeDef.desc,
           icon: probeDef.icon,
           order: probeDef.order,
-          getRoute: null,
+          getRoute: typeof probeDef.getRoute === "function" ? probeDef.getRoute : null,
           onRouteChange: null
         });
       }
@@ -10221,7 +10271,7 @@ ${urlIdentity(c.url)}`;
   }
   function routesView() {
     const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
-    const defaultProfile = profiles[0] || null;
+    const defaultProfile = store.profiles[0] || profiles[0] || null;
     const consumers = listRegisteredConsumers();
     if (!profiles.length) {
       return `<div class="avm-empty">
@@ -10259,13 +10309,10 @@ ${urlIdentity(c.url)}`;
       const effModel = route.model || picked?.model || picked?.models?.[0] || "";
       const isOverrideModel = !!route.model;
       const noKey = picked && !picked.key;
-      const profileOptions = [
-        { value: "", label: `默认 (${defaultProfile?.name || "无"})` },
-        ...profiles.map((p) => ({
-          value: p.id,
-          label: p.key ? p.name : `${p.name} (缺密钥)`
-        }))
-      ];
+      const profileOptions = profiles.map((p) => ({
+        value: p.id,
+        label: p.key ? p.name : `${p.name} (缺密钥)`
+      }));
       return `
         <div class="avm-route-card" data-ext="${esc(ext.id)}">
             <div class="avm-route-head">
@@ -10281,7 +10328,7 @@ ${urlIdentity(c.url)}`;
                     ${customSelectHtml({
         id: `route-profile-${ext.id}`,
         role: "routeProfile",
-        value: isAuto ? "" : picked?.id || "",
+        value: picked?.id || "",
         options: profileOptions,
         icon: "plug"
       })}
@@ -10729,9 +10776,16 @@ ${urlIdentity(c.url)}`;
     if (quickModelBusy) return;
     const consumers = listRegisteredConsumers();
     const ext = consumers.find((c) => c.id === extId);
-    const route = store.getExtensionRoute(extId);
-    const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
-    const picked = route.profileId && store.get(route.profileId) || profiles[0] || null;
+    const storedRoute = store.getExtensionRoute(extId);
+    let liveRoute = null;
+    if (!storedRoute.profileId && ext?.getRoute) {
+      try {
+        liveRoute = ext.getRoute();
+      } catch {
+      }
+    }
+    const effectivePid = storedRoute.profileId || String(liveRoute?.profileId || "").trim();
+    const picked = effectivePid && store.get(effectivePid) || store.profiles[0] || null;
     if (!picked) {
       toastr.info("请先在配置页添加渠道", TITLE2);
       return;

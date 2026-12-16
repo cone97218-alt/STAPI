@@ -36,6 +36,13 @@ function applyTheme() {
     document.documentElement.dataset.avmTheme = normalizeTheme(store.options.theme);
 }
 
+function readJsonStorage(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+}
+
 /**
  * Runtime fallback probes for known extensions that are currently enabled & running
  * in SillyTavern, even if their bundle hasn't hot-reloaded the latest __STAPI_CONSUMERS__ code yet.
@@ -49,6 +56,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-palette',
         order: 10,
         detect: () => !!(window.STBaiBaiImage || document.getElementById('bbi-root')),
+        getRoute: () => {
+            const s = ctx?.extensionSettings?.baibai_image;
+            return {
+                profileId: String(s?.assignments?.tagGen || '').trim(),
+                model: String(s?.stApiParams?.model || '').trim(),
+            };
+        },
     },
     {
         id: 'baibai-album',
@@ -57,6 +71,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-images',
         order: 20,
         detect: () => !!(window.STBaiBaiAlbum || document.getElementById('st-baibai-album-root')),
+        getRoute: () => {
+            const s = readJsonStorage('bba:settings:v2');
+            return {
+                profileId: String(s?.stApiProfileId || '').trim(),
+                model: String(s?.stApiModel || '').trim(),
+            };
+        },
     },
     {
         id: 'duanping',
@@ -65,6 +86,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-comments',
         order: 30,
         detect: () => !!(window.__DUANPING__ || window[Symbol.for('duanping-runtime')]),
+        getRoute: () => {
+            const s = ctx?.extensionSettings?.rainday_paragraph_comments_settings_v1;
+            return {
+                profileId: String(s?.channelKey || '').trim(),
+                model: String(s?.model || '').trim(),
+            };
+        },
     },
     {
         id: 'calendar',
@@ -73,6 +101,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-calendar-days',
         order: 40,
         detect: () => !!window.STCalendar,
+        getRoute: () => {
+            const s = readJsonStorage('st_calendar_global_fallback_v1');
+            return {
+                profileId: String(s?.aiConfig?.channelKey || '').trim(),
+                model: String(s?.aiConfig?.model || '').trim(),
+            };
+        },
     },
     {
         id: 'language',
@@ -81,6 +116,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-language',
         order: 50,
         detect: () => !!(window.__TAVERN_LANG_INSTANCE__ || document.getElementById('tl-vue-root')),
+        getRoute: () => {
+            const cfg = window.__TAVERN_LANG_INSTANCE__?.getConfig?.();
+            return {
+                profileId: String(cfg?.stApi?.profileId || '').trim(),
+                model: String(cfg?.stApi?.model || '').trim(),
+            };
+        },
     },
     {
         id: 'voice',
@@ -89,6 +131,13 @@ const RUNTIME_FALLBACK_PROBES = [
         icon: 'fa-microphone-lines',
         order: 60,
         detect: () => !!(window.STVoice || document.getElementById('st-voice-root')),
+        getRoute: () => {
+            const s = readJsonStorage('st-voice:settings:v1');
+            return {
+                profileId: String(s?.general?.storyApiProfileId || '').trim(),
+                model: String(s?.general?.storyApiModel || '').trim(),
+            };
+        },
     },
 ];
 
@@ -129,7 +178,7 @@ function listRegisteredConsumers() {
                 desc: probeDef.desc,
                 icon: probeDef.icon,
                 order: probeDef.order,
-                getRoute: null,
+                getRoute: typeof probeDef.getRoute === 'function' ? probeDef.getRoute : null,
                 onRouteChange: null,
             });
         }
@@ -1133,7 +1182,7 @@ function usageView() {
 
 function routesView() {
     const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
-    const defaultProfile = profiles[0] || null;
+    const defaultProfile = store.profiles[0] || profiles[0] || null;
     const consumers = listRegisteredConsumers();
     if (!profiles.length) {
         return `<div class="avm-empty">
@@ -1171,13 +1220,10 @@ function routesView() {
         const isOverrideModel = !!route.model;
         const noKey = picked && !picked.key;
 
-        const profileOptions = [
-            { value: '', label: `默认 (${defaultProfile?.name || '无'})` },
-            ...profiles.map(p => ({
-                value: p.id,
-                label: p.key ? p.name : `${p.name} (缺密钥)`,
-            })),
-        ];
+        const profileOptions = profiles.map(p => ({
+            value: p.id,
+            label: p.key ? p.name : `${p.name} (缺密钥)`,
+        }));
 
         return `
         <div class="avm-route-card" data-ext="${esc(ext.id)}">
@@ -1194,7 +1240,7 @@ function routesView() {
                     ${customSelectHtml({
                         id: `route-profile-${ext.id}`,
                         role: 'routeProfile',
-                        value: isAuto ? '' : (picked?.id || ''),
+                        value: picked?.id || '',
                         options: profileOptions,
                         icon: 'plug',
                     })}
@@ -1693,9 +1739,13 @@ async function openRouteModelMenu(extId) {
     if (quickModelBusy) return;
     const consumers = listRegisteredConsumers();
     const ext = consumers.find(c => c.id === extId);
-    const route = store.getExtensionRoute(extId);
-    const profiles = sortProfiles(store.profiles, store.options.sort, store.options.order);
-    const picked = (route.profileId && store.get(route.profileId)) || profiles[0] || null;
+    const storedRoute = store.getExtensionRoute(extId);
+    let liveRoute = null;
+    if (!storedRoute.profileId && ext?.getRoute) {
+        try { liveRoute = ext.getRoute(); } catch { /* ignore */ }
+    }
+    const effectivePid = storedRoute.profileId || String(liveRoute?.profileId || '').trim();
+    const picked = (effectivePid && store.get(effectivePid)) || store.profiles[0] || null;
     if (!picked) {
         toastr.info('请先在配置页添加渠道', TITLE);
         return;
