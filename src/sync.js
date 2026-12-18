@@ -789,9 +789,12 @@ export async function pushProfile(profile, { isNew = false } = {}) {
     const n = pushToExtensions(p);
     if (n) done.push(`${n} 个扩展的设置`);
 
-    // Editing the model of the profile ST is using right now switches ST's model as well.
+    // Editing the model or additional parameters of the profile ST is using right now syncs to ST as well.
     if (p.model && isActiveInST(p) && st.currentModel() !== p.model && st.applyModel(p.model)) {
         done.push('酒馆当前的模型');
+    }
+    if (isActiveInST(p) && st.applyAdditionalParams(p)) {
+        done.push('酒馆的附加参数');
     }
 
     store.save();
@@ -828,8 +831,9 @@ export async function syncToST(profile, target, { remember = true } = {}) {
         if (await pushToProxy(p)) store.save();
         st.ensureProxySource();
         if (!(await proxy.select(p.proxyRef.name))) throw new Error('酒馆的代理预设下拉框还没加载，先打开一次 API 连接面板');
-        // Switching the preset only changes URL + password; the model dropdown has to be set too.
+        // Switching the preset only changes URL + password; the model dropdown and additional params have to be set too.
         if (p.model) st.applyModel(p.model);
+        st.applyAdditionalParams(p);
         store.touch(p.id);
         await reconcile();
         return `代理预设「${p.proxyRef.name}」`;
@@ -874,6 +878,7 @@ export async function syncToST(profile, target, { remember = true } = {}) {
     // An explicit "用于酒馆" must leave ST sending through this slot; a pick into ST's own key box is already there.
     const switched = remember ? st.useSlot(slot) : '';
     if (p.model) st.applyModel(p.model);
+    st.applyAdditionalParams(p);
     store.touch(p.id);
     await reconcile();
     return switched ? `${st.providerName(slot)}（已自动${switched}）` : st.providerName(slot);

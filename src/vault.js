@@ -124,6 +124,9 @@ export function createProfile(p = {}) {
         model: str(p.model),
         tags: Array.isArray(p.tags) ? [...new Set(p.tags.map(str).filter(Boolean))] : [],
         note: typeof p.note === 'string' ? p.note : '',
+        includeBody: typeof p.includeBody === 'string' ? p.includeBody : '',
+        excludeBody: typeof p.excludeBody === 'string' ? p.excludeBody : '',
+        includeHeaders: typeof p.includeHeaders === 'string' ? p.includeHeaders : '',
         stRef: p.stRef && typeof p.stRef.key === 'string' ? { key: p.stRef.key, id: p.stRef.id ?? null } : null,
         // last label seen on the ST secret, so a rename in ST can be told apart from a rename here
         stLabel: str(p.stLabel),

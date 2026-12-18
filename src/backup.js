@@ -3,12 +3,16 @@ import { createProfile } from './vault.js';
 const FORMAT = 'st-api-vault';
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 const textFields = ['name', 'url', 'key', 'model', 'note', 'syncTarget'];
+const optionalTextFields = ['includeBody', 'excludeBody', 'includeHeaders'];
 const listFields = ['tags', 'favModels'];
 
 // Only user configuration travels between installations. Local IDs and field bindings do not.
 function portable(p) {
     return {
         name: p.name, url: p.url, key: p.key, model: p.model, note: p.note,
+        includeBody: p.includeBody || '',
+        excludeBody: p.excludeBody || '',
+        includeHeaders: p.includeHeaders || '',
         syncTarget: p.syncTarget || ((!p.key || !p.url) && p.stRef?.key) || '',
         tags: [...p.tags], favModels: [...p.favModels],
     };
@@ -51,11 +55,12 @@ export function readBackup(text) {
     if (!Array.isArray(data.profiles) || !data.profiles.length) throw new Error('备份里没有配置。');
     return data.profiles.map((row, i) => {
         if (!row || !textFields.every(k => typeof row[k] === 'string')
+            || !optionalTextFields.every(k => row[k] === undefined || typeof row[k] === 'string')
             || !listFields.every(k => Array.isArray(row[k]) && row[k].every(v => typeof v === 'string'))
             || !(row.url.trim() || row.key.trim())) {
             throw new Error(`第 ${i + 1} 项配置不完整，已取消恢复。`);
         }
-        return portable(createProfile(Object.fromEntries([...textFields, ...listFields].map(k => [k, row[k]]))));
+        return portable(createProfile(Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map(k => [k, row[k]]))));
     });
 }
 

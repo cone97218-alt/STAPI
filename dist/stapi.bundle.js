@@ -1,4 +1,4 @@
-// STAPI Bundle | build 0d00589613 | v1.2.0 | 2026-12-16T08:23:56.417Z
+// STAPI Bundle | build 0268723feb | v1.2.0 | 2026-12-18T11:48:18.704Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"0d00589613","buildTime":"2026-12-16T08:23:56.417Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"0268723feb","buildTime":"2026-12-18T11:48:18.704Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -1101,6 +1101,51 @@ aside.avm-root.avm-panel.is-open {\r
 \r
 .avm-paste .avm-btn {\r
     margin-top: 8px;\r
+}\r
+\r
+.avm-extra-params {\r
+    border: 1px solid var(--avm-line);\r
+    border-radius: 10px;\r
+    padding: 8px 10px;\r
+    background: var(--avm-surface);\r
+}\r
+\r
+.avm-extra-params summary {\r
+    display: flex;\r
+    align-items: center;\r
+    gap: 8px;\r
+    font-size: 0.86em;\r
+    font-weight: 600;\r
+    cursor: pointer;\r
+    list-style: none;\r
+}\r
+\r
+.avm-extra-params summary::-webkit-details-marker {\r
+    display: none;\r
+}\r
+\r
+.avm-extra-params[open] summary {\r
+    margin-bottom: 10px;\r
+}\r
+\r
+.avm-extra-params-body {\r
+    display: flex;\r
+    flex-direction: column;\r
+    gap: 10px;\r
+}\r
+\r
+.avm-extra-params-bar {\r
+    display: flex;\r
+    align-items: center;\r
+    justify-content: space-between;\r
+    gap: 8px;\r
+    flex-wrap: wrap;\r
+}\r
+\r
+.avm-extra-params textarea {\r
+    font-family: var(--avm-mono);\r
+    font-size: 0.92em;\r
+    line-height: 1.45;\r
 }\r
 \r
 /* ---------- connection test ---------- */\r
@@ -4249,6 +4294,9 @@ aside.avm-root.avm-panel.is-open {\r
       model: str(p.model),
       tags: Array.isArray(p.tags) ? [...new Set(p.tags.map(str).filter(Boolean))] : [],
       note: typeof p.note === "string" ? p.note : "",
+      includeBody: typeof p.includeBody === "string" ? p.includeBody : "",
+      excludeBody: typeof p.excludeBody === "string" ? p.excludeBody : "",
+      includeHeaders: typeof p.includeHeaders === "string" ? p.includeHeaders : "",
       stRef: p.stRef && typeof p.stRef.key === "string" ? { key: p.stRef.key, id: p.stRef.id ?? null } : null,
       // last label seen on the ST secret, so a rename in ST can be told apart from a rename here
       stLabel: str(p.stLabel),
@@ -5555,6 +5603,40 @@ ${str(password)}`);
         ctx2.chatCompletionSettings.custom_url = url;
         ctx2.saveSettingsDebounced();
       }
+    },
+    /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
+    readAdditionalParams() {
+      const s = ctx2?.chatCompletionSettings;
+      return {
+        includeBody: typeof s?.custom_include_body === "string" ? s.custom_include_body : "",
+        excludeBody: typeof s?.custom_exclude_body === "string" ? s.custom_exclude_body : "",
+        includeHeaders: typeof s?.custom_include_headers === "string" ? s.custom_include_headers : ""
+      };
+    },
+    /**
+     * Applies a profile's Additional Parameters to ST's chatCompletionSettings (and open dialog inputs if any).
+     * Always writes all three fields (clearing to '' when unset) so switching profiles never leaks old params.
+     * @returns {boolean} whether any setting value changed
+     */
+    applyAdditionalParams(profile) {
+      const s = ctx2?.chatCompletionSettings;
+      if (!s) return false;
+      const next2 = {
+        custom_include_body: typeof profile?.includeBody === "string" ? profile.includeBody : "",
+        custom_exclude_body: typeof profile?.excludeBody === "string" ? profile.excludeBody : "",
+        custom_include_headers: typeof profile?.includeHeaders === "string" ? profile.includeHeaders : ""
+      };
+      let changed = false;
+      for (const [key, val] of Object.entries(next2)) {
+        if ((s[key] || "") !== val) {
+          s[key] = val;
+          changed = true;
+        }
+        const domEl = document.getElementById(key);
+        if (domEl && domEl.value !== val) setFieldValue(domEl, val);
+      }
+      if (changed) ctx2.saveSettingsDebounced();
+      return changed;
     }
   };
 
@@ -6664,6 +6746,9 @@ ${urlIdentity(c.url)}`;
     if (p.model && isActiveInST(p) && st.currentModel() !== p.model && st.applyModel(p.model)) {
       done.push("酒馆当前的模型");
     }
+    if (isActiveInST(p) && st.applyAdditionalParams(p)) {
+      done.push("酒馆的附加参数");
+    }
     store.save();
     await reconcile();
     return done;
@@ -6686,6 +6771,7 @@ ${urlIdentity(c.url)}`;
       st.ensureProxySource();
       if (!await proxy.select(p.proxyRef.name)) throw new Error("酒馆的代理预设下拉框还没加载，先打开一次 API 连接面板");
       if (p.model) st.applyModel(p.model);
+      st.applyAdditionalParams(p);
       store.touch(p.id);
       await reconcile();
       return `代理预设「${p.proxyRef.name}」`;
@@ -6722,6 +6808,7 @@ ${urlIdentity(c.url)}`;
     if (slot === "api_key_custom" && p.url) st.setCustomUrl(p.url);
     const switched = remember ? st.useSlot(slot) : "";
     if (p.model) st.applyModel(p.model);
+    st.applyAdditionalParams(p);
     store.touch(p.id);
     await reconcile();
     return switched ? `${st.providerName(slot)}（已自动${switched}）` : st.providerName(slot);
@@ -6874,6 +6961,7 @@ ${urlIdentity(c.url)}`;
   var FORMAT = "st-api-vault";
   var MAX_BACKUP_BYTES = 32 * 1024 * 1024;
   var textFields = ["name", "url", "key", "model", "note", "syncTarget"];
+  var optionalTextFields = ["includeBody", "excludeBody", "includeHeaders"];
   var listFields = ["tags", "favModels"];
   function portable(p) {
     return {
@@ -6882,6 +6970,9 @@ ${urlIdentity(c.url)}`;
       key: p.key,
       model: p.model,
       note: p.note,
+      includeBody: p.includeBody || "",
+      excludeBody: p.excludeBody || "",
+      includeHeaders: p.includeHeaders || "",
       syncTarget: p.syncTarget || (!p.key || !p.url) && p.stRef?.key || "",
       tags: [...p.tags],
       favModels: [...p.favModels]
@@ -6929,10 +7020,10 @@ ${urlIdentity(c.url)}`;
     if (data.version !== 1) throw new Error("当前管理器不支持这个备份版本。");
     if (!Array.isArray(data.profiles) || !data.profiles.length) throw new Error("备份里没有配置。");
     return data.profiles.map((row, i) => {
-      if (!row || !textFields.every((k) => typeof row[k] === "string") || !listFields.every((k) => Array.isArray(row[k]) && row[k].every((v) => typeof v === "string")) || !(row.url.trim() || row.key.trim())) {
+      if (!row || !textFields.every((k) => typeof row[k] === "string") || !optionalTextFields.every((k) => row[k] === void 0 || typeof row[k] === "string") || !listFields.every((k) => Array.isArray(row[k]) && row[k].every((v) => typeof v === "string")) || !(row.url.trim() || row.key.trim())) {
         throw new Error(`第 ${i + 1} 项配置不完整，已取消恢复。`);
       }
-      return portable(createProfile(Object.fromEntries([...textFields, ...listFields].map((k) => [k, row[k]]))));
+      return portable(createProfile(Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map((k) => [k, row[k]]))));
     });
   }
   function restoreBackup(rows, store2) {
@@ -9697,10 +9788,12 @@ ${urlIdentity(c.url)}`;
             </div>
         </article>`;
     }
+    const hasExtraParams = !!(p.includeBody?.trim() || p.excludeBody?.trim() || p.includeHeaders?.trim());
     const badges = [
       balanceBadge(p),
       healthBadge(p),
       active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : "",
+      hasExtraParams ? '<span class="avm-badge" title="已配置附加参数，切到此配置时会自动同步到酒馆"><i class="fa-solid fa-sliders"></i>附加参数</span>' : "",
       p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : "",
       p.proxyMissing ? '<span class="avm-badge is-warn" title="酒馆里这个代理预设已被删除"><i class="fa-solid fa-unlink"></i>预设已删除</span>' : "",
       p.stMissing ? '<span class="avm-badge is-warn" title="酒馆里这条密钥已被删除，点「用于酒馆」可以重新写入"><i class="fa-solid fa-unlink"></i>酒馆已删除</span>' : "",
@@ -9865,7 +9958,8 @@ ${urlIdentity(c.url)}`;
   }
   function editView() {
     const p = editId ? store.get(editId) : null;
-    const v = p || { name: "", url: "", key: "", model: "", tags: [], note: "", syncTarget: "", keyHint: "", stRef: null };
+    const v = p || { name: "", url: "", key: "", model: "", tags: [], note: "", includeBody: "", excludeBody: "", includeHeaders: "", syncTarget: "", keyHint: "", stRef: null };
+    const hasExtraParams = !!(v.includeBody?.trim() || v.excludeBody?.trim() || v.includeHeaders?.trim());
     const slots = st.secretKeys();
     const current2 = v.syncTarget;
     if (current2 && !slots.includes(current2)) slots.unshift(current2);
@@ -9921,6 +10015,24 @@ ${urlIdentity(c.url)}`;
       ]
     })}
             </div>
+            <details class="avm-extra-params" ${hasExtraParams ? "open" : ""}>
+                <summary><i class="fa-solid fa-sliders"></i><span>附加参数（随配置切换）</span>${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ""}</summary>
+                <div class="avm-extra-params-body">
+                    <div class="avm-extra-params-bar">
+                        <small class="avm-hint">对应酒馆原生「附加参数」设置，切换到此配置时会自动同步到酒馆（留空则清空）。</small>
+                        <button type="button" class="avm-btn" data-act="pull-st-params" title="从酒馆当前设置读取附加参数"><i class="fa-solid fa-download"></i>读取酒馆当前参数</button>
+                    </div>
+                    <label class="avm-label">包含在请求体中 (Include in Body)
+                        <textarea name="includeBody" rows="3" spellcheck="false" placeholder="YAML / JSON，例如：&#10;reasoning_effort: high">${esc(v.includeBody || "")}</textarea>
+                    </label>
+                    <label class="avm-label">从请求体中排除 (Exclude from Body)
+                        <textarea name="excludeBody" rows="2" spellcheck="false" placeholder="YAML / 逗号分隔字段，例如：&#10;frequency_penalty, presence_penalty">${esc(v.excludeBody || "")}</textarea>
+                    </label>
+                    <label class="avm-label">包含在请求头中 (Include in Headers)
+                        <textarea name="includeHeaders" rows="2" spellcheck="false" placeholder="YAML / JSON，例如：&#10;X-Custom-Header: value">${esc(v.includeHeaders || "")}</textarea>
+                    </label>
+                </div>
+            </details>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
             </label>
@@ -10519,6 +10631,9 @@ ${urlIdentity(c.url)}`;
       model: get("model"),
       tags: parseTags(get("tags")),
       note: String(f.get("note") || ""),
+      includeBody: String(f.get("includeBody") || ""),
+      excludeBody: String(f.get("excludeBody") || ""),
+      includeHeaders: String(f.get("includeHeaders") || ""),
       syncTarget: get("syncTarget")
     };
   }
@@ -11272,6 +11387,18 @@ ${urlIdentity(c.url)}`;
         const name = form.querySelector('[name="name"]');
         if (!name.value && url) name.placeholder = hostOf(url);
         toastr.success(`识别到${[url && "地址", key && "密钥"].filter(Boolean).join("和")}`, TITLE2, { timeOut: 1500 });
+        return;
+      }
+      case "pull-st-params": {
+        if (!form) return;
+        const params = st.readAdditionalParams();
+        if (!params.includeBody.trim() && !params.excludeBody.trim() && !params.includeHeaders.trim()) {
+          return toastr.info("酒馆当前没有设置附加参数", TITLE2, { timeOut: 1600 });
+        }
+        form.querySelector('[name="includeBody"]').value = params.includeBody;
+        form.querySelector('[name="excludeBody"]').value = params.excludeBody;
+        form.querySelector('[name="includeHeaders"]').value = params.includeHeaders;
+        toastr.success("已读取酒馆当前的附加参数", TITLE2, { timeOut: 1600 });
         return;
       }
       case "probe":

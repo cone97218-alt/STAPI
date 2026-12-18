@@ -554,10 +554,12 @@ function card(p, bindings) {
         </article>`;
     }
 
+    const hasExtraParams = !!(p.includeBody?.trim() || p.excludeBody?.trim() || p.includeHeaders?.trim());
     const badges = [
         balanceBadge(p),
         healthBadge(p),
         active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : '',
+        hasExtraParams ? '<span class="avm-badge" title="已配置附加参数，切到此配置时会自动同步到酒馆"><i class="fa-solid fa-sliders"></i>附加参数</span>' : '',
         p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : '',
         p.proxyMissing ? '<span class="avm-badge is-warn" title="酒馆里这个代理预设已被删除"><i class="fa-solid fa-unlink"></i>预设已删除</span>' : '',
         p.stMissing ? '<span class="avm-badge is-warn" title="酒馆里这条密钥已被删除，点「用于酒馆」可以重新写入"><i class="fa-solid fa-unlink"></i>酒馆已删除</span>' : '',
@@ -745,7 +747,8 @@ function batchFoot(list) {
 
 function editView() {
     const p = editId ? store.get(editId) : null;
-    const v = p || { name: '', url: '', key: '', model: '', tags: [], note: '', syncTarget: '', keyHint: '', stRef: null };
+    const v = p || { name: '', url: '', key: '', model: '', tags: [], note: '', includeBody: '', excludeBody: '', includeHeaders: '', syncTarget: '', keyHint: '', stRef: null };
+    const hasExtraParams = !!(v.includeBody?.trim() || v.excludeBody?.trim() || v.includeHeaders?.trim());
     const slots = st.secretKeys();
     const current = v.syncTarget;
     if (current && !slots.includes(current)) slots.unshift(current);
@@ -802,6 +805,24 @@ function editView() {
                     ],
                 })}
             </div>
+            <details class="avm-extra-params" ${hasExtraParams ? 'open' : ''}>
+                <summary><i class="fa-solid fa-sliders"></i><span>附加参数（随配置切换）</span>${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ''}</summary>
+                <div class="avm-extra-params-body">
+                    <div class="avm-extra-params-bar">
+                        <small class="avm-hint">对应酒馆原生「附加参数」设置，切换到此配置时会自动同步到酒馆（留空则清空）。</small>
+                        <button type="button" class="avm-btn" data-act="pull-st-params" title="从酒馆当前设置读取附加参数"><i class="fa-solid fa-download"></i>读取酒馆当前参数</button>
+                    </div>
+                    <label class="avm-label">包含在请求体中 (Include in Body)
+                        <textarea name="includeBody" rows="3" spellcheck="false" placeholder="YAML / JSON，例如：&#10;reasoning_effort: high">${esc(v.includeBody || '')}</textarea>
+                    </label>
+                    <label class="avm-label">从请求体中排除 (Exclude from Body)
+                        <textarea name="excludeBody" rows="2" spellcheck="false" placeholder="YAML / 逗号分隔字段，例如：&#10;frequency_penalty, presence_penalty">${esc(v.excludeBody || '')}</textarea>
+                    </label>
+                    <label class="avm-label">包含在请求头中 (Include in Headers)
+                        <textarea name="includeHeaders" rows="2" spellcheck="false" placeholder="YAML / JSON，例如：&#10;X-Custom-Header: value">${esc(v.includeHeaders || '')}</textarea>
+                    </label>
+                </div>
+            </details>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
             </label>
@@ -1424,6 +1445,9 @@ function readForm(form) {
         model: get('model'),
         tags: parseTags(get('tags')),
         note: String(f.get('note') || ''),
+        includeBody: String(f.get('includeBody') || ''),
+        excludeBody: String(f.get('excludeBody') || ''),
+        includeHeaders: String(f.get('includeHeaders') || ''),
         syncTarget: get('syncTarget'),
     };
 }
@@ -2264,6 +2288,18 @@ async function onClick(e) {
             const name = form.querySelector('[name="name"]');
             if (!name.value && url) name.placeholder = hostOf(url);
             toastr.success(`识别到${[url && '地址', key && '密钥'].filter(Boolean).join('和')}`, TITLE, { timeOut: 1500 });
+            return;
+        }
+        case 'pull-st-params': {
+            if (!form) return;
+            const params = st.readAdditionalParams();
+            if (!params.includeBody.trim() && !params.excludeBody.trim() && !params.includeHeaders.trim()) {
+                return toastr.info('酒馆当前没有设置附加参数', TITLE, { timeOut: 1600 });
+            }
+            form.querySelector('[name="includeBody"]').value = params.includeBody;
+            form.querySelector('[name="excludeBody"]').value = params.excludeBody;
+            form.querySelector('[name="includeHeaders"]').value = params.includeHeaders;
+            toastr.success('已读取酒馆当前的附加参数', TITLE, { timeOut: 1600 });
             return;
         }
         case 'probe': return form && runEditorProbe(form);

@@ -523,4 +523,40 @@ export const st = {
             ctx.saveSettingsDebounced();
         }
     },
+
+    /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
+    readAdditionalParams() {
+        const s = ctx?.chatCompletionSettings;
+        return {
+            includeBody: typeof s?.custom_include_body === 'string' ? s.custom_include_body : '',
+            excludeBody: typeof s?.custom_exclude_body === 'string' ? s.custom_exclude_body : '',
+            includeHeaders: typeof s?.custom_include_headers === 'string' ? s.custom_include_headers : '',
+        };
+    },
+
+    /**
+     * Applies a profile's Additional Parameters to ST's chatCompletionSettings (and open dialog inputs if any).
+     * Always writes all three fields (clearing to '' when unset) so switching profiles never leaks old params.
+     * @returns {boolean} whether any setting value changed
+     */
+    applyAdditionalParams(profile) {
+        const s = ctx?.chatCompletionSettings;
+        if (!s) return false;
+        const next = {
+            custom_include_body: typeof profile?.includeBody === 'string' ? profile.includeBody : '',
+            custom_exclude_body: typeof profile?.excludeBody === 'string' ? profile.excludeBody : '',
+            custom_include_headers: typeof profile?.includeHeaders === 'string' ? profile.includeHeaders : '',
+        };
+        let changed = false;
+        for (const [key, val] of Object.entries(next)) {
+            if ((s[key] || '') !== val) {
+                s[key] = val;
+                changed = true;
+            }
+            const domEl = document.getElementById(key);
+            if (domEl && domEl.value !== val) setFieldValue(domEl, val);
+        }
+        if (changed) ctx.saveSettingsDebounced();
+        return changed;
+    },
 };
