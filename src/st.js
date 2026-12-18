@@ -526,7 +526,7 @@ export const st = {
 
     /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
     readAdditionalParams() {
-        const s = ctx?.chatCompletionSettings;
+        const s = (globalThis.SillyTavern?.getContext?.() || ctx)?.chatCompletionSettings;
         return {
             includeBody: typeof s?.custom_include_body === 'string' ? s.custom_include_body : '',
             excludeBody: typeof s?.custom_exclude_body === 'string' ? s.custom_exclude_body : '',
@@ -540,7 +540,8 @@ export const st = {
      * @returns {boolean} whether any setting value changed
      */
     applyAdditionalParams(profile) {
-        const s = ctx?.chatCompletionSettings;
+        const live = globalThis.SillyTavern?.getContext?.() || ctx;
+        const s = live?.chatCompletionSettings;
         if (!s) return false;
         const next = {
             custom_include_body: typeof profile?.includeBody === 'string' ? profile.includeBody : '',
@@ -556,7 +557,7 @@ export const st = {
             const domEl = document.getElementById(key);
             if (domEl && domEl.value !== val) setFieldValue(domEl, val);
         }
-        if (changed) ctx.saveSettingsDebounced();
+        if (changed) (live.saveSettingsDebounced || ctx.saveSettingsDebounced)?.();
         return changed;
     },
 };

@@ -806,12 +806,14 @@ function editView() {
                 })}
             </div>
             <details class="avm-extra-params" ${hasExtraParams ? 'open' : ''}>
-                <summary><i class="fa-solid fa-sliders"></i><span>附加参数（随配置切换）</span>${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ''}</summary>
+                <summary>
+                    <span class="avm-extra-params-title">附加参数${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ''}</span>
+                    <span class="avm-extra-params-actions">
+                        <button type="button" class="avm-icon-btn" data-act="pull-st-params" title="读取酒馆当前参数" aria-label="读取酒馆当前参数"><i class="fa-solid fa-download"></i></button>
+                        <i class="fa-solid fa-chevron-down avm-extra-params-chevron" aria-hidden="true"></i>
+                    </span>
+                </summary>
                 <div class="avm-extra-params-body">
-                    <div class="avm-extra-params-bar">
-                        <small class="avm-hint">对应酒馆原生「附加参数」设置，切换到此配置时会自动同步到酒馆（留空则清空）。</small>
-                        <button type="button" class="avm-btn" data-act="pull-st-params" title="从酒馆当前设置读取附加参数"><i class="fa-solid fa-download"></i>读取酒馆当前参数</button>
-                    </div>
                     <label class="avm-label">包含在请求体中 (Include in Body)
                         <textarea name="includeBody" rows="3" spellcheck="false" placeholder="YAML / JSON，例如：&#10;reasoning_effort: high">${esc(v.includeBody || '')}</textarea>
                     </label>
@@ -2291,7 +2293,11 @@ async function onClick(e) {
             return;
         }
         case 'pull-st-params': {
+            e.preventDefault();
+            e.stopPropagation();
             if (!form) return;
+            const details = form.querySelector('.avm-extra-params');
+            if (details) details.open = true;
             const params = st.readAdditionalParams();
             if (!params.includeBody.trim() && !params.excludeBody.trim() && !params.includeHeaders.trim()) {
                 return toastr.info('酒馆当前没有设置附加参数', TITLE, { timeOut: 1600 });

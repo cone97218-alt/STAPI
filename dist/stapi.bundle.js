@@ -1,4 +1,4 @@
-// STAPI Bundle | build 0268723feb | v1.2.0 | 2026-12-18T11:48:18.704Z
+// STAPI Bundle | build 25c5165806 | v1.2.0 | 2026-12-18T11:53:59.295Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"0268723feb","buildTime":"2026-12-18T11:48:18.704Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"25c5165806","buildTime":"2026-12-18T11:53:59.295Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -1104,42 +1104,68 @@ aside.avm-root.avm-panel.is-open {\r
 }\r
 \r
 .avm-extra-params {\r
-    border: 1px solid var(--avm-line);\r
-    border-radius: 10px;\r
-    padding: 8px 10px;\r
-    background: var(--avm-surface);\r
+    margin: 0;\r
+    padding: 0;\r
 }\r
 \r
 .avm-extra-params summary {\r
     display: flex;\r
     align-items: center;\r
+    justify-content: space-between;\r
     gap: 8px;\r
-    font-size: 0.86em;\r
-    font-weight: 600;\r
     cursor: pointer;\r
     list-style: none;\r
+    user-select: none;\r
 }\r
 \r
 .avm-extra-params summary::-webkit-details-marker {\r
     display: none;\r
 }\r
 \r
+.avm-extra-params-title {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 6px;\r
+    font-size: 0.8em;\r
+    font-weight: 600;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-extra-params-actions {\r
+    display: inline-flex;\r
+    align-items: center;\r
+    gap: 4px;\r
+}\r
+\r
+.avm-extra-params-actions .avm-icon-btn {\r
+    width: 24px;\r
+    height: 24px;\r
+    font-size: 0.82em;\r
+    color: var(--avm-muted);\r
+}\r
+\r
+.avm-extra-params-chevron {\r
+    font-size: 0.72em;\r
+    color: var(--avm-muted);\r
+    transition: transform 0.15s ease;\r
+}\r
+\r
+.avm-extra-params[open] .avm-extra-params-chevron {\r
+    transform: rotate(180deg);\r
+}\r
+\r
 .avm-extra-params[open] summary {\r
-    margin-bottom: 10px;\r
+    margin-bottom: 6px;\r
 }\r
 \r
 .avm-extra-params-body {\r
     display: flex;\r
     flex-direction: column;\r
     gap: 10px;\r
-}\r
-\r
-.avm-extra-params-bar {\r
-    display: flex;\r
-    align-items: center;\r
-    justify-content: space-between;\r
-    gap: 8px;\r
-    flex-wrap: wrap;\r
+    padding: 10px;\r
+    border: 1px solid var(--avm-line);\r
+    border-radius: 10px;\r
+    background: var(--avm-surface);\r
 }\r
 \r
 .avm-extra-params textarea {\r
@@ -5606,7 +5632,7 @@ ${str(password)}`);
     },
     /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
     readAdditionalParams() {
-      const s = ctx2?.chatCompletionSettings;
+      const s = (globalThis.SillyTavern?.getContext?.() || ctx2)?.chatCompletionSettings;
       return {
         includeBody: typeof s?.custom_include_body === "string" ? s.custom_include_body : "",
         excludeBody: typeof s?.custom_exclude_body === "string" ? s.custom_exclude_body : "",
@@ -5619,7 +5645,8 @@ ${str(password)}`);
      * @returns {boolean} whether any setting value changed
      */
     applyAdditionalParams(profile) {
-      const s = ctx2?.chatCompletionSettings;
+      const live2 = globalThis.SillyTavern?.getContext?.() || ctx2;
+      const s = live2?.chatCompletionSettings;
       if (!s) return false;
       const next2 = {
         custom_include_body: typeof profile?.includeBody === "string" ? profile.includeBody : "",
@@ -5635,7 +5662,7 @@ ${str(password)}`);
         const domEl = document.getElementById(key);
         if (domEl && domEl.value !== val) setFieldValue(domEl, val);
       }
-      if (changed) ctx2.saveSettingsDebounced();
+      if (changed) (live2.saveSettingsDebounced || ctx2.saveSettingsDebounced)?.();
       return changed;
     }
   };
@@ -10016,12 +10043,14 @@ ${urlIdentity(c.url)}`;
     })}
             </div>
             <details class="avm-extra-params" ${hasExtraParams ? "open" : ""}>
-                <summary><i class="fa-solid fa-sliders"></i><span>附加参数（随配置切换）</span>${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ""}</summary>
+                <summary>
+                    <span class="avm-extra-params-title">附加参数${hasExtraParams ? '<span class="avm-badge is-accent">已配置</span>' : ""}</span>
+                    <span class="avm-extra-params-actions">
+                        <button type="button" class="avm-icon-btn" data-act="pull-st-params" title="读取酒馆当前参数" aria-label="读取酒馆当前参数"><i class="fa-solid fa-download"></i></button>
+                        <i class="fa-solid fa-chevron-down avm-extra-params-chevron" aria-hidden="true"></i>
+                    </span>
+                </summary>
                 <div class="avm-extra-params-body">
-                    <div class="avm-extra-params-bar">
-                        <small class="avm-hint">对应酒馆原生「附加参数」设置，切换到此配置时会自动同步到酒馆（留空则清空）。</small>
-                        <button type="button" class="avm-btn" data-act="pull-st-params" title="从酒馆当前设置读取附加参数"><i class="fa-solid fa-download"></i>读取酒馆当前参数</button>
-                    </div>
                     <label class="avm-label">包含在请求体中 (Include in Body)
                         <textarea name="includeBody" rows="3" spellcheck="false" placeholder="YAML / JSON，例如：&#10;reasoning_effort: high">${esc(v.includeBody || "")}</textarea>
                     </label>
@@ -11390,7 +11419,11 @@ ${urlIdentity(c.url)}`;
         return;
       }
       case "pull-st-params": {
+        e.preventDefault();
+        e.stopPropagation();
         if (!form) return;
+        const details = form.querySelector(".avm-extra-params");
+        if (details) details.open = true;
         const params = st.readAdditionalParams();
         if (!params.includeBody.trim() && !params.excludeBody.trim() && !params.includeHeaders.trim()) {
           return toastr.info("酒馆当前没有设置附加参数", TITLE2, { timeOut: 1600 });
