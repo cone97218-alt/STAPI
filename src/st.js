@@ -7,6 +7,8 @@ import { hostImport } from './host.js';
 
 let ctx = null;
 let modPromise = null;
+let oaiModPromise = null;
+let oaiMod = null;
 let cachedKeys = null;
 let modelApplyVersion = 0;
 
@@ -76,6 +78,14 @@ function loadModule() {
     return modPromise;
 }
 
+function loadOpenAiModule() {
+    if (!oaiModPromise) oaiModPromise = hostImport('/scripts/openai.js').then(m => {
+        oaiMod = m || null;
+        return oaiMod;
+    }).catch(() => null);
+    return oaiModPromise;
+}
+
 async function post(path, body) {
     const res = await fetch(path, {
         method: 'POST',
@@ -93,6 +103,7 @@ export const st = {
         loadModule().then(m => {
             if (m?.SECRET_KEYS) cachedKeys = Object.values(m.SECRET_KEYS);
         });
+        loadOpenAiModule();
     },
 
     providerName(key) {
@@ -526,7 +537,8 @@ export const st = {
 
     /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
     readAdditionalParams() {
-        const s = (globalThis.SillyTavern?.getContext?.() || ctx)?.chatCompletionSettings;
+        const live = globalThis.SillyTavern?.getContext?.() || ctx;
+        const s = oaiMod?.oai_settings || live?.chatCompletionSettings;
         return {
             includeBody: typeof s?.custom_include_body === 'string' ? s.custom_include_body : '',
             excludeBody: typeof s?.custom_exclude_body === 'string' ? s.custom_exclude_body : '',
@@ -535,14 +547,14 @@ export const st = {
     },
 
     /**
-     * Applies a profile's Additional Parameters to ST's chatCompletionSettings (and open dialog inputs if any).
+     * Applies a profile's Additional Parameters to ST's oai_settings & chatCompletionSettings (and open dialog inputs if any).
      * Always writes all three fields (clearing to '' when unset) so switching profiles never leaks old params.
      * @returns {boolean} whether any setting value changed
      */
     applyAdditionalParams(profile) {
         const live = globalThis.SillyTavern?.getContext?.() || ctx;
-        const s = live?.chatCompletionSettings;
-        if (!s) return false;
+        const targets = [oaiMod?.oai_settings, live?.chatCompletionSettings].filter((t, i, arr) => t && arr.indexOf(t) === i);
+        if (!targets.length) return false;
         const next = {
             custom_include_body: typeof profile?.includeBody === 'string' ? profile.includeBody : '',
             custom_exclude_body: typeof profile?.excludeBody === 'string' ? profile.excludeBody : '',
@@ -550,14 +562,16 @@ export const st = {
         };
         let changed = false;
         for (const [key, val] of Object.entries(next)) {
-            if ((s[key] || '') !== val) {
-                s[key] = val;
-                changed = true;
+            for (const s of targets) {
+                if ((s[key] || '') !== val) {
+                    s[key] = val;
+                    changed = true;
+                }
             }
             const domEl = document.getElementById(key);
             if (domEl && domEl.value !== val) setFieldValue(domEl, val);
         }
-        if (changed) (live.saveSettingsDebounced || ctx.saveSettingsDebounced)?.();
+        if (changed) (live?.saveSettingsDebounced || ctx?.saveSettingsDebounced)?.();
         return changed;
     },
 };

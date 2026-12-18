@@ -1,4 +1,4 @@
-// STAPI Bundle | build 25c5165806 | v1.2.0 | 2026-12-18T11:53:59.295Z
+// STAPI Bundle | build edaefef338 | v1.2.0 | 2026-12-18T12:00:52.810Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"25c5165806","buildTime":"2026-12-18T11:53:59.295Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"edaefef338","buildTime":"2026-12-18T12:00:52.810Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -5152,6 +5152,8 @@ ${str(password)}`);
   // src/st.js
   var ctx2 = null;
   var modPromise = null;
+  var oaiModPromise = null;
+  var oaiMod = null;
   var cachedKeys = null;
   var modelApplyVersion = 0;
   var PROVIDERS = {
@@ -5224,6 +5226,13 @@ ${str(password)}`);
     });
     return modPromise;
   }
+  function loadOpenAiModule() {
+    if (!oaiModPromise) oaiModPromise = hostImport("/scripts/openai.js").then((m) => {
+      oaiMod = m || null;
+      return oaiMod;
+    }).catch(() => null);
+    return oaiModPromise;
+  }
   async function post(path, body) {
     const res = await fetch(path, {
       method: "POST",
@@ -5240,6 +5249,7 @@ ${str(password)}`);
       loadModule().then((m) => {
         if (m?.SECRET_KEYS) cachedKeys = Object.values(m.SECRET_KEYS);
       });
+      loadOpenAiModule();
     },
     providerName(key) {
       if (PROVIDERS[key]) return PROVIDERS[key][0];
@@ -5632,7 +5642,8 @@ ${str(password)}`);
     },
     /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
     readAdditionalParams() {
-      const s = (globalThis.SillyTavern?.getContext?.() || ctx2)?.chatCompletionSettings;
+      const live2 = globalThis.SillyTavern?.getContext?.() || ctx2;
+      const s = oaiMod?.oai_settings || live2?.chatCompletionSettings;
       return {
         includeBody: typeof s?.custom_include_body === "string" ? s.custom_include_body : "",
         excludeBody: typeof s?.custom_exclude_body === "string" ? s.custom_exclude_body : "",
@@ -5640,14 +5651,14 @@ ${str(password)}`);
       };
     },
     /**
-     * Applies a profile's Additional Parameters to ST's chatCompletionSettings (and open dialog inputs if any).
+     * Applies a profile's Additional Parameters to ST's oai_settings & chatCompletionSettings (and open dialog inputs if any).
      * Always writes all three fields (clearing to '' when unset) so switching profiles never leaks old params.
      * @returns {boolean} whether any setting value changed
      */
     applyAdditionalParams(profile) {
       const live2 = globalThis.SillyTavern?.getContext?.() || ctx2;
-      const s = live2?.chatCompletionSettings;
-      if (!s) return false;
+      const targets = [oaiMod?.oai_settings, live2?.chatCompletionSettings].filter((t, i, arr) => t && arr.indexOf(t) === i);
+      if (!targets.length) return false;
       const next2 = {
         custom_include_body: typeof profile?.includeBody === "string" ? profile.includeBody : "",
         custom_exclude_body: typeof profile?.excludeBody === "string" ? profile.excludeBody : "",
@@ -5655,14 +5666,16 @@ ${str(password)}`);
       };
       let changed = false;
       for (const [key, val] of Object.entries(next2)) {
-        if ((s[key] || "") !== val) {
-          s[key] = val;
-          changed = true;
+        for (const s of targets) {
+          if ((s[key] || "") !== val) {
+            s[key] = val;
+            changed = true;
+          }
         }
         const domEl = document.getElementById(key);
         if (domEl && domEl.value !== val) setFieldValue(domEl, val);
       }
-      if (changed) (live2.saveSettingsDebounced || ctx2.saveSettingsDebounced)?.();
+      if (changed) (live2?.saveSettingsDebounced || ctx2?.saveSettingsDebounced)?.();
       return changed;
     }
   };
