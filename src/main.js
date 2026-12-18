@@ -3,7 +3,7 @@ import { host, hostSignal, injectHostStyles, onCleanup, registerRuntime } from '
 import { store } from './store.js';
 import { st } from './st.js';
 import { proxy } from './proxy.js';
-import { initSync, scheduleSync, primeCapture, saveCaptured } from './sync.js';
+import { initSync, scheduleSync, primeCapture, saveCaptured, publishActiveProfile } from './sync.js';
 import { initCapture } from './capture.js';
 import { initProbe } from './probe.js';
 import { initPanel, openPanel, closePanel, togglePanel, isPanelOpen } from './panel.js';
@@ -76,6 +76,12 @@ async function init() {
     initUpdates(ctx);
     initAutoConnect(ctx);
     initUsage();
+    publishActiveProfile();
+    const unsubActive = store.onChange(() => publishActiveProfile());
+    onCleanup(() => {
+        unsubActive();
+        try { delete window.__STAPI_ACTIVE_PROFILE__; } catch {}
+    });
 
     // The wand menu is rebuilt by ST at times; put our entry / badge back if needed.
     document.getElementById('extensionsMenuButton')?.addEventListener('click', () => {

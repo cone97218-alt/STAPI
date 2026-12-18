@@ -1,4 +1,4 @@
-// STAPI Bundle | build f9914c2a92 | v1.2.0 | 2026-12-18T12:05:49.972Z
+// STAPI Bundle | build b021d91d28 | v1.2.0 | 2026-12-18T12:25:27.759Z
 // Repo: https://github.com/cone97218-alt/STAPI
 (function (__iframeWindow) {
   'use strict';
@@ -7,7 +7,7 @@
     : __iframeWindow;
 
   __host.__STAPI_HOST__ = __host;
-  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"f9914c2a92","buildTime":"2026-12-18T12:05:49.972Z"};
+  __host.__STAPI_META__ = {"version":"1.2.0","buildHash":"b021d91d28","buildTime":"2026-12-18T12:25:27.759Z"};
 
   if (__iframeWindow !== __host) {
     try {
@@ -4323,6 +4323,7 @@ aside.avm-root.avm-panel.is-open {\r
       includeBody: typeof p.includeBody === "string" ? p.includeBody : "",
       excludeBody: typeof p.excludeBody === "string" ? p.excludeBody : "",
       includeHeaders: typeof p.includeHeaders === "string" ? p.includeHeaders : "",
+      toolCalling: p.toolCalling !== false,
       stRef: p.stRef && typeof p.stRef.key === "string" ? { key: p.stRef.key, id: p.stRef.id ?? null } : null,
       // last label seen on the ST secret, so a rename in ST can be told apart from a rename here
       stLabel: str(p.stLabel),
@@ -6270,6 +6271,24 @@ ${urlIdentity(c.url)}`;
     if (p.proxyRef && !p.proxyMissing && activeProxy && p.proxyRef.name === activeProxy && st.proxyInUse()) return true;
     return !!p.stRef && !p.stMissing && activeRefs.has(refKey(p.stRef)) && st.usesSecretSlot(p.stRef.key);
   }
+  var lastPublishedActiveKey = "";
+  function publishActiveProfile() {
+    const active = store.profiles.find((p) => isActiveInST(p)) || null;
+    const snap = active ? {
+      id: active.id,
+      name: active.name,
+      url: active.url,
+      model: active.model,
+      toolCalling: active.toolCalling !== false
+    } : null;
+    const key = snap ? JSON.stringify(snap) : "";
+    window.__STAPI_ACTIVE_PROFILE__ = snap;
+    if (key !== lastPublishedActiveKey) {
+      lastPublishedActiveKey = key;
+      window.dispatchEvent(new CustomEvent("stapi:active-changed", { detail: snap }));
+    }
+    return snap;
+  }
   async function linkNewProxy(p) {
     if (!p.url) return "";
     const r = await proxy.create({ name: p.name, url: p.url, password: p.key });
@@ -7070,6 +7089,7 @@ ${urlIdentity(c.url)}`;
       includeBody: p.includeBody || "",
       excludeBody: p.excludeBody || "",
       includeHeaders: p.includeHeaders || "",
+      toolCalling: p.toolCalling !== false,
       syncTarget: p.syncTarget || (!p.key || !p.url) && p.stRef?.key || "",
       tags: [...p.tags],
       favModels: [...p.favModels]
@@ -7117,10 +7137,13 @@ ${urlIdentity(c.url)}`;
     if (data.version !== 1) throw new Error("当前管理器不支持这个备份版本。");
     if (!Array.isArray(data.profiles) || !data.profiles.length) throw new Error("备份里没有配置。");
     return data.profiles.map((row, i) => {
-      if (!row || !textFields.every((k) => typeof row[k] === "string") || !optionalTextFields.every((k) => row[k] === void 0 || typeof row[k] === "string") || !listFields.every((k) => Array.isArray(row[k]) && row[k].every((v) => typeof v === "string")) || !(row.url.trim() || row.key.trim())) {
+      if (!row || !textFields.every((k) => typeof row[k] === "string") || !optionalTextFields.every((k) => row[k] === void 0 || typeof row[k] === "string") || row.toolCalling !== void 0 && typeof row.toolCalling !== "boolean" || !listFields.every((k) => Array.isArray(row[k]) && row[k].every((v) => typeof v === "string")) || !(row.url.trim() || row.key.trim())) {
         throw new Error(`第 ${i + 1} 项配置不完整，已取消恢复。`);
       }
-      return portable(createProfile(Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map((k) => [k, row[k]]))));
+      return portable(createProfile({
+        ...Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map((k) => [k, row[k]])),
+        toolCalling: row.toolCalling !== false
+      }));
     });
   }
   function restoreBackup(rows, store2) {
@@ -9890,6 +9913,7 @@ ${urlIdentity(c.url)}`;
       balanceBadge(p),
       healthBadge(p),
       active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : "",
+      p.toolCalling === false ? '<span class="avm-badge is-warn" title="已标记不支持工具调用，上下文转工具脚本将自动跳过"><i class="fa-solid fa-wrench"></i>无工具调用</span>' : "",
       hasExtraParams ? '<span class="avm-badge" title="已配置附加参数，切到此配置时会自动同步到酒馆"><i class="fa-solid fa-sliders"></i>附加参数</span>' : "",
       p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : "",
       p.proxyMissing ? '<span class="avm-badge is-warn" title="酒馆里这个代理预设已被删除"><i class="fa-solid fa-unlink"></i>预设已删除</span>' : "",
@@ -10055,7 +10079,7 @@ ${urlIdentity(c.url)}`;
   }
   function editView() {
     const p = editId ? store.get(editId) : null;
-    const v = p || { name: "", url: "", key: "", model: "", tags: [], note: "", includeBody: "", excludeBody: "", includeHeaders: "", syncTarget: "", keyHint: "", stRef: null };
+    const v = p || { name: "", url: "", key: "", model: "", tags: [], note: "", includeBody: "", excludeBody: "", includeHeaders: "", toolCalling: true, syncTarget: "", keyHint: "", stRef: null };
     const hasExtraParams = !!(v.includeBody?.trim() || v.excludeBody?.trim() || v.includeHeaders?.trim());
     const slots = st.secretKeys();
     const current2 = v.syncTarget;
@@ -10132,6 +10156,10 @@ ${urlIdentity(c.url)}`;
                     </label>
                 </div>
             </details>
+            <label class="avm-switch-row">
+                <span><b>支持工具调用</b><small>关闭后，切换到此配置时「上下文转工具」会自动跳过，切回支持的渠道自动恢复</small></span>
+                <input type="checkbox" name="toolCalling" class="avm-switch" ${v.toolCalling !== false ? "checked" : ""}>
+            </label>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
             </label>
@@ -10733,6 +10761,7 @@ ${urlIdentity(c.url)}`;
       includeBody: String(f.get("includeBody") || ""),
       excludeBody: String(f.get("excludeBody") || ""),
       includeHeaders: String(f.get("includeHeaders") || ""),
+      toolCalling: !!form.querySelector('[name="toolCalling"]')?.checked,
       syncTarget: get("syncTarget")
     };
   }
@@ -12292,6 +12321,15 @@ ${urlIdentity(c.url)}`;
     initUpdates(ctx9);
     initAutoConnect(ctx9);
     initUsage();
+    publishActiveProfile();
+    const unsubActive = store.onChange(() => publishActiveProfile());
+    onCleanup(() => {
+      unsubActive();
+      try {
+        delete window.__STAPI_ACTIVE_PROFILE__;
+      } catch {
+      }
+    });
     document.getElementById("extensionsMenuButton")?.addEventListener("click", () => {
       setTimeout(() => {
         if (!document.getElementById("avm_menu_entry")) addMenuEntry();

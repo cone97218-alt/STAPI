@@ -559,6 +559,7 @@ function card(p, bindings) {
         balanceBadge(p),
         healthBadge(p),
         active ? `<span class="avm-badge is-accent" title="${esc(activeTitle(p))}"><i class="fa-solid fa-bolt"></i>酒馆在用</span>` : '',
+        p.toolCalling === false ? '<span class="avm-badge is-warn" title="已标记不支持工具调用，上下文转工具脚本将自动跳过"><i class="fa-solid fa-wrench"></i>无工具调用</span>' : '',
         hasExtraParams ? '<span class="avm-badge" title="已配置附加参数，切到此配置时会自动同步到酒馆"><i class="fa-solid fa-sliders"></i>附加参数</span>' : '',
         p.proxyRef && !p.proxyMissing ? `<span class="avm-badge is-ok" title="${esc(`酒馆的反向代理预设「${p.proxyRef.name}」，在这里改了会同步回去`)}"><i class="fa-solid fa-route"></i>代理预设</span>` : '',
         p.proxyMissing ? '<span class="avm-badge is-warn" title="酒馆里这个代理预设已被删除"><i class="fa-solid fa-unlink"></i>预设已删除</span>' : '',
@@ -747,7 +748,7 @@ function batchFoot(list) {
 
 function editView() {
     const p = editId ? store.get(editId) : null;
-    const v = p || { name: '', url: '', key: '', model: '', tags: [], note: '', includeBody: '', excludeBody: '', includeHeaders: '', syncTarget: '', keyHint: '', stRef: null };
+    const v = p || { name: '', url: '', key: '', model: '', tags: [], note: '', includeBody: '', excludeBody: '', includeHeaders: '', toolCalling: true, syncTarget: '', keyHint: '', stRef: null };
     const hasExtraParams = !!(v.includeBody?.trim() || v.excludeBody?.trim() || v.includeHeaders?.trim());
     const slots = st.secretKeys();
     const current = v.syncTarget;
@@ -825,6 +826,10 @@ function editView() {
                     </label>
                 </div>
             </details>
+            <label class="avm-switch-row">
+                <span><b>支持工具调用</b><small>关闭后，切换到此配置时「上下文转工具」会自动跳过，切回支持的渠道自动恢复</small></span>
+                <input type="checkbox" name="toolCalling" class="avm-switch" ${v.toolCalling !== false ? 'checked' : ''}>
+            </label>
             <label class="avm-label">备注
                 <textarea name="note" rows="2" placeholder="额度、到期时间、用途……">${esc(v.note)}</textarea>
             </label>
@@ -1450,6 +1455,7 @@ function readForm(form) {
         includeBody: String(f.get('includeBody') || ''),
         excludeBody: String(f.get('excludeBody') || ''),
         includeHeaders: String(f.get('includeHeaders') || ''),
+        toolCalling: !!form.querySelector('[name="toolCalling"]')?.checked,
         syncTarget: get('syncTarget'),
     };
 }

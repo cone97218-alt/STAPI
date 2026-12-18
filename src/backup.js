@@ -13,6 +13,7 @@ function portable(p) {
         includeBody: p.includeBody || '',
         excludeBody: p.excludeBody || '',
         includeHeaders: p.includeHeaders || '',
+        toolCalling: p.toolCalling !== false,
         syncTarget: p.syncTarget || ((!p.key || !p.url) && p.stRef?.key) || '',
         tags: [...p.tags], favModels: [...p.favModels],
     };
@@ -56,11 +57,15 @@ export function readBackup(text) {
     return data.profiles.map((row, i) => {
         if (!row || !textFields.every(k => typeof row[k] === 'string')
             || !optionalTextFields.every(k => row[k] === undefined || typeof row[k] === 'string')
+            || (row.toolCalling !== undefined && typeof row.toolCalling !== 'boolean')
             || !listFields.every(k => Array.isArray(row[k]) && row[k].every(v => typeof v === 'string'))
             || !(row.url.trim() || row.key.trim())) {
             throw new Error(`第 ${i + 1} 项配置不完整，已取消恢复。`);
         }
-        return portable(createProfile(Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map(k => [k, row[k]]))));
+        return portable(createProfile({
+            ...Object.fromEntries([...textFields, ...optionalTextFields, ...listFields].map(k => [k, row[k]])),
+            toolCalling: row.toolCalling !== false,
+        }));
     });
 }
 

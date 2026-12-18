@@ -126,6 +126,27 @@ export function isActiveInST(p) {
     return !!p.stRef && !p.stMissing && activeRefs.has(refKey(p.stRef)) && st.usesSecretSlot(p.stRef.key);
 }
 
+let lastPublishedActiveKey = '';
+
+/** Publishes the currently active ST profile snapshot to window.__STAPI_ACTIVE_PROFILE__ for companion scripts. */
+export function publishActiveProfile() {
+    const active = store.profiles.find(p => isActiveInST(p)) || null;
+    const snap = active ? {
+        id: active.id,
+        name: active.name,
+        url: active.url,
+        model: active.model,
+        toolCalling: active.toolCalling !== false,
+    } : null;
+    const key = snap ? JSON.stringify(snap) : '';
+    window.__STAPI_ACTIVE_PROFILE__ = snap;
+    if (key !== lastPublishedActiveKey) {
+        lastPublishedActiveKey = key;
+        window.dispatchEvent(new CustomEvent('stapi:active-changed', { detail: snap }));
+    }
+    return snap;
+}
+
 /** Creates an ST proxy preset for a profile that has none and links the two. Returns the preset name. */
 async function linkNewProxy(p) {
     if (!p.url) return '';
