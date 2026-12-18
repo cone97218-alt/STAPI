@@ -62,6 +62,20 @@ const SLOT_SOURCE = {
 // Chat completion sources that honour the reverse proxy settings (ST's proxySupportedSources).
 const PROXY_SOURCES = new Set(['claude', 'openai', 'mistralai', 'makersuite', 'vertexai', 'deepseek', 'xai', 'zai', 'moonshot']);
 
+// Custom API formats in TauriTavern that map to distinct keys in additional_parameters_by_source.
+const CUSTOM_FORMAT_KEYS = {
+    openai_responses: 'custom_openai_responses',
+    claude_messages: 'custom_claude_messages',
+    gemini_interactions: 'custom_gemini_interactions',
+    gemini_generate_content: 'custom_gemini_generate_content',
+};
+
+function additionalParamsSourceKey(s) {
+    if (!s) return 'openai';
+    if (s.chat_completion_source !== 'custom') return s.chat_completion_source || 'openai';
+    return CUSTOM_FORMAT_KEYS[s.custom_api_format] || 'custom';
+}
+
 // URLs, ids and JSON blobs live in the same store but are not pasteable API keys.
 const NOT_A_KEY = /_url$|_id$|_json$/;
 
@@ -535,10 +549,26 @@ export const st = {
         }
     },
 
-    /** Reads ST's current "Additional Parameters" (custom_include_body / exclude_body / include_headers). */
+    /** Reads ST/TT's current "Additional Parameters" (supports both TT additional_parameters_by_source and native ST). */
     readAdditionalParams() {
         const live = globalThis.SillyTavern?.getContext?.() || ctx;
         const s = oaiMod?.oai_settings || live?.chatCompletionSettings;
+        if (typeof oaiMod?.getAdditionalParametersForSource === 'function' && s) {
+            const entry = oaiMod.getAdditionalParametersForSource(s, undefined, { create: false });
+            return {
+                includeBody: typeof entry?.include_body === 'string' ? entry.include_body : '',
+                excludeBody: typeof entry?.exclude_body === 'string' ? entry.exclude_body : '',
+                includeHeaders: typeof entry?.include_headers === 'string' ? entry.include_headers : '',
+            };
+        }
+        if (s?.additional_parameters_by_source && typeof s.additional_parameters_by_source === 'object') {
+            const entry = s.additional_parameters_by_source[additionalParamsSourceKey(s)];
+            return {
+                includeBody: typeof entry?.include_body === 'string' ? entry.include_body : '',
+                excludeBody: typeof entry?.exclude_body === 'string' ? entry.exclude_body : '',
+                includeHeaders: typeof entry?.include_headers === 'string' ? entry.include_headers : '',
+            };
+        }
         return {
             includeBody: typeof s?.custom_include_body === 'string' ? s.custom_include_body : '',
             excludeBody: typeof s?.custom_exclude_body === 'string' ? s.custom_exclude_body : '',
@@ -547,7 +577,8 @@ export const st = {
     },
 
     /**
-     * Applies a profile's Additional Parameters to ST's oai_settings & chatCompletionSettings (and open dialog inputs if any).
+     * Applies a profile's Additional Parameters to TT (`additional_parameters_by_source`) or native ST
+     * (`custom_include_body` / `exclude_body` / `include_headers`) and open dialog inputs if any.
      * Always writes all three fields (clearing to '' when unset) so switching profiles never leaks old params.
      * @returns {boolean} whether any setting value changed
      */
@@ -555,20 +586,50 @@ export const st = {
         const live = globalThis.SillyTavern?.getContext?.() || ctx;
         const targets = [oaiMod?.oai_settings, live?.chatCompletionSettings].filter((t, i, arr) => t && arr.indexOf(t) === i);
         if (!targets.length) return false;
-        const next = {
-            custom_include_body: typeof profile?.includeBody === 'string' ? profile.includeBody : '',
-            custom_exclude_body: typeof profile?.excludeBody === 'string' ? profile.excludeBody : '',
-            custom_include_headers: typeof profile?.includeHeaders === 'string' ? profile.includeHeaders : '',
+        const includeBody = typeof profile?.includeBody === 'string' ? profile.includeBody : '';
+        const excludeBody = typeof profile?.excludeBody === 'string' ? profile.excludeBody : '';
+        const includeHeaders = typeof profile?.includeHeaders === 'string' ? profile.includeHeaders : '';
+        const nextByKey = {
+            include_body: includeBody,
+            exclude_body: excludeBody,
+            include_headers: includeHeaders,
+        };
+        const nextLegacy = {
+            custom_include_body: includeBody,
+            custom_exclude_body: excludeBody,
+            custom_include_headers: includeHeaders,
         };
         let changed = false;
-        for (const [key, val] of Object.entries(next)) {
-            for (const s of targets) {
-                if ((s[key] || '') !== val) {
-                    s[key] = val;
-                    changed = true;
+        for (const s of targets) {
+            if (typeof oaiMod?.getAdditionalParametersForSource === 'function') {
+                const entry = oaiMod.getAdditionalParametersForSource(s);
+                for (const [k, val] of Object.entries(nextByKey)) {
+                    if ((entry[k] || '') !== val) {
+                        entry[k] = val;
+                        changed = true;
+                    }
+                }
+            } else if (s.additional_parameters_by_source && typeof s.additional_parameters_by_source === 'object') {
+                const srcKey = additionalParamsSourceKey(s);
+                const entry = s.additional_parameters_by_source[srcKey]
+                    ?? (s.additional_parameters_by_source[srcKey] = { include_body: '', exclude_body: '', include_headers: '' });
+                for (const [k, val] of Object.entries(nextByKey)) {
+                    if ((entry[k] || '') !== val) {
+                        entry[k] = val;
+                        changed = true;
+                    }
+                }
+            } else {
+                for (const [k, val] of Object.entries(nextLegacy)) {
+                    if ((s[k] || '') !== val) {
+                        s[k] = val;
+                        changed = true;
+                    }
                 }
             }
-            const domEl = document.getElementById(key);
+        }
+        for (const [domId, val] of Object.entries(nextLegacy)) {
+            const domEl = document.getElementById(domId);
             if (domEl && domEl.value !== val) setFieldValue(domEl, val);
         }
         if (changed) (live?.saveSettingsDebounced || ctx?.saveSettingsDebounced)?.();
